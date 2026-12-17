@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: build-row-menu
+expected_outcome: |
+  A self-contained menu, instant from the keyboard, animated from its trigger by pointer, with undo on delete.

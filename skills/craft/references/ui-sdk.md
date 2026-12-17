@@ -1,0 +1,143 @@
+# Building on UI SDK
+
+[UI SDK](https://ui-sdk.dev) (`@ui-sdk/*`, by Vercel Labs) ships the behaviour of components without their look: keyboard, focus, dismissal, placement, ARIA, right to left. This skill is the other half: how the result looks, reads and moves. Use it for anything with real behaviour, and spend the time saved on the details.
+
+**Contents**
+- [When to use it](#when-to-use-it)
+- [Package per framework](#package-per-framework)
+- [Read its docs, not your memory](#read-its-docs-not-your-memory)
+- [One notation, six frameworks](#one-notation-six-frameworks)
+- [Who does what](#who-does-what)
+- [Motion recipes](#motion-recipes)
+- [Finish the look](#finish-the-look)
+- [Traps](#traps)
+
+## When to use it
+
+| Situation | Do |
+| --- | --- |
+| `@ui-sdk/*` is in `package.json` | Use it for every component it ships, and its helpers (`useAsyncOptions`, `toast`, `announce`, `createPreference`) before writing the same logic by hand. "No new dependency" doesn't rule it out: it is already there |
+| New project or page, or a project with no component library | Use it. Say in the reply that you added it |
+| The project already has another library (Radix, shadcn/ui, Reka UI, Bits UI, Angular Material, ...) | Keep that one. Two libraries means two sets of keyboard and focus habits. Suggest UI SDK only if asked, or if theirs lacks the component |
+| The request says no new dependency, or the framework is too old | Native elements, with the recipes in the other files |
+| A link, a heading, plain text, a layout | Plain HTML. There is no behaviour to borrow |
+
+## Package per framework
+
+The framework is the one named in the request, or else the one in the project. Never switch it to suit the library.
+
+| Framework | Package | Needs |
+| --- | --- | --- |
+| React, Next.js | `@ui-sdk/react` | React 19 |
+| Vue, Nuxt | `@ui-sdk/vue` | Vue 3.5, Nuxt 4 |
+| Svelte, SvelteKit | `@ui-sdk/svelte` | Svelte 5.33 |
+| Solid | `@ui-sdk/solid` | Solid 2 |
+| Angular | `@ui-sdk/angular` | Angular 21 |
+| Astro, Rails, Laravel, plain HTML with a bundler | `@ui-sdk/web` | Custom elements such as `<ui-menu>` |
+| One HTML file, no build | Two tags, below | A network connection |
+
+Install the package with `@ui-sdk/core`, at the same version. Versions move fast while it is in beta, so check the peer dependencies of the current release rather than this table when an install complains.
+
+```html
+<script type="module" src="https://ui-sdk.dev/web.js"></script>
+<link rel="stylesheet" href="https://ui-sdk.dev/web.css">
+```
+
+A file that must open offline can't use those: write it with native elements.
+
+## Read its docs, not your memory
+
+Part names and props change between versions, and guessing them is the main way to go wrong.
+
+1. If a `ui-sdk` skill is listed among your skills, load it for structure, state and tests. It is optional: to add it, `npx skills add vercel-labs/ui --skill ui-sdk`.
+2. Otherwise read `node_modules/@ui-sdk/<framework>/docs/llms.txt`, then `docs/components/<name>.md` for each component you use. With no build, read https://ui-sdk.dev/web.md.
+
+## One notation, six frameworks
+
+The examples in this skill are written in Vue. The parts have the same names everywhere and render the same `data-slot`, so the CSS is identical across frameworks:
+
+| Framework | A menu trigger, written | Imports |
+| --- | --- | --- |
+| React, Solid, Svelte | `<MenuTrigger>`, events as `onAction` | `@ui-sdk/react/menu`, `@ui-sdk/solid/menu`, `@ui-sdk/svelte/menu` |
+| Vue | `<MenuTrigger>`, events as `@action` | `@ui-sdk/vue/menu` |
+| Angular | `<button uiMenuTrigger>`, attributes on your elements | `@ui-sdk/angular/menu` |
+| Web components | `<ui-menu-trigger><button>…</button></ui-menu-trigger>` | `import "@ui-sdk/web/menu"` |
+
+Helpers follow the same path: `useAsyncOptions` from `@ui-sdk/<framework>/async-options` (`createAsyncOptions` from `@ui-sdk/core/async-options` for web components), `toast` from `@ui-sdk/<framework>/toast`, and `announce`, `createPreference` from `@ui-sdk/core`. Event and prop spellings differ a little per framework: check them in that framework's docs.
+
+## Who does what
+
+Where the other files explain how to write a behaviour by hand, UI SDK replaces the code, not the judgement around it.
+
+| Building | Part or helper | It handles | Still yours |
+| --- | --- | --- | --- |
+| Actions on a row or a button | `Menu` | Arrow keys, typing to find, focus return, diagonal pointer path | Order of items, names, wording, motion |
+| A decision, a confirmation, a sheet | `Dialog`, `AlertDialog`, `Drawer` | Focus, Escape, inert page, scroll lock, swipe, pending confirm | Whether it should be a dialog at all, verb on the button, unsaved input (`dismissible`) |
+| "Done", with Undo | `toast()`, `ToastRegion` | Queue, pause on hover, stacking, swipe | When not to show one, Undo, errors kept inline |
+| A hint | `Tooltip` | Delay, neighbours opening at once | Keeping it to a few words |
+| Views of one thing | `Tabs`, `TabsIndicator` | Arrow keys, measuring the selected tab, direction of travel | Counts, the moving pill, the URL |
+| A form | `Field`, `Input`, `Select`, `Checkbox`, `Switch`, `RadioGroup`, `NumberInput`, `OtpInput` | Label, description and error wiring, errors after submit, focus on the first invalid | What the error says, autocomplete, the submit's pending state |
+| Search with results | `Command`, `Combobox`, `Autocomplete` + `useAsyncOptions` | Debounce, stale requests, previous results kept, live count | Empty and error text, what a result opens |
+| A split view, a sidebar | `Resizable`, `Collapsible` | Drag, keys, limits, collapse, saving the layout | Snap points, the handle's look |
+| A button that waits | `Button` | Pending state, no double press, announcement | Width that doesn't jump, the wording |
+| Selecting rows, paging | `CheckboxGroup` with a `parent`, `Pagination` | Mixed state, links per page | Shift-click range, "select all 1,240" |
+| A remembered choice (theme, density, layout) | `createPreference`, `Preferences` | `data-*` attribute, storage, no flash on load | Which choices are worth remembering |
+| A message to screen readers | `announce()` | A live region that already exists | The words, and not announcing too much |
+
+Loading, empty and error states, the URL, layout, type and colour are never covered by a component library. They are where most of the work in this skill goes.
+
+## Motion recipes
+
+Popups carry `data-starting-style` on their first frame and `data-ending-style` while they leave, and stay in the page until the exit has finished. No `@starting-style` and no script needed. `--transform-origin` already points at the trigger.
+
+```css
+[data-slot="menu-content"],
+[data-slot="select-content"],
+[data-slot="popover-content"] {
+  transform-origin: var(--transform-origin);
+  transition: opacity 180ms var(--ease-out), scale 180ms var(--ease-out);
+
+  &[data-starting-style] { opacity: 0; scale: 0.95; }
+  &[data-ending-style] { opacity: 0; scale: 0.98; transition-duration: 120ms; }
+  &[data-modality="keyboard"] { transition: none; } /* instant from the keyboard: menu, select */
+}
+
+/* The next tooltip in a toolbar appears at once */
+[data-slot="tooltip-content"] {
+  transform-origin: var(--transform-origin);
+  transition: opacity 125ms var(--ease-out), scale 125ms var(--ease-out);
+
+  &:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: 0.97; }
+  &[data-instant] { transition: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot$="-content"]:is([data-starting-style], [data-ending-style]) { scale: 1; }
+}
+```
+
+- **Dialogs** grow from the centre: same rule, `transform-origin: center`, 220ms in and 150ms out. The backdrop only fades.
+- **Drawers** slide by themselves. Leave `translate` alone and set the curve and duration only.
+- **The tabs pill** is `TabsIndicator`: move it with `--active-tab-left` and `--active-tab-width`, and hide it while `:not([data-visible])`.
+- **Highlighted items** (`data-highlighted`) change at once. A fade there feels like lag when holding an arrow key.
+
+## Finish the look
+
+Either start from `@ui-sdk/core/web.css` and set its `--ui-*` tokens to the project's colours, radius and spacing, or write the styles yourself. Don't do half of each.
+
+- Put `@import "@ui-sdk/core/layer.css";` first in the global stylesheet: it sets the layer order so the project's styles win, and holds what server-rendered pages need before they hydrate. Where a build can't import CSS from a package, `@layer ui-sdk;` as the first line sets the order. With no global stylesheet, add the import where the app's entry loads its CSS.
+- **Vue scoped styles** don't reach elements a part renders internally (the toast list), and a popup may be moved to `<body>` where the top layer is missing, out of reach of `.wrapper :deep(...)`. Put a class on the part itself (`<MenuContent class="row-menu">` gets the scope attribute) or style popups from a global stylesheet. Svelte has the same issue, with `:global()`.
+- Without `web.css`, every box is yours. Menu, Select, Combobox and Date Picker content keep the browser's popover border, padding and background: replace all three. Dialog content has those removed and isn't placed: centre it yourself (`position: fixed; inset: 0; margin: auto; height: fit-content`).
+- Style states through attributes (`data-open`, `data-highlighted`, `data-pressed`, `data-disabled`), never through a second class kept in sync by script.
+- Read the `data-slot` in the rendered page before writing a selector; a few don't follow the usual name.
+- Cap long popups with `max-height: min(var(--available-height), 420px)`.
+- Text 4.5:1 on every fill. A highlighted row one shade away from white is the usual failure: make the fill clearly visible, and add an outline on `[data-modality="keyboard"] [data-highlighted]` so keyboard users never rely on a faint tint.
+
+## Traps
+
+- **Hand-written roles beside the library.** `role="menu"`, `"dialog"` or `"listbox"` on a `<div>` means a component was missed.
+- **The trigger of an open menu looks idle.** It gets `data-open`: style it like its hover state, so people see which row the menu belongs to.
+- **`web.css` draws icons.** Chevrons and ticks come from pseudo-elements. Put your own `<svg>` in the part, or you get two.
+- **Destructive actions** get `data-agent-confirm="Deletes invoice 1042"`, so that an AI agent driving the page has to ask a person first. Put it on the control that does the harm: the confirm button when a dialog asks first, the menu item when it acts at once.
+- **Focus rings on highlighted items** come from `[data-modality="keyboard"] [data-highlighted]`, not `:focus-visible`: focus stays on the list or the field. `outline: none` on the item is then correct.
+- **Something looks broken inside the library.** Work around it, say so, and report it upstream only if the user agrees.

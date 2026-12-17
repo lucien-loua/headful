@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --radius-card: 8px;
+  --color-surface: #ffffff;
+  --color-border: #e5e5e5;
+  --color-ink: #171717;
+  --color-muted: #525252;
+  --color-ring: #2563eb;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

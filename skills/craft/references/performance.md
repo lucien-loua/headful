@@ -1,0 +1,97 @@
+# Performance
+
+What to transition, what the GPU can do alone, and how to keep the main thread free.
+
+## Name What Moves
+
+`transition: all` also animates whatever changes later by surprise: a padding from a media query, a colour on theme switch, the focus ring. It makes the browser watch every property too. List what should move:
+
+```css
+.chip { transition: background-color 120ms ease, scale 140ms var(--ease-out); }
+```
+
+With Tailwind, the bare `transition` class covers a long preset list. Prefer `transition-colors`, `transition-transform` (which includes `translate`, `scale` and `rotate`), or an exact `transition-[scale,opacity]`.
+
+---
+
+## `will-change` Is a Repair
+
+It asks for a GPU layer in advance. The one symptom it cures is a hitch on the very first frame, most often in Safari. Without that symptom it only spends memory, once per element, so a list of 200 rows with it gets slower.
+
+- Useful for what the GPU can move by itself: `transform`, `opacity`, `filter`, `clip-path`.
+- Useless for `width`, `top`, colours and anything else that needs layout or paint.
+- `will-change: all` asks for everything and helps nothing.
+
+Set it just before the motion and remove it afterwards when you can.
+
+---
+
+## Variables That Wake Up Every Child
+
+Custom properties are inherited. Write one on a panel sixty times a second and the browser rechecks the style of everything inside it. During a drag, either write the transform on the moving element, or register the variable so that it stops at that element:
+
+```css
+@property --drag { syntax: "<length>"; inherits: false; initial-value: 0px; }
+.sheet { translate: 0 var(--drag); }
+```
+
+---
+
+## Keep Animation on the Compositor
+
+Transitions, keyframes and `element.animate()` on `transform`, `translate`, `scale`, `rotate` and `opacity` can run off the main thread, so a page that is still loading doesn't make them stutter. A `requestAnimationFrame` loop can't, and drops frames under load. Use CSS for motion known in advance, and JavaScript loops only for values that follow live input such as a pointer.
+
+When the values are only known at runtime, `element.animate()` gives the same performance from JavaScript:
+
+```js
+element.animate(
+  [{ transform: `translateY(${fromY}px)` }, { transform: "none" }],
+  { duration: 220, easing: "cubic-bezier(0.23, 1, 0.32, 1)" }
+);
+```
+
+---
+
+## Loading Fast Enough to Feel Instant
+
+- **The main picture.** The largest image above the fold gets `fetchpriority="high"` and never `loading="lazy"`. Everything below the fold gets `loading="lazy"`.
+- **Image weight.** Serve AVIF or WebP through `srcset` and `sizes`. A 2400px photo in a 400px card is the most common slow page there is.
+- **No jumps.** Give images, embeds, ads and late banners their space in advance with `width` and `height` or `aspect-ratio`. Insert new content below what people are reading, never above.
+- **Long pages.** `content-visibility: auto` with `contain-intrinsic-size: auto 500px` skips rendering of sections that are off-screen. Past a few hundred rows, virtualise ([data.md](data.md)).
+- **Next page.** Prefetch on hover or focus, when intent is clear, not for every link on screen.
+- **A click answers within 100ms.** Paint the pressed or pending state first, then do the heavy work after a frame. Break up anything over 50ms.
+
+---
+
+## Protect the Main Thread (WebGL and heavy canvas)
+
+A 3D scene that costs nothing on a laptop with a GPU can block the main thread for seconds where WebGL is drawn in software, as in PageSpeed's lab runs. A 90+ local Lighthouse score doesn't rule it out, so test the deployed page in PageSpeed, mobile tab.
+
+Move the whole scene to a worker, not just part of it:
+
+| Work | Where |
+| --- | --- |
+| Draw calls, frame loop | Worker, on an `OffscreenCanvas` |
+| three.js itself | Imported only by the worker, so the page never parses it |
+| Textures | `fetch` + `createImageBitmap` in the worker |
+| Scene code | Plain three.js; a framework wrapper would drag the framework into the worker |
+
+```js
+// page
+const canvas = document.querySelector("canvas");
+if ("transferControlToOffscreen" in canvas) {
+  const worker = new Worker(new URL("./scene.worker.js", import.meta.url), { type: "module" });
+  const offscreen = canvas.transferControlToOffscreen(); // once per canvas
+  worker.postMessage({ type: "init", canvas: offscreen, dpr: Math.min(devicePixelRatio, 2) }, [offscreen]);
+  new ResizeObserver(([e]) => {
+    const { width, height } = e.contentRect;
+    worker.postMessage({ type: "resize", width, height });
+  }).observe(canvas);
+} // else: keep a static image behind the canvas
+```
+
+- The worker has no DOM: forward pointer positions and size, and call `renderer.setSize(w, h, false)`.
+- Stop the loop when the canvas is off-screen or the tab is hidden. With reduced motion, render one still frame.
+- A canvas can be transferred only once. If the framework may mount a component twice (React Strict Mode, hot reload), create the canvas in the mount step instead of the template.
+
+**Reading the score:** Total Blocking Time is a lab metric. Google's ranking uses Core Web Vitals measured on real visitors (LCP, INP, CLS). Less main-thread work usually helps INP, but a lab score of 100 is not itself a ranking signal.

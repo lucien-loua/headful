@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: polish-one-card
+expected_outcome: |
+  PricingCard polished with the project's own tokens; Toolbar untouched but mentioned.
+context:
+  scaffold_script: place-files.sh

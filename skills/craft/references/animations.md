@@ -1,0 +1,174 @@
+# Animations
+
+How things arrive, leave, swap, answer a press and change place.
+
+## Transition or Keyframes?
+
+Click a toggle twice, fast. A transition turns around from wherever it is. A keyframe animation jumps back to its first frame, and people see the jump. So anything a person can reverse gets a transition, and keyframes are for what plays through once: an entrance, a shake, a spinner.
+
+```css
+.details-arrow { transition: rotate 180ms var(--ease-out); }
+[aria-expanded="true"] > .details-arrow { rotate: 90deg; }
+```
+
+---
+
+## Page Entrances
+
+Only for moments people rarely see: a landing hero, an onboarding step, a first empty state. Menus and lists opened all day arrive as one piece, because a cascade makes people wait for the last item.
+
+Let two to four blocks follow one another in reading order, 30–100ms apart:
+
+```css
+@keyframes rise {
+  from { opacity: 0; translate: 0 10px; filter: blur(3px); }
+}
+.entrance > * {
+  animation: rise 420ms cubic-bezier(0.23, 1, 0.32, 1) backwards;
+  animation-delay: calc(var(--order, 0) * 70ms); /* style="--order: 1" */
+}
+@media (prefers-reduced-motion: reduce) {
+  .entrance > * { animation: none; }
+}
+```
+
+With only a `from` step and `backwards`, the element's normal style is the visible one: if the animation never runs, the content is still there. Buttons must work from the first frame.
+
+---
+
+## Leaving
+
+Someone who closes a thing is already thinking about the next one. Take about half the time of the entrance, and move a few pixels towards where it went instead of its whole height.
+
+### UI SDK parts
+
+Popups, dialogs, drawers, tab panels, collapsibles and accordions stay in the page until their exit has finished, and mark it: `data-starting-style` on the first frame, `data-ending-style` while leaving. Style those two states and nothing else; recipes in [ui-sdk.md](ui-sdk.md#motion-recipes). Heights and widths come measured: `--collapsible-panel-height`, `--accordion-panel-height`, `--collapsible-panel-width`. Sizes on a toast stack come as variables too. No `@starting-style`, no `allow-discrete`, no script.
+
+### With CSS only
+
+`allow-discrete` keeps the element displayed until the exit finishes. Good for popovers, dialogs and anything toggled rather than unmounted:
+
+```css
+.menu {
+  display: none;
+  opacity: 0;
+  scale: 0.98;
+  transform-origin: top right; /* the corner next to the button */
+  transition: opacity 120ms var(--ease-out), scale 120ms var(--ease-out),
+    display 120ms allow-discrete;
+}
+.menu[data-open] {
+  display: block;
+  opacity: 1;
+  scale: 1;
+  transition-duration: 180ms;
+  @starting-style { opacity: 0; scale: 0.95; }
+}
+.menu[data-instant] { transition: none; } /* opened from the keyboard */
+@media (prefers-reduced-motion: reduce) {
+  .menu, .menu[data-open] { scale: 1; @starting-style { scale: 1; } }
+}
+```
+
+A click made with the keyboard has `event.detail === 0`: use it to set `data-instant` before opening.
+
+For `popover` and `<dialog>`, also add `overlay 120ms allow-discrete` so they stay in the top layer while leaving. Browsers without support simply skip the animation.
+
+### When the element is removed from the page
+
+This is for your own elements: a row deleted from a list, a card dismissed. Frameworks delete the node at once, so there is nothing left to animate. Use the framework's own hook if it has one (Vue `<Transition>`, Svelte `out:`, Angular `animate.leave`). Elsewhere, React included, animate first and change the state after:
+
+```js
+async function dismiss(el, remove) {
+  el.inert = true; // no clicks while leaving
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  await el.animate(
+    { opacity: 0, translate: still ? "0" : "0 -12px" },
+    { duration: 150, easing: "cubic-bezier(0.23, 1, 0.32, 1)", fill: "forwards" }
+  ).finished.catch(() => {}); // cancelled: still remove it
+  remove();
+}
+```
+
+---
+
+## Swapping Icons
+
+For a state that flips in place, such as play/pause, copy/copied or menu/close. Icons are small, so they need a bigger change than a panel does to be noticed: grow from a quarter of their size while a 4px blur clears, over 300ms, with no bounce.
+
+Both icons stay in the DOM, stacked in one grid cell, so the swap is a plain transition and can be interrupted at any moment:
+
+```css
+.icon-swap { display: grid; place-items: center; }
+.icon-swap > * {
+  grid-area: 1 / 1;
+  scale: 0.25; filter: blur(4px); opacity: 0;
+  transition: opacity 300ms, scale 300ms, filter 300ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+.icon-swap > [data-active="true"] { scale: 1; filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .icon-swap > * { scale: 1; filter: none; }
+}
+```
+
+```html
+<button type="button" aria-label="Play"> <!-- "Pause" while playing -->
+  <span class="icon-swap" aria-hidden="true">
+    <svg data-active="true">…</svg>  <!-- play -->
+    <svg data-active="false">…</svg> <!-- pause -->
+  </span>
+</button>
+```
+
+Skip it for icons that don't change meaning. Navigation icons that move on every visit are only restless.
+
+---
+
+## Press
+
+A button that gives a little under the finger confirms the click before the result arrives. Go to 96% of the size; below 95% it looks like a toy.
+
+```css
+.btn { transition: scale 140ms var(--ease-out), background-color 140ms ease; }
+.btn:enabled:active { scale: 0.96; }
+.btn[data-press="none"]:active { scale: 1; } /* steppers, dense toolbars */
+@media (prefers-reduced-motion: reduce) { .btn:active { scale: 1; } }
+```
+
+The wider the element, the less it should shrink: 4% of a card is far more pixels than 4% of a button, so use about 0.98 there.
+
+---
+
+## Skip Animation on Page Load
+
+Toggles, tabs and icon swaps should appear already settled on first render. CSS transitions do this by default: they only run when a value *changes*. Two things break it:
+
+- **`@starting-style` or a keyframe animation** on an element that is already open at load. Keep those for elements that appear after an action.
+- **State restored after hydration** (theme, open sidebar, saved tab). The server renders one value, the client corrects it, and the correction animates. Render the right value from a cookie, or set it in an inline script before first paint.
+
+---
+
+## Moving Between Layouts
+
+When an element changes place in the layout (reorder, filter, expand), measure, change, then play the difference (FLIP):
+
+```js
+function flip(elements, change) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return change();
+  const before = new Map(elements.map((el) => [el, el.getBoundingClientRect()]));
+  change(); // must update the DOM before returning: flushSync in React, await nextTick() in Vue, flushSync in Svelte
+  for (const [el, a] of before) {
+    if (!el.isConnected) continue;
+    const b = el.getBoundingClientRect();
+    const dx = a.left - b.left, dy = a.top - b.top;
+    if (!dx && !dy) continue;
+    el.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+      { duration: 220, easing: "cubic-bezier(0.77, 0, 0.175, 1)" }
+    );
+  }
+}
+```
+
+For whole-view changes, use `document.startViewTransition(change)` when available and call `change()` directly otherwise.

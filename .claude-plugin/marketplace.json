@@ -1,0 +1,12 @@
+{
+  "name": "lucien-loua",
+  "description": "Skills for building web interfaces that feel finished.",
+  "owner": { "name": "Lucien Loua", "url": "https://github.com/lucien-loua" },
+  "plugins": [
+    {
+      "name": "headful",
+      "source": "./",
+      "description": "Build web interfaces on UI SDK, then polish and review them, with the craft skill."
+    }
+  ]
+}

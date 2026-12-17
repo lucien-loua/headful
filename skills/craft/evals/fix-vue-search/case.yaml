@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: fix-vue-search
+expected_outcome: |
+  The same Vue component, rebuilt on the UI SDK the project already has (Command or Combobox with useAsyncOptions), with no new dependency, that no longer flashes or shows stale results and that covers empty, error and keyboard.
+context:
+  scaffold_script: place-files.sh

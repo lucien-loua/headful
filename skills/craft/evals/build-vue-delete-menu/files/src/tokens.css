@@ -1,0 +1,12 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#ffffff, #1b1b1a);
+  --raised: light-dark(#ffffff, #262625);
+  --text: light-dark(#1a1a19, #ededec);
+  --text-muted: light-dark(#63625d, #a5a49e);
+  --border: light-dark(#e4e3df, #383735);
+  --accent: light-dark(#2456d6, #8aacff);
+  --danger: light-dark(#b42318, #ff9a91);
+  --radius: 8px;
+  --ease-ui: cubic-bezier(0.2, 0.8, 0.2, 1);
+}

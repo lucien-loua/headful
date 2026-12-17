@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: review-settings-form
+expected_outcome: |
+  A report only, ordered by user impact, that finds the swallowed error as well as the visual flaws.
+context:
+  scaffold_script: place-files.sh

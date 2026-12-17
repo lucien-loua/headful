@@ -1,0 +1,240 @@
+# Advanced Techniques
+
+Physics, clipping, dragging, and how to find out why a motion looks wrong.
+
+**Contents**
+- [Springs](#springs): as a CSS easing, or as a small function that keeps velocity
+- [Clipping](#clipping): recoloured tabs, hold to confirm, before/after slider
+- [Dragging](#dragging): capture, resistance, letting go
+- [Transforms Worth Knowing](#transforms-worth-knowing)
+- [Hiding a Rough Crossfade](#hiding-a-rough-crossfade)
+- [Reduced Motion and Touch](#reduced-motion-and-touch)
+- [When a Motion Looks Wrong](#when-a-motion-looks-wrong)
+- [Components Other People Will Use](#components-other-people-will-use)
+
+## Springs
+
+A curve with a fixed duration has to guess how fast a thing was moving. A spring is given that speed and continues from it. So reach for one when a finger or a pointer has just let go of something; for a menu or a dialog, a plain ease-out is simpler and just as good.
+
+### In plain CSS
+
+`linear()` can hold a sampled spring curve. These are real damped-spring curves, usable anywhere an easing goes:
+
+```css
+:root {
+  /* bounce 0.2: barely overshoots. Default choice */
+  --spring: linear(0, 0.058, 0.189, 0.346, 0.501, 0.639, 0.752, 0.84, 0.905, 0.951, 0.981, 0.999, 1.01, 1.014, 1.015, 1.014, 1.012, 1.01, 1.007, 1.005, 1);
+  /* bounce 0.35: playful */
+  --spring-bouncy: linear(0, 0.058, 0.196, 0.368, 0.543, 0.7, 0.829, 0.927, 0.996, 1.039, 1.061, 1.068, 1.065, 1.056, 1.045, 1.033, 1.022, 1.013, 1.006, 1.001, 0.998, 0.996, 0.995, 0.996, 1);
+}
+.sheet { transition: translate 450ms var(--spring); }
+```
+
+The long tail is barely visible, so a 450ms spring feels about as quick as a 250ms ease-out. An interrupted transition continues from its current position but loses its velocity. When velocity matters (drag, flick, mouse tracking), use the function below.
+
+### Keeping the velocity
+
+```js
+function createSpring(value, onUpdate, { stiffness = 170, damping = 26 } = {}) {
+  let target = value, velocity = 0, frame = 0, last = 0;
+  function tick(now) {
+    let dt = Math.min((now - last) / 1000, 0.064); // survive a background tab
+    last = now;
+    while (dt > 0) {                               // small steps stay stable
+      const h = Math.min(dt, 1 / 240);
+      velocity += (stiffness * (target - value) - damping * velocity) * h;
+      value += velocity * h;
+      dt -= h;
+    }
+    if (Math.abs(target - value) < 0.01 && Math.abs(velocity) < 0.01) {
+      value = target; velocity = 0; frame = 0;
+      return onUpdate(value);
+    }
+    onUpdate(value);
+    frame = requestAnimationFrame(tick);
+  }
+  return {
+    to(next, initialVelocity = velocity) {         // units per second
+      target = next; velocity = initialVelocity;
+      if (!frame) { last = performance.now(); frame = requestAnimationFrame(tick); }
+    },
+    stop() { cancelAnimationFrame(frame); frame = 0; velocity = 0; },
+  };
+}
+
+// After a drag: hand over the release speed, measured as in "Letting Go" below
+const spring = createSpring(dragY, (y) => { sheet.style.transform = `translateY(${y}px)`; });
+spring.to(0, velocityAt(e.timeStamp));
+```
+
+The rest threshold suits pixels; animate 0–1 values as 0–100. Lower `damping` gives more bounce (26 is none, about 18 is lively). With reduced motion, set the final value directly.
+
+Keep bounce subtle, and avoid it in most UI. Save it for drag-to-dismiss and playful moments.
+
+---
+
+## Clipping
+
+`clip-path: inset(top right bottom left)` hides an element from its edges inward without touching layout, and it can be animated. `inset(0 100% 0 0)` shows nothing, `inset(0)` shows everything.
+
+### Tabs whose text changes colour under the pill
+
+If the pill slides while each label fades on its own timer, the two never quite agree. Render the row twice instead: the normal one, and on top of it an `aria-hidden` copy in the selected colours. Clip the copy to the selected tab and move only the clip. Letters then change colour exactly where the edge passes.
+
+```js
+function moveClip(copy, tab) {
+  const right = copy.offsetWidth - tab.offsetLeft - tab.offsetWidth;
+  copy.style.clipPath = `inset(0 ${right}px 0 ${tab.offsetLeft}px round 6px)`;
+}
+```
+
+### Hold to confirm
+
+For a destructive action without a dialog, fill the button while it is held. Filling is slow because the person is still deciding; emptying is quick because they have decided.
+
+```js
+function holdToConfirm(button, fill, onConfirm, ms = 1200) {
+  const run = fill.animate(
+    { clipPath: ["inset(0 100% 0 0)", "inset(0 0% 0 0)"] },
+    { duration: ms, fill: "both" }
+  );
+  run.pause();
+  let held = false;
+  const press = () => { held = true; run.playbackRate = 1; run.play(); };
+  const release = () => {
+    if (!held) return;
+    held = false;
+    if (run.currentTime > 0) { run.playbackRate = -6; run.play(); }
+  };
+  run.onfinish = () => { if (held) { onConfirm(); release(); } };
+
+  const isKey = (e) => e.key === " " || e.key === "Enter";
+  button.addEventListener("pointerdown", press);
+  for (const type of ["pointerup", "pointerleave", "pointercancel", "blur"])
+    button.addEventListener(type, release);
+  button.addEventListener("keydown", (e) => { if (isKey(e) && !e.repeat) press(); });
+  button.addEventListener("keyup", (e) => { if (isKey(e)) release(); });
+}
+```
+
+Say "Hold to delete" on the button, or a normal click looks broken.
+
+### Before/after slider
+
+Stack both images and clip the upper one at the pointer. Nothing is resized, so nothing reflows. Drive it with an `<input type="range">` laid over the images and arrow keys work for free.
+
+---
+
+## Dragging
+
+### While it moves
+
+- Call `setPointerCapture` on press, otherwise the drag dies as soon as the pointer outruns the element.
+- Remember the first `pointerId` and ignore the others. A second finger would teleport the element.
+- Follow the pointer with no transition. Any easing here reads as lag.
+
+### Past the limit
+
+A hard stop feels like a bug. Let the element go further, but less and less:
+
+```js
+// over: distance past the edge. limit: the most it can ever travel
+const resist = (over, limit = 80) =>
+  Math.sign(over) * limit * (1 - 1 / (Math.abs(over) / limit + 1));
+```
+
+### Letting Go
+
+Distance alone is a poor test: a quick flick is a clear "go away" even if it covers 20px. Measure speed over the last moments only, because an average over the whole gesture forgets the flick at the end.
+
+```js
+let samples = [];
+function track(e) {
+  samples.push({ t: e.timeStamp, y: e.clientY });
+  samples = samples.filter((s) => e.timeStamp - s.t < 100);
+}
+function velocityAt(now) { // px per second, 0 if the pointer rested first
+  const recent = samples.filter((s) => now - s.t < 100);
+  const a = recent[0], b = recent.at(-1);
+  return a && b.t > a.t ? ((b.y - a.y) / (b.t - a.t)) * 1000 : 0;
+}
+
+const v = velocityAt(e.timeStamp);
+const leaves = dragY > sheetHeight * 0.4 || (dragY > 0 && v > 500);
+```
+
+Reset `samples` on each press. Judge the result with a thumb on a phone: a trackpad hides most of what is wrong with a swipe.
+
+---
+
+## Transforms Worth Knowing
+
+- **Percentages in `translate` refer to the element itself.** `translate: 0 100%` pushes a sheet exactly out of view whatever its height, so there is no number to keep in sync.
+- **`scale` takes the contents along**, text and icons included. That is what makes a pressed button look pushed rather than squeezed.
+- **`transform-origin` is where a movement seems to come from.** A menu under a right-aligned button wants `top right`.
+- **Separate `translate`, `scale` and `rotate` properties** can each have their own timing, and one no longer overwrites another.
+
+---
+
+## Hiding a Rough Crossfade
+
+Sometimes two states overlap for a moment and the eye sees both. A slight blur during the change merges them into one. Around 2px is enough; large radii are costly to paint, above all in Safari.
+
+```css
+.swap { transition: filter 180ms ease, opacity 180ms ease; }
+.swap[data-changing] { filter: blur(2px); opacity: 0.7; }
+```
+
+---
+
+## Reduced Motion and Touch
+
+Someone who asks for less motion still needs to see that something changed. Take away travel, zoom and parallax; leave short fades and colour.
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .sheet { translate: none; transition: opacity 150ms ease; }
+}
+```
+
+In JavaScript, read the preference at the moment of animating, since it can change while the page is open:
+
+```js
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+```
+
+A tap leaves `:hover` stuck on phones until the next tap elsewhere. Keep hover movement for devices that really hover:
+
+```css
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover { translate: 0 -2px; }
+}
+```
+
+---
+
+## When a Motion Looks Wrong
+
+Slow it down before changing values. In Chrome, DevTools has an Animations panel with 25% and 10% playback. At that speed the cause is usually plain:
+
+| You see | Likely cause |
+| --- | --- |
+| Nothing moves at all | The element is inline: `scale`, `translate` and `rotate` need `inline-block`, `block`, flex or grid |
+| It grows from the wrong place | `transform-origin` left at the centre |
+| Two ghosts at once | A crossfade without blur, or fades that don't start together |
+| It starts late, then rushes | `ease-in`, or a delay left over |
+| It stops dead | `linear`, or a curve that is too flat at the end |
+| One part trails behind | Properties with different durations |
+| It jumps when clicked twice | Keyframes where a transition was needed |
+
+Then leave it and come back later. After twenty replays you no longer see it.
+
+---
+
+## Components Other People Will Use
+
+- The version with no props should already look right. Most people will never pass one.
+- Ask for as little setup as possible: every provider, hook or required option is a reason to pick something else.
+- Deal with the awkward cases inside. A toast should stop its timer while the tab is hidden or the pointer is over it, without anyone asking.
+- Expect ten in a row. Items that arrive quickly must be able to change course halfway, which transitions do and keyframes don't.
+- Give it one character. A bank's dashboard moves briskly and plainly; a game can bounce.
