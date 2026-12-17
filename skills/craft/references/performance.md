@@ -112,7 +112,7 @@ Don't transition `backdrop-filter`: animating a blur costs more than the blur. T
 Keep `backdrop-filter` off the element you animate. A separate blur layer lets the content scale and fade without dragging the blur through every frame, and lets each animate on its own terms. Where that layer sits matters:
 
 - **A dimmed, blurred page behind a dialog** belongs on the backdrop, not the panel: UI SDK's `DialogBackdrop` (or `::backdrop` on a native `<dialog>`). It is a sibling of the panel, so the panel scales and fades freely while the backdrop only fades its `opacity`. Never animate the blur radius itself.
-- **Not inside a parent that fades.** A parent with `opacity` below 1 (or a `filter`, `mask`, `clip-path` or `mix-blend-mode`) becomes the blur's backdrop root in Chromium: a blur on its `::before` then sees nothing behind the parent and simply disappears for the whole fade. Transforms (`scale`, `translate`) are safe.
+- **Never fade an ancestor of the glass.** Any ancestor with `opacity` below 1 (or a `filter`, `mask`, `clip-path` or `mix-blend-mode`) becomes the blur's backdrop root in Chromium: the glass, whether a child, a `::before` or a toolbar deep inside a section that fades in, sees nothing behind that ancestor. The blur is gone for the whole fade and pops in on the last frame, when opacity reaches 1. Fade the glass element itself instead. Transforms (`scale`, `translate`) on ancestors are safe.
 - **A frosted panel that fades in**: keep the blur on the panel element itself, so it fades with it, or on a sibling layer under the panel that fades on the same timing. A `::before` works only when the panel animates transforms alone.
 
 ```css
