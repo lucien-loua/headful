@@ -78,7 +78,8 @@ If the icon has empty space inside its viewBox, align to the visible stroke.
   left: var(--active-tab-left); top: var(--active-tab-top);
   width: var(--active-tab-width); height: var(--active-tab-height);
   border-radius: 6px; background: var(--surface-raised);
-  transition: left 180ms var(--ease-out), width 180ms var(--ease-out);
+  transition-property: left, top, width, height; /* top and height for vertical tabs */
+  transition-duration: 180ms; transition-timing-function: var(--ease-out);
   &:not([data-visible]) { opacity: 0; }
   &[data-activation-direction="none"] { transition: none; } /* first placement */
 }
@@ -88,6 +89,8 @@ If the icon has empty space inside its viewBox, align to the visible stroke.
   &[data-starting-style] { opacity: 0; }
   &[data-activation-direction="right"][data-starting-style] { translate: 8px 0; }
   &[data-activation-direction="left"][data-starting-style] { translate: -8px 0; }
+  &[data-activation-direction="down"][data-starting-style] { translate: 0 8px; }
+  &[data-activation-direction="up"][data-starting-style] { translate: 0 -8px; }
   &[data-ending-style] { display: none; } /* the old one leaves at once */
 }
 
