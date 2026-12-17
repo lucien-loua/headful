@@ -247,6 +247,25 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 
 About 1.2 and 1.5px of blur read as speed in an interface; 1.8 and 3px read as a cartoon, which suits games and playful brands only. Only on objects without text: a stretched label is unreadable. For a vertical path, swap the two scale values.
 
+**Thrown, not slid.** Something tossed somewhere (an item into the cart, a file into a folder) follows a curve, as if gravity acted on it. Keep the horizontal speed constant and ease only the height: it slows as it rises, speeds up as it falls. The path bends by about a fifth of the distance, twice the subtle arc used for rearranging cards ([animations.md](animations.md#cards-that-keep-their-identity)):
+
+```js
+const up = dy < 0;
+const flight = { duration: 600, fill: "forwards" };
+token.animate({ translate: ["0 0", `${dx}px 0`] }, { ...flight, easing: "linear" }); // constant speed across
+token.animate({ translate: ["0 0", `0 ${dy}px`] }, {
+  ...flight, composite: "add", // added to the move above, so each axis keeps its own curve
+  easing: up ? "cubic-bezier(0.33, 1, 0.68, 1)" : "cubic-bezier(0.32, 0, 0.67, 0)",
+});
+token.animate({ rotate: ["0deg", `${Math.sign(dx) * 8}deg`, "0deg"] }, { duration: 600, easing: "ease-in-out" }) // leans into the curve
+  .finished.then(() => token.remove());
+```
+
+- `linear` is right here and nowhere else: it is the one axis gravity does not touch.
+- The lean stays under about 10°, or the object tumbles. Add the stretch above for more speed, never on a token with text.
+- With reduced motion, skip the flight: the cart's count changes and the cart pulses once.
+- Projects already on Motion get this from `arc()` with a rotate option. Keep its strength low for cards rearranging; a strong arc is for throws.
+
 ---
 
 ## Before the Pointer Arrives

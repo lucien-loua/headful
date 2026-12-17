@@ -321,7 +321,7 @@ el.animate({ translate: [`${dx}px 0`, "0 0"] }, { duration: 500, easing: "cubic-
 el.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 500, easing: "cubic-bezier(0.33, 1, 0.68, 1)", composite: "add" });
 ```
 
-  Keep the arc for a few large moves. Twenty cards all curving at once look like a swarm.
+  Keep the arc for a few large moves. Twenty cards all curving at once look like a swarm. For an object thrown somewhere, with a stronger curve and a lean, see [advanced.md](advanced.md#dragging).
 
 ---
 
