@@ -112,13 +112,28 @@ Render overlays in a portal or the browser's top layer (`<dialog>`, `popover`), 
 ```css
 /* Native scrollbars, inputs and date pickers follow the theme; "system" follows the OS */
 :root { color-scheme: light dark; }
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
+:root[data-color-scheme="light"] { color-scheme: light; }
+:root[data-color-scheme="dark"] { color-scheme: dark; }
 :root { --surface: light-dark(#fff, #18181b); } /* each token once, both themes */
 ```
 
-- Apply the saved theme before first paint, or users get a white flash. With UI SDK, a global `createPreference({ values: ["system", "light", "dark"], attribute: "data-theme", global: true, storage })` inside `Preferences` does it: rendered on the server, it adds the script that sets the attribute before paint. Otherwise, a small inline script in `<head>`.
-- Suppress transitions while switching theme, otherwise every element fades at its own speed.
+- Apply the saved theme before first paint, or users get a white flash. With UI SDK, `createColorScheme({ storage: createLocalStorage("color-scheme"), global: true })` from `@ui-sdk/core`, passed to `Preferences`, does it: rendered on the server, it adds the script that sets `data-color-scheme` before paint. It also follows the system while the choice is "system" and says which scheme is showing, for the sun or moon icon. Otherwise, a small inline script in `<head>`.
+- Switch the theme with transitions off. Otherwise every element fades at its own speed, and for a moment the page is half light, half dark:
+
+```css
+.theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
+```
+```js
+function setScheme(next) { // "light" | "dark" | "system"
+  const root = document.documentElement;
+  root.classList.add("theme-switching");
+  colorScheme.set(next); // UI SDK writes the attribute at once; by hand: root.dataset.colorScheme = next
+  getComputedStyle(root).color; // apply the new colours now, while transitions are off
+  root.classList.remove("theme-switching");
+}
+```
+
+  Both details matter. Removed without the `getComputedStyle` line, the class never takes effect and everything still fades. Without the pseudo-elements, borders and icons drawn with `::before` keep fading after the rest has switched. A deliberate, uniform switch is the other option: one crossfade of the whole page with `document.startViewTransition(() => setScheme(next))`.
 - Contrast: 4.5:1 for text, 3:1 for large text and for control boundaries. Check placeholder and muted text first; they fail most often.
 - Colour never carries meaning alone. Add an icon, a label or a shape.
 
