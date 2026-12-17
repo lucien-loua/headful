@@ -102,6 +102,25 @@ UI SDK places its popups and writes `--available-height` and `--transform-origin
 
 Where anchor positioning is missing, use the project's positioning helper or a few lines with `getBoundingClientRect()`.
 
+**Animate from the side it landed on.** A popup that opens below its trigger slides down out of it; flipped above because the window ran out of room, the same animation would slide it towards the trigger instead of out of it.
+
+- With UI SDK, the content carries `data-side` (`top`, `right`, `bottom`, `left`), the side it ended up on after flipping. Key the starting offset to it: `[data-side="top"][data-starting-style] { translate: 0 4px; }`.
+- With native anchor positioning, an anchored container query reports the fallback the browser chose:
+
+```css
+#filters { container-type: anchored; } /* the positioned popup */
+#filters > .inner { /* the query styles what is inside the popup, never the popup itself */
+  --from: 0 -4px; /* opened below: comes down from the trigger */
+  animation: pop-in 140ms var(--ease-out);
+}
+@container anchored(fallback: flip-block) {
+  #filters > .inner { --from: 0 4px; } /* flipped above: comes up from the trigger */
+}
+@keyframes pop-in { from { opacity: 0; translate: var(--from); } }
+```
+
+  The flipped direction applies from the first frame. Browsers without it keep the default offset, which is harmless: wrap the popup's content in one element and put the animation there.
+
 ## Dialogs
 
 - UI SDK's `Dialog`, or `showModal()` by hand: the page behind becomes inert, and focus goes in and comes back on its own.
