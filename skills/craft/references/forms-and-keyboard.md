@@ -119,4 +119,48 @@ Keep the submit button enabled. A disabled button can't explain what is missing.
 - Teach shortcuts in tooltips and menu items, next to the action.
 - Escape closes the topmost layer only, one at a time.
 
+### Hold a modifier to reveal them
+
+A list people jump between all day (chats, projects, inboxes) can number its first nine rows: hold ⌘ (Ctrl elsewhere) and each row shows its shortcut, ⌘1 to ⌘9 jump straight to it.
+
+```js
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const MOD = isMac ? "Meta" : "Control";
+let timer;
+const show = (on) => sidebar.toggleAttribute("data-shortcuts", on);
+
+addEventListener("keydown", (e) => {
+  if (e.key === MOD) { if (!e.repeat) timer = setTimeout(() => show(true), 300); } // ⌘C or ⌘V never flash the hints
+  else clearTimeout(timer);
+  const n = /^Digit([1-9])$/.exec(e.code); // the physical key: on AZERTY, e.key for "1" is "&"
+  if (n && (isMac ? e.metaKey : e.ctrlKey) && !e.shiftKey && !e.altKey) {
+    const link = sidebar.querySelectorAll("a[data-chat]")[n[1] - 1];
+    if (link) { e.preventDefault(); link.click(); } // the router handles it like a click
+  }
+});
+addEventListener("keyup", (e) => { if (e.key === MOD) { clearTimeout(timer); show(false); } });
+addEventListener("blur", () => { clearTimeout(timer); show(false); }); // ⌘-Tab away: the keyup never arrives
+```
+
+```css
+.chat { position: relative; overflow: hidden; white-space: nowrap; --row-bg: var(--sidebar-bg); }
+.chat[aria-current="page"] { --row-bg: var(--surface-selected); background: var(--row-bg); }
+.chat .key { /* <kbd class="key" aria-hidden="true">⌘1</kbd> inside the link */
+  position: absolute; inset-block: 0; inset-inline-end: 0;
+  display: flex; align-items: center; padding-inline: 28px 8px;
+  background: linear-gradient(to right, transparent, var(--row-bg) 24px); /* the title fades out beneath it */
+  opacity: 0; filter: blur(4px);
+  transition: opacity 150ms var(--ease-out), filter 150ms var(--ease-out);
+}
+[data-shortcuts] .chat .key { opacity: 1; filter: none; }
+[dir="rtl"] .chat .key { background: linear-gradient(to left, transparent, var(--row-bg) 24px); }
+@media (prefers-reduced-motion: reduce) { .chat .key { filter: none; } }
+```
+
+- The tag carries its own fade, so the title needs no change: it disappears under the gradient. `--row-bg` follows the row's state, so the fade matches on hover and on the current row too.
+- Put `aria-keyshortcuts="Meta+1"` (`Control+1` off Mac) on each link and `aria-hidden` on the tag: screen readers hear the title once, plus the shortcut.
+- The numbers follow the rows on screen. If the list reorders by recent activity, ⌘1 changes meaning; pinned items make steadier targets.
+- In a browser tab, ⌘1–9 and Ctrl+1–9 already switch the browser's own tabs, and people rely on that. Offer this in a desktop app or an installed app window, where the page receives those keys.
+- Holding a key is invisible until someone knows it. Mention it once in the shortcut list and in the tooltip of the first row.
+
 **Test:** put the mouse away and complete the main flow with Tab, Enter, Space, arrows and Escape. You should always know where you are.
