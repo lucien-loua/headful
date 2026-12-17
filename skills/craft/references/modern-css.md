@@ -73,7 +73,7 @@ Without `interpolate-size`, which is most browsers today, animate one grid row f
 
 - **Anchor positioning**: without it the popover lands in the wrong place. See [overlays.md](overlays.md).
 - **Customisable `<select>`** (`appearance: base-select`): elsewhere it stays a native select, so make sure that version is good enough.
-- **Masonry layouts**: use columns or a plain grid.
+- **Masonry layouts** (`display: grid-lanes`, still arriving): use columns, a plain grid, or the short script in [performance.md](performance.md#read-layout-then-write).
 
 ## Small Switches
 

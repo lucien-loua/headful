@@ -1,6 +1,6 @@
 # Performance
 
-What to transition, what the GPU can do alone, and how to keep the main thread free.
+What to transition, what the GPU can do alone, how to avoid forced layouts, and how to keep the main thread free.
 
 ## Name What Moves
 
@@ -51,6 +51,37 @@ element.animate(
 ```
 
 ---
+
+## Read Layout, Then Write
+
+Reading a size or position (`offsetHeight`, `getBoundingClientRect()`, `getComputedStyle()`, `scrollTop`) after changing a style makes the browser lay out the page again on the spot, to give an exact answer. In a loop that reads one element and writes it, before reading the next, that is one full layout per element. In a 300-card grid on a fast Mac: 40ms for the loop, against 3ms when all the reads come first. On a phone it is several dropped frames.
+
+```js
+const heights = items.map((el) => el.offsetHeight); // every read
+items.forEach((el, i) => { el.style.height = `${heights[i]}px`; }); // then every write
+```
+
+- The same holds across functions: a helper that measures, called inside a loop that writes, thrashes just the same. Gather what you need first.
+- `ResizeObserver` hands you sizes the browser has already computed, without forcing anything. Prefer it whenever the question is "how big is it now?", and it also covers fonts and images that arrive later.
+- In the Performance panel, thrashing shows as a row of purple Layout blocks marked "Forced reflow".
+
+**A masonry grid** is the classic case. Each card spans as many small rows as its content needs. Measure the content, not the card: in an 8px-row grid the card itself is stretched to 8px, whatever it holds:
+
+```css
+.masonry { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); grid-auto-rows: 8px; column-gap: 12px; }
+```
+```js
+const ROW = 8, GAP = 12;
+const ro = new ResizeObserver((entries) => {
+  for (const e of entries) { // sizes come in already measured: writes only
+    const rows = Math.ceil((e.borderBoxSize[0].blockSize + GAP) / ROW);
+    e.target.parentElement.style.gridRowEnd = `span ${rows}`;
+  }
+});
+for (const card of grid.children) ro.observe(card.firstElementChild); // <article><div class="inner">…
+```
+
+Native masonry (`display: grid-lanes`) is arriving in browsers; where `CSS.supports("display", "grid-lanes")` is true, it replaces this script.
 
 ## Lighter Blur While Scrolling
 
