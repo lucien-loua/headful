@@ -119,7 +119,7 @@ Where anchor positioning is missing, use the project's positioning helper or a f
 @keyframes pop-in { from { opacity: 0; translate: var(--from); } }
 ```
 
-  The flipped direction applies from the first frame. Browsers without it keep the default offset, which is harmless: wrap the popup's content in one element and put the animation there.
+  Wrap the popup's content in one element and animate that. The flipped direction applies from the first frame; browsers without these queries keep the default offset, which is harmless.
 
 ## Dialogs
 
