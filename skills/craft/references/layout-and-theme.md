@@ -24,7 +24,8 @@ Cap reading text near 65 characters (`max-width: 65ch`). Tighten letter-spacing 
    has viewport-fit=cover */
 .bottom-bar { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 
-/* Scrolling a sheet to its end must not scroll the page behind */
+/* Scrolling a sheet to its end must not scroll the page behind.
+   contain keeps the bounce at the edge; none would remove it */
 .sheet { overflow-y: auto; overscroll-behavior: contain; }
 
 /* Removes double-tap-to-zoom handling on controls, keeps pinch zoom */

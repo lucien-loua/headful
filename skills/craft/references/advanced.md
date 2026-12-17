@@ -5,7 +5,7 @@ Physics, clipping, dragging, and how to find out why a motion looks wrong.
 **Contents**
 - [Springs](#springs): as a CSS easing, or as a small function that keeps velocity
 - [Clipping](#clipping): recoloured tabs, hold to confirm, before/after slider
-- [Dragging](#dragging): capture, resistance, letting go, snap points, reacting to speed
+- [Dragging](#dragging): capture, resistance, the end of a scroll, letting go, snap points, reacting to speed
 - [Transforms Worth Knowing](#transforms-worth-knowing)
 - [Hiding a Rough Crossfade](#hiding-a-rough-crossfade)
 - [Reduced Motion and Touch](#reduced-motion-and-touch)
@@ -144,6 +144,15 @@ const resist = (over, limit = 80) =>
 ```
 
 Not every edge is equal. Where letting go would do something (close, delete, refresh) or a value runs out, make the edge stiff: a small `limit`, around 40px, so the element barely moves past it and the boundary feels like a wall with some give. Keep loose edges for ends that do nothing, like the top of a scrolled list. UI SDK ships the same curve as `rubberBand(distancePastEdge, size)` in `@ui-sdk/core`.
+
+### At the end of a scroll
+
+An edge that stops dead feels mechanical; one that gives a little and settles back tells people they reached the end, with no label.
+
+- **Native scrolling already does it**: iOS and macOS rubber-band, Android stretches the content. Don't rebuild it on a real scroller; intercepting wheel and touch events breaks trackpad momentum, keyboard scrolling and assistive tech.
+- **Don't switch it off by accident.** `overscroll-behavior: none` removes the bounce along with the scroll chaining. For a sheet, a menu or a chat pane, `contain` stops the page behind from scrolling and keeps the local bounce.
+- **Surfaces you move yourself** (a drag-driven carousel, a canvas, a custom picker, pull to refresh, a sheet) get the resistance above past their last position, then spring back on release with the release speed. UI SDK's `Drawer` exposes this as `physics.rubberBand`; `rubberBand()` from `@ui-sdk/core` gives the curve for your own.
+- **A row of cards** can use `scroll-snap-type` instead: the browser slows the scroll onto the nearest card, which reads as the same friction.
 
 ### Letting Go
 
