@@ -5,7 +5,7 @@ Physics, clipping, dragging, and how to find out why a motion looks wrong.
 **Contents**
 - [Springs](#springs): as a CSS easing, or as a small function that keeps velocity
 - [Clipping](#clipping): recoloured tabs, hold to confirm, before/after slider
-- [Dragging](#dragging): capture, resistance, letting go, snap points
+- [Dragging](#dragging): capture, resistance, letting go, snap points, reacting to speed
 - [Transforms Worth Knowing](#transforms-worth-knowing)
 - [Hiding a Rough Crossfade](#hiding-a-rough-crossfade)
 - [Reduced Motion and Touch](#reduced-motion-and-touch)
@@ -183,6 +183,44 @@ spring.to(target, v); // the spring from "Keeping the velocity"
 - A slow drag released near a point stays there; only the projection decides.
 - UI SDK's `Drawer` does all of this with `snap-points` (and a fling can skip a point); tune it through `physics` (`response`, `dampingRatio`, `rubberBand`) rather than rewriting it. `solveSpring` in `@ui-sdk/core` is the spring on its own.
 - A project that already uses Motion gets the same with `dragConstraints`, a low `dragElastic` (about 0.1), `dragMomentum={false}` and a spring to the chosen point in `onDragEnd`.
+
+### Reacting to speed
+
+Something that moves with the pointer (a dragged card, a sticker, a cursor follower) feels physical when it reacts to how fast it moves, not only where it is: a quick throw tilts and stretches it for an instant, a slow move barely does.
+
+```css
+.card { transition: rotate 250ms var(--ease-out), scale 250ms var(--ease-out); }
+```
+
+```js
+const MAX_TILT = 8; // degrees
+let last, tilt = 0, frame, rest;
+
+const render = () => {
+  frame = undefined;
+  card.style.rotate = `${tilt}deg`;
+  card.style.scale = `${1 + (Math.abs(tilt) / MAX_TILT) * 0.06} 1`; // stretch along the motion, 6% at most
+};
+const schedule = () => { frame ??= requestAnimationFrame(render); }; // one write per frame
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  addEventListener("pointermove", (e) => {
+    if (last && e.timeStamp > last.t) {
+      const v = (e.clientX - last.x) / (e.timeStamp - last.t); // px per ms
+      tilt = Math.max(-MAX_TILT, Math.min(MAX_TILT, v * 6));
+    }
+    last = { x: e.clientX, t: e.timeStamp };
+    clearTimeout(rest); // no event fires when the pointer stops, so settle on a timer
+    rest = setTimeout(() => { tilt = 0; last = undefined; schedule(); }, 60);
+    schedule();
+  }, { passive: true });
+}
+```
+
+- The first event only records a position: starting from `x = 0` would read as a huge throw.
+- Clamp it. Without a limit a flick spins the card.
+- Use `rotate` and `scale`, not `transform`, so the element's own `translate` (the drag) is left alone.
+- Only for things that follow the pointer, and only while they do: a dragged item, a playful landing page. Buttons, rows and menus stay still. With a drag, listen during the drag only, on the element that has the pointer capture.
 
 ---
 
