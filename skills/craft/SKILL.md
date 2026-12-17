@@ -130,6 +130,7 @@ Use these when the project has no convention of its own, and as the checklist be
 - `-webkit-font-smoothing: antialiased` once, at the root.
 
 **Surfaces**
+- Radius grows with the size of the box (for example 12px on buttons, 16px on cards and inputs, 24px on dialogs), from the project's tokens.
 - Nested radii are concentric: `outer = inner + gap`, where the gap is the padding plus the border. The outer box keeps the project's radius and the inner one is computed. From a 24px gap up, the corners no longer read as nested: choose each freely.
 - Layered transparent shadows for elevation; borders stay for dividers, inputs and table cells.
 - Optical over geometric centring: in a button with an icon, icon-side padding = text-side padding − 2px; nudge play triangles right.

@@ -2,6 +2,23 @@
 
 Corners, depth, optical corrections, pictures, and targets big enough to hit.
 
+## Radius Grows With Size
+
+One radius everywhere looks right on cards and wrong at both ends: on a small tag it reads as round, on a large dialog as sharp. The same softness needs a larger radius on a larger box. Keep a small scale of tokens and pick by size:
+
+```css
+:root {
+  --radius-xs: 12px; /* buttons, tags, chips */
+  --radius-s: 16px;  /* cards, inputs, menus */
+  --radius-m: 24px;  /* dialogs, sheets, panels */
+}
+```
+
+- Those values give a soft, rounded product. A sharper one keeps the ratios and halves them (6, 8, 12). The steps matter more than the numbers.
+- A radius above half the box's height turns it into a pill. Choose a pill on purpose (`border-radius: 999px`) rather than reaching it by accident on a short button.
+- In a project with one radius token, don't introduce the scale inside one component: propose it in the reply, with the three values.
+- Nested boxes still follow the rule below: the outer one takes its size's radius, the inner one is computed from it.
+
 ## Corners Inside Corners
 
 Put a rounded box in another one with the same radius and the gap swells at the corners. The curves run parallel only when the outer radius is the inner one plus the gap. Let CSS do the sum, so that it survives a change of padding:

@@ -117,6 +117,19 @@ Where anchor positioning is missing, use the project's positioning helper or a f
 - The trigger of an open menu keeps a pressed look (`[data-open]`), so people see which row it belongs to.
 - Order by use, and put the destructive action last, behind a separator.
 - Show shortcuts on the right and mark what opens a dialog with "…".
+- **Blink the chosen item before closing**, as macOS does: off for 90ms, on for 90ms, then close. It confirms the click landed on the right row; most web menus vanish on the same frame. With UI SDK's `Menu`, returning a Promise from `@action` keeps the menu open and puts `data-pending` on the item until it settles, so the blink is a wait and one keyframe:
+
+```ts
+const blink = () => new Promise((resolve) => setTimeout(resolve, 180))
+const onAction = (value: string) => blink().then(() => run(value)) // the menu closes once this settles
+```
+
+```css
+[data-slot="menu-item"][data-pending] { animation: menu-blink 180ms steps(1, start); }
+@keyframes menu-blink { from, 49.9% { background-color: transparent; color: inherit; } } /* off, then back on */
+```
+
+  Keep it under 200ms, for pointer and Enter alike. Skip it in a command palette, where Enter runs at once, and for an action that is itself slow: its own pending state is the feedback.
 - Keep an unavailable item visible and say why. An item that comes and goes makes people doubt their memory.
 - Submenus: the pointer travels diagonally and crosses other items on its way. `MenuSub` already allows for it; by hand, leave 100–200ms of grace.
 
