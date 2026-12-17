@@ -59,6 +59,31 @@ Set `--from-centre` on each card, its distance from the middle: `Math.abs(i - (c
 - The swing is optional and only a couple of degrees. Leave it out of serious products (banking, health, admin tables).
 - A project that already uses Motion gets the same with `stagger(0.05, { from: "center" })`; don't add Motion for this.
 
+### The card first, then what is inside
+
+Sliding in one container holding everything looks like a single layer moving. Let each card arrive on its own, then let its content settle a beat later. The eye reads the structure: card, then title, then details.
+
+```css
+@keyframes slide-in { from { opacity: 0; translate: 24px 0; } }
+.cards > * {
+  animation: slide-in 500ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms); /* style="--i: 0, 1, 2…" on each card */
+}
+.cards > * > * { /* the card's own children: inherits --i, adds its place inside the card */
+  animation: fade-in 300ms var(--ease-out) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms + 120ms + var(--j, 0) * 40ms);
+}
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cards > * { animation-name: fade-in; }
+  .cards > * > * { animation: none; }
+}
+```
+
+- The content only fades: it travels with its card, a second movement would look like it is sliding inside it.
+- Keep the whole thing under about 700ms. With four cards and three lines each, the last line above starts at 380ms. Long delays per line (150ms or more) make people wait to read.
+- Same rule as every entrance: first appearance only, never on each update. In right-to-left layouts, start from `-24px`.
+
 ---
 
 ## Expanding and Collapsing

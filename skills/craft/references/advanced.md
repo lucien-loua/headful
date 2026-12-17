@@ -6,6 +6,7 @@ Physics, clipping, dragging, and how to find out why a motion looks wrong.
 - [Springs](#springs): as a CSS easing, or as a small function that keeps velocity
 - [Clipping](#clipping): recoloured tabs, hold to confirm, before/after slider
 - [Dragging](#dragging): capture, resistance, the end of a scroll, letting go, snap points, reacting to speed
+- [Before the Pointer Arrives](#before-the-pointer-arrives): a field that lights up as the cursor approaches, and quieter anticipation
 - [Transforms Worth Knowing](#transforms-worth-knowing)
 - [Hiding a Rough Crossfade](#hiding-a-rough-crossfade)
 - [Reduced Motion and Touch](#reduced-motion-and-touch)
@@ -247,6 +248,44 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 About 1.2 and 1.5px of blur read as speed in an interface; 1.8 and 3px read as a cartoon, which suits games and playful brands only. Only on objects without text: a stretched label is unreadable. For a vertical path, swap the two scale values.
 
 ---
+
+## Before the Pointer Arrives
+
+An interface can react to where the cursor is heading, not only to where it is. The most useful versions are invisible: prefetch a page when its link is hovered or focused ([performance.md](performance.md)), load a dialog's data on `pointerdown` rather than on click, wait a short moment before a submenu closes when the cursor cuts across.
+
+A visible version: the main field brightens its outline as the cursor comes near, so the next step is obvious before it is reached.
+
+```js
+const field = document.querySelector(".search");
+
+if (matchMedia("(hover: hover) and (pointer: fine)").matches) { // touch has no approach
+  let frame = 0, x = 0, y = 0;
+  addEventListener("pointermove", (e) => {
+    x = e.clientX; y = e.clientY;
+    frame ||= requestAnimationFrame(update); // at most one measure per frame
+  }, { passive: true });
+
+  function update() {
+    frame = 0;
+    const r = field.getBoundingClientRect();
+    const dx = Math.max(r.left - x, 0, x - r.right); // 0 inside the box
+    const dy = Math.max(r.top - y, 0, y - r.bottom);
+    const intent = Math.max(0, 1 - Math.hypot(dx, dy) / 180) ** 2; // 0 beyond 180px, rises steeply near the edge
+    field.style.setProperty("--intent", intent.toFixed(2));
+  }
+}
+```
+
+```css
+.search {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) calc(var(--intent, 0) * 30%), transparent);
+}
+.search:focus-within { box-shadow: 0 0 0 3px var(--accent); } /* real focus stays clearly stronger */
+```
+
+- One field, the obvious next step: the search on an empty page, the first field of a sign-in. Every input glowing as the cursor passes is noise.
+- The hint stays fainter than the focus ring and changes nothing else: no focus, no caret, no layout. Someone who sees a full ring must be able to trust that typing goes there.
+- No transition on it. The pointer already moves smoothly, and a transition makes the glow lag behind.
 
 ## Transforms Worth Knowing
 
