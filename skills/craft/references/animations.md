@@ -211,6 +211,52 @@ The wider the element, the less it should shrink: 4% of a card is far more pixel
 
 ---
 
+## Hover That Knows Where the Cursor Came From
+
+A card that reveals a caption or actions on hover can bring them in from the side the cursor entered, and send them out the side it left. The card feels like a physical object rather than a switch.
+
+```js
+function edge(e, el) { // the side nearest the pointer, which is the side it crossed
+  const r = el.getBoundingClientRect();
+  const d = { top: e.clientY - r.top, bottom: r.bottom - e.clientY, left: e.clientX - r.left, right: r.right - e.clientX };
+  return Object.keys(d).reduce((a, b) => (d[a] <= d[b] ? a : b));
+}
+card.addEventListener("pointerenter", (e) => {
+  if (e.pointerType !== "mouse") return;
+  card.dataset.from = edge(e, card);
+  card.toggleAttribute("data-parked", true); // move the hidden content to that side instantly
+  card.getBoundingClientRect();              // commit it
+  card.removeAttribute("data-parked");
+  card.toggleAttribute("data-hover", true);  // then slide in from there
+});
+card.addEventListener("pointerleave", (e) => {
+  if (e.pointerType !== "mouse") return;
+  card.dataset.from = edge(e, card);         // leave through the side the cursor left
+  card.removeAttribute("data-hover");
+});
+```
+
+```css
+.card .reveal {
+  opacity: 0; translate: var(--from, 0 16px);
+  transition: opacity 200ms var(--ease-out), translate 300ms var(--ease-out);
+}
+.card[data-from="top"] { --from: 0 -16px; }
+.card[data-from="bottom"] { --from: 0 16px; }
+.card[data-from="left"] { --from: -16px 0; }
+.card[data-from="right"] { --from: 16px 0; }
+.card[data-parked] .reveal { transition: none; }
+.card:is([data-hover], :focus-within) .reveal { opacity: 1; translate: 0 0; }
+
+@media (hover: none) { .card .reveal { opacity: 1; translate: 0 0; } } /* touch: always shown */
+@media (prefers-reduced-motion: reduce) { .card .reveal { translate: 0 0; } } /* fade only */
+```
+
+- The state is an attribute set by the script, not `:hover`. With `:hover` the content would start from wherever it last left, not from the side the cursor just crossed.
+- 16px is enough. The full width of the card turns a hint into a slideshow. The image may drift a few pixels the same way for depth; keep it under half the content's distance.
+- Keyboard focus shows the same content without a direction, and touch shows it all the time. Hover is a preview: anything people need lives somewhere they can reach without it.
+- In Vue or React, attach the two listeners to the card's element; Motion users can feed the same `edge()` result into their variants.
+
 ## Skip Animation on Page Load
 
 Toggles, tabs and icon swaps should appear already settled on first render. CSS transitions do this by default: they only run when a value *changes*. Two things break it:
