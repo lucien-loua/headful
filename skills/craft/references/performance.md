@@ -76,6 +76,24 @@ addEventListener("scroll", () => {
 
 Don't transition `backdrop-filter`: animating a blur costs more than the blur. The switch is invisible while things move. Toggling an attribute keeps the values in CSS, so themes and reduced transparency (`prefers-reduced-transparency: reduce`, solid background, no blur) stay in one place.
 
+## Blur on Its Own Layer
+
+Keep `backdrop-filter` off the element you animate. A separate blur layer lets the content scale and fade without dragging the blur through every frame, and lets each animate on its own terms. Where that layer sits matters:
+
+- **A dimmed, blurred page behind a dialog** belongs on the backdrop, not the panel: UI SDK's `DialogBackdrop` (or `::backdrop` on a native `<dialog>`). It is a sibling of the panel, so the panel scales and fades freely while the backdrop only fades its `opacity`. Never animate the blur radius itself.
+- **Not inside a parent that fades.** A parent with `opacity` below 1 (or a `filter`, `mask`, `clip-path` or `mix-blend-mode`) becomes the blur's backdrop root in Chromium: a blur on its `::before` then sees nothing behind the parent and simply disappears for the whole fade. Transforms (`scale`, `translate`) are safe.
+- **A frosted panel that fades in**: keep the blur on the panel element itself, so it fades with it, or on a sibling layer under the panel that fades on the same timing. A `::before` works only when the panel animates transforms alone.
+
+```css
+/* The page behind blurs; the panel stays free to scale and fade */
+[data-slot="dialog-backdrop"] {
+  backdrop-filter: blur(8px);
+  background: rgb(0 0 0 / 0.3);
+  transition: opacity 200ms var(--ease-out);
+  &:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+}
+```
+
 ## Loading Fast Enough to Feel Instant
 
 - **The main picture.** The largest image above the fold gets `fetchpriority="high"` and never `loading="lazy"`. Everything below the fold gets `loading="lazy"`.

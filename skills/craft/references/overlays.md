@@ -108,6 +108,7 @@ Where anchor positioning is missing, use the project's positioning helper or a f
 - Put first focus on the first field, or on the least harmful button when something will be destroyed.
 - The title asks or says what happens ("Delete 3 invoices?") and the button repeats the verb ("Delete invoices"). "Are you sure?" with Yes and No makes people read twice.
 - A dialog closes on Escape and on a click outside, unless there is unsaved input: set `dismissible` to false while the form is dirty, and answer `@dismiss-attempt` by asking or keeping a draft. An `AlertDialog` never closes on an outside click, which is right for a confirmation.
+- A blurred page behind the dialog goes on `DialogBackdrop` (or `::backdrop`), never on the panel or a pseudo-element inside it that fades ([performance.md](performance.md#blur-on-its-own-layer)).
 - The page behind must not scroll. UI SDK locks it; by hand, `html:has(dialog:modal) { overflow: hidden; }`. With `scrollbar-gutter: stable`, nothing jumps.
 - On a phone, dock it at the bottom, within reach of the thumb, with the actions above the keyboard: `Drawer`, or `presentation="auto"`.
 
