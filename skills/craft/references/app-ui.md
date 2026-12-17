@@ -120,6 +120,48 @@ When a list outgrows its box, a classic scrollbar takes its width and every righ
 
 macOS overlay scrollbars hide this bug. Test with "Show scroll bars: Always".
 
+### Metadata that steps aside
+
+Not every row needs all its metadata all the time. At rest, stack the tags into overlapping dots so the title gets the room; when the row is hovered or focused, spread them into full tags:
+
+```html
+<li class="row">
+  <a class="title" href="/docs/42">Quarterly roadmap review</a>
+  <ul class="tags" aria-label="Tags">
+    <li class="tag" style="--tag: var(--green)"><span>Design</span></li>
+    <li class="tag" style="--tag: var(--blue)"><span>Q3</span></li>
+  </ul>
+</li>
+```
+
+```css
+.row { display: flex; align-items: center; gap: 12px; }
+.row .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; flex: none; }
+.tag {
+  display: inline-grid; grid-template-columns: 0fr; /* label folded: a dot */
+  align-items: center; box-sizing: border-box;
+  min-width: 20px; height: 20px; padding-inline: 3px; border-radius: 999px;
+  background: var(--tag); color: var(--on-tag);
+  box-shadow: 0 0 0 2px var(--surface); /* a ring keeps overlapping dots apart */
+  transition: grid-template-columns 200ms var(--ease-out), margin 200ms var(--ease-out), padding 200ms var(--ease-out);
+}
+.tag + .tag { margin-inline-start: -8px; }
+.tag > span { overflow: hidden; min-width: 0; white-space: nowrap; }
+
+.row:focus-within .tag { grid-template-columns: 1fr; padding-inline: 8px; }
+.row:focus-within .tag + .tag { margin-inline-start: 4px; }
+@media (hover: hover) {
+  .row:hover .tag { grid-template-columns: 1fr; padding-inline: 8px; }
+  .row:hover .tag + .tag { margin-inline-start: 4px; }
+}
+```
+
+- The labels are folded, not removed: screen readers always hear every tag, and keyboard users get the spread through `:focus-within`.
+- Touch has no hover, so the full tags belong in the detail view as well. The dots are a preview, not the only place the information lives.
+- Only one row spreads at a time; the title of that row truncates to make room, which is fine because the pointer is on it.
+- Label text needs 4.5:1 on each tag colour. Past four tags, show three dots and "+2".
+
 ### File names: truncate in the middle
 
 The end holds the extension and the version, which is what tells two files apart. CSS has no middle ellipsis, so split the name:
