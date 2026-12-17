@@ -109,7 +109,16 @@ Where anchor positioning is missing, use the project's positioning helper or a f
 - The title asks or says what happens ("Delete 3 invoices?") and the button repeats the verb ("Delete invoices"). "Are you sure?" with Yes and No makes people read twice.
 - A dialog closes on Escape and on a click outside, unless there is unsaved input: set `dismissible` to false while the form is dirty, and answer `@dismiss-attempt` by asking or keeping a draft. An `AlertDialog` never closes on an outside click, which is right for a confirmation.
 - A blurred page behind the dialog goes on `DialogBackdrop` (or `::backdrop`), never on the panel or a pseudo-element inside it that fades ([performance.md](performance.md#blur-on-its-own-layer)).
-- The page behind must not scroll. UI SDK locks it; by hand, `html:has(dialog:modal) { overflow: hidden; }`. With `scrollbar-gutter: stable`, nothing jumps.
+- The page behind must not scroll, and must not jump sideways either. Hiding the scrollbar to lock the page gives its width back (about 15px with classic scrollbars, on Windows or with macOS set to always show them), so centred content shifts the moment the dialog opens.
+  - UI SDK's modal parts already reserve the space while they lock (`scrollbar-gutter: stable`, or padding where unsupported) and set `--scrollbar-width` on `<html>` until they close. Nothing to add.
+  - By hand, reserve it before you need it:
+    ```css
+    html { scrollbar-gutter: stable; }
+    html:has(dialog:modal) { overflow: hidden; }
+    ```
+    On a page shorter than the window this leaves an empty strip where the scrollbar would be. That is usually the better trade, since the same rule stops the jump between short and long pages too.
+  - Fixed bars (a header with `right: 0`) can still move, because they follow the window, not the page. Open a dialog with classic scrollbars on; if the header's right-hand items move, pad them with `padding-inline-end: var(--scrollbar-width, 0px)` (UI SDK's variable, or one you set while locking).
+  - Overlay scrollbars (macOS default, phones) take no room, so the jump never shows on most designers' machines. Test with classic scrollbars.
 - On a phone, dock it at the bottom, within reach of the thumb, with the actions above the keyboard: `Drawer`, or `presentation="auto"`.
 
 ## Menus
