@@ -325,6 +325,24 @@ el.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 500, easing: "cubic-
 
 ---
 
+### Moving an element without restarting it
+
+`appendChild` and `insertBefore` take the element out of the page and put it back. Everything live in it starts over: an iframe reloads (a playing video, a map, an embedded editor), focus is lost, running CSS animations restart, an open popover closes. `moveBefore()` moves it in one step and keeps all of that:
+
+```js
+function move(el, parent, before = null) {
+  if ("moveBefore" in parent) {
+    try { return parent.moveBefore(el, before); } catch {} // throws if parent is not in the page
+  }
+  parent.insertBefore(el, before);
+}
+move(player, miniPlayerSlot); // the video keeps playing in the corner
+```
+
+- Typical moves: a video that shrinks into a corner player on scroll, a panel dragged between columns, a chat widget docked and undocked. Combine with `flip()` above to animate the move itself.
+- Frameworks move nodes the old way when a keyed list reorders or a teleport/portal target changes, so an iframe there reloads. Keep the embed out of the reordered list, and move it yourself through a ref, outside the framework's own rendering.
+- Where `moveBefore` is missing, the fallback still moves it, with the restart. Put the embed's state in its URL (a video's start time) if losing it matters.
+
 ## Steps That Come From Somewhere
 
 In a multi-step flow, a crossfade hides the structure. Slide along one axis instead: the next step arrives from the side it lives on, the previous one leaves towards the other, and going back reverses both.
