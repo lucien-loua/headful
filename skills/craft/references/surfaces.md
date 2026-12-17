@@ -88,7 +88,7 @@ card.animate(still ? { opacity: [1, 0] } : { translate: ["0 0", "0 -160px"] }, r
 shadow.animate({ opacity: [1, 0], scale: ["1", "0.35 1"], filter: ["blur(0px)", "blur(6px)"] }, rise);
 ```
 
-- Landing is the same animation reversed (`playbackRate = -1`) with an ease-out: the shadow darkens and tightens as the object arrives, which sells the contact.
+- Landing is the same pair played backwards (`animation.reverse()`), where the ease-in becomes an ease-out: the shadow darkens and tightens as the object arrives, which sells the contact.
 - Keep it for one or two moments in a product. On every card it turns into a gimmick, and the static `--raised` shadow above stays the default.
 - In dark themes the ground shadow is nearly invisible: let the object's own edge carry the depth there.
 
