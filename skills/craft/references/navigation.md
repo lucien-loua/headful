@@ -71,7 +71,13 @@ Never take over the scroll wheel. A sticky header that hides going down should r
 
 ## Command Palette
 
-Useful once there are more places than the menu can show. Open with ⌘K or Ctrl K, with no animation; recent items first, forgiving matching, the shortcut shown beside each action. It speeds up those who know it, so everything in it is also reachable elsewhere.
+Useful once there are more places than the menu can show. Open with ⌘K or Ctrl K, with no animation; recent items first, forgiving matching, the shortcut shown beside each action. It speeds up those who know it, so everything in it is also reachable elsewhere. Build it on UI SDK's `Command` inside a `Dialog`.
+
+**The highlight moves, not the list.** `scrollIntoView()` defaults to `block: "start"`, so every arrow press pins the row to the top and slides the list under it, and the eye has nothing to follow. UI SDK's `Command`, `Menu`, `Select` and `Combobox` already scroll the minimum, so this only bites in a hand-built list or your own code that scrolls the highlighted row:
+
+```js
+row.scrollIntoView({ block: "nearest" }); // scrolls only when the row reaches an edge
+```
 
 ## First Visit
 

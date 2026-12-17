@@ -42,6 +42,8 @@ RULES = [
      "Use a small z-index scale, isolation: isolate or a portal"),
     ("animation-library", "REVIEW", r"(?:from\s+|import\s+|require\(\s*)[\"'](?:framer-motion|motion|gsap|@react-spring|react-spring|animejs|@formkit/auto-animate)(?:/[^\"']*)?[\"']",
      "Native CSS or WAAPI can replace this; mention it, don't migrate unasked"),
+    ("scroll-into-view-start", "REVIEW", r"scrollIntoView\(\s*(?:true\s*)?\)|scrollIntoView\([^)]*block\s*:\s*[\"']start[\"']",
+     "Keyboard highlight in a list: use scrollIntoView({ block: 'nearest' }) so the list only scrolls at the edge"),
     ("slow-duration", "REVIEW", rf"{TW}duration-(?:\[)?(?:[4-9]\d\d|\d{{4,}})(?:ms\])?{END}",
      "UI motion should usually stay under 300ms"),
 ]
