@@ -80,3 +80,32 @@ td.amount, .timer, .badge-count { font-variant-numeric: tabular-nums; }
 Ask one question: will this number change in place, or be compared with the one above it? If so, use it. A price in a hero, a phone number or a version reads better with the font's normal spacing.
 
 Check the `1` afterwards: some fonts, Inter among them, swap in a wider shape. Right-align amounts as well, or equal widths won't line up the decimals.
+
+## Bold Without Pushing
+
+A heavier weight is also wider. A nav link that turns bold on hover or when it becomes the current page (in Roboto Flex at 18px, "Pricing" grows from 54px to 57px) shoves every link after it sideways.
+
+**If the font has a grade axis** (`GRAD`: Roboto Flex and a few others; check the font's axes), grade darkens the strokes without changing the width:
+
+```css
+nav a { transition: font-variation-settings 150ms var(--ease-out); }
+nav a:hover, nav a[aria-current="page"] { font-variation-settings: "GRAD" 150; }
+```
+
+`font-variation-settings` replaces the whole list: if the element already sets another axis there, repeat it (`"GRAD" 150, "opsz" 32`).
+
+**Otherwise**, and Inter is among them, reserve the bold width so switching to bold changes nothing around it:
+
+```css
+nav a { display: inline-flex; flex-direction: column; }
+nav a::after {
+  content: attr(data-text) / ""; /* <a data-text="Pricing">Pricing</a>: an invisible bold copy */
+  font-weight: 600; height: 0; overflow: hidden; visibility: hidden;
+  pointer-events: none;
+}
+nav a:hover, nav a[aria-current="page"] { font-weight: 600; }
+```
+
+The link is now as wide as its bold version in both states. Keep the `/ ""` and `visibility: hidden`, or screen readers announce the link name twice ("Docs Docs").
+
+Fonts whose weights all share one width (Recursive, many monospace fonts) need neither. A colour or underline change on hover moves nothing either, and is often enough.
