@@ -60,6 +60,39 @@ To answer hover on a clickable tile, change the fill or darken the edge a little
 
 Borders are still right where a line is a line and not an edge: dividers, table cells, and form fields, whose outline must stay visible at 3:1 contrast. In a dense table, a shadow on every cell is only noise.
 
+### A shadow that stays on the ground
+
+For a rare moment that deserves emphasis (a notification flying away, a card picked up, something landing), separate the object from its shadow. The object rises; the shadow stays on the surface and shrinks, blurs and fades with the distance. A `box-shadow` can't do that, because it travels with its box. Draw the shadow as its own element under the object:
+
+```html
+<div class="lift">
+  <div class="ground-shadow" aria-hidden="true"></div>
+  <div class="card">…</div>
+</div>
+```
+
+```css
+.lift { position: relative; }
+.ground-shadow {
+  position: absolute; inset: auto 8% -10px; height: 20px;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.35), transparent);
+}
+```
+
+```js
+// One timing for both, so the shadow follows the height exactly
+const rise = { duration: 600, easing: "cubic-bezier(0.64, 0, 0.78, 0)", fill: "forwards" }; // speeds up as it leaves
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+card.animate(still ? { opacity: [1, 0] } : { translate: ["0 0", "0 -160px"] }, rise);
+shadow.animate({ opacity: [1, 0], scale: ["1", "0.35 1"], filter: ["blur(0px)", "blur(6px)"] }, rise);
+```
+
+- Landing is the same animation reversed (`playbackRate = -1`) with an ease-out: the shadow darkens and tightens as the object arrives, which sells the contact.
+- Keep it for one or two moments in a product. On every card it turns into a gimmick, and the static `--raised` shadow above stays the default.
+- In dark themes the ground shadow is nearly invisible: let the object's own edge carry the depth there.
+
+
 ---
 
 ## Centred by Eye
