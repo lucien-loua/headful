@@ -44,7 +44,7 @@ Without support, these simply do nothing. The page still works.
 | `text-wrap: balance`, `pretty` | Better line breaks |
 | `@starting-style`, `transition-behavior: allow-discrete` | Enter and exit for `display: none` |
 | `interpolate-size: allow-keywords` | Transition to `height: auto` |
-| `field-sizing: content` | A textarea that grows with its text |
+| `field-sizing: content` | A textarea that grows with its text (bound it: [forms-and-keyboard.md](forms-and-keyboard.md#form-fields)) |
 | `animation-timeline: view()`, `scroll()` | Motion tied to scrolling, off the main thread |
 | View transitions | Continuity between two screens |
 | `scrollbar-gutter`, `scrollbar-color` | Steady layout, scrollbars that match |

@@ -95,6 +95,18 @@ With no dependency allowed: `<label for>`, the input, and a message tied to it b
 - **The right keyboard.** Numeric codes: `inputmode="numeric"` with `type="text"`, or `OtpInput` for one-time codes. Quantities: `NumberInput`, not `type="number"`, which drops leading zeros and changes on scroll.
 - **Never block paste**, least of all in password and code fields.
 - **Wrap fields in a real `<form>`** so Enter submits and password managers work.
+- **Let text areas grow** with what people write, rather than scroll inside a small box: they see their whole message, and the form reads top to bottom. UI SDK: `<Textarea auto-resize />`, which uses the native property where it exists and measures elsewhere. Natively, bound it, or an empty field collapses to a sliver and a long one pushes the submit button off screen:
+
+  ```css
+  textarea {
+    field-sizing: content;
+    width: 100%; /* field-sizing sizes the width too: empty, it shrinks to 19px */
+    min-height: calc(3lh + 16px); /* three lines, plus the vertical padding */
+    max-height: calc(12lh + 16px); /* then it scrolls inside */
+  }
+  ```
+
+  Where `field-sizing` is missing, it simply stays at its minimum height and scrolls, which is fine. A chat composer pinned to the bottom grows upwards the same way, with a lower maximum (about 6 lines) so the conversation stays visible.
 
 ### When to validate
 
