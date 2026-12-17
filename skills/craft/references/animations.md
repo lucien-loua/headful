@@ -34,6 +34,52 @@ Let two to four blocks follow one another in reading order, 30–100ms apart:
 
 With only a `from` step and `backwards`, the element's normal style is the visible one: if the animation never runs, the content is still there. Buttons must work from the first frame.
 
+### A grid revealed for the first time
+
+A gallery or a dashboard that appears all at once reads as a flash. Give each card a small delay instead, counted from the centre outwards so the reveal opens like a fan, and add a tiny swing for character:
+
+```css
+@keyframes card-in {
+  from { opacity: 0; translate: 0 12px; rotate: -2deg; }
+}
+.grid > * {
+  animation: card-in 400ms var(--ease-out) backwards;
+  animation-delay: calc(min(var(--from-centre, 0), 8) * 50ms); /* the last card starts by 400ms */
+}
+@media (prefers-reduced-motion: reduce) {
+  .grid > * { animation-name: fade-in; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+```
+
+Set `--from-centre` on each card, its distance from the middle: `Math.abs(i - (count - 1) / 2)` in the template (`:style="{ '--from-centre': … }"` in Vue, `style={{ '--from-centre': … }}` in React). Use `i` alone to reveal in reading order.
+
+- First reveal only. Filtering, sorting or paging the same grid updates at once, or people wait for the cascade every time.
+- Cap the total: past about eight steps the last card arrives too late, which the `min()` prevents.
+- The swing is optional and only a couple of degrees. Leave it out of serious products (banking, health, admin tables).
+- A project that already uses Motion gets the same with `stagger(0.05, { from: "center" })`; don't add Motion for this.
+
+---
+
+## Expanding and Collapsing
+
+`height: auto` can't be transitioned, and it is behind most ugly expand animations: the panel jumps, or a `max-height: 1000px` hack makes the timing wrong because the curve runs over a height that isn't there.
+
+- **UI SDK's `Collapsible` and `Accordion`** measure the content and expose it: transition `height: var(--collapsible-panel-height)` (or `--accordion-panel-height`) between `[data-starting-style]` / `[data-ending-style]` and open ([app-ui.md](app-ui.md)).
+- **By hand, animate a grid row** from `0fr` to `1fr`. It works in every current browser and follows the real height:
+
+```css
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 220ms var(--ease-out);
+}
+.expand[data-open] { grid-template-rows: 1fr; }
+.expand > .inner { overflow: hidden; min-height: 0; } /* lets the row shrink to 0 */
+```
+
+Set `inert` on the closed panel, or Tab still reaches the links inside. `interpolate-size: allow-keywords` animates `height: auto` directly, but only in Chromium so far ([modern-css.md](modern-css.md)).
+
 ---
 
 ## Leaving

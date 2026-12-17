@@ -5,7 +5,7 @@ Physics, clipping, dragging, and how to find out why a motion looks wrong.
 **Contents**
 - [Springs](#springs): as a CSS easing, or as a small function that keeps velocity
 - [Clipping](#clipping): recoloured tabs, hold to confirm, before/after slider
-- [Dragging](#dragging): capture, resistance, letting go
+- [Dragging](#dragging): capture, resistance, letting go, snap points
 - [Transforms Worth Knowing](#transforms-worth-knowing)
 - [Hiding a Rough Crossfade](#hiding-a-rough-crossfade)
 - [Reduced Motion and Touch](#reduced-motion-and-touch)
@@ -143,6 +143,8 @@ const resist = (over, limit = 80) =>
   Math.sign(over) * limit * (1 - 1 / (Math.abs(over) / limit + 1));
 ```
 
+Not every edge is equal. Where letting go would do something (close, delete, refresh) or a value runs out, make the edge stiff: a small `limit`, around 40px, so the element barely moves past it and the boundary feels like a wall with some give. Keep loose edges for ends that do nothing, like the top of a scrolled list. UI SDK ships the same curve as `rubberBand(distancePastEdge, size)` in `@ui-sdk/core`.
+
 ### Letting Go
 
 Distance alone is a poor test: a quick flick is a clear "go away" even if it covers 20px. Measure speed over the last moments only, because an average over the whole gesture forgets the flick at the end.
@@ -164,6 +166,23 @@ const leaves = dragY > sheetHeight * 0.4 || (dragY > 0 && v > 500);
 ```
 
 Reset `samples` on each press. Judge the result with a thumb on a phone: a trackpad hides most of what is wrong with a swipe.
+
+### Snap points
+
+Something with resting positions (a sheet at closed, half and open, a carousel, a toggle you can drag) never coasts to a stop between them. Project where the throw would carry it, pick the nearest point, and let the spring take it there with the throw's speed:
+
+```js
+const SNAPS = [0, 320, 640]; // open, half, closed (px from the top of its travel)
+const v = velocityAt(e.timeStamp);
+const projected = dragY + v * 0.2; // about 200ms ahead, so a flick can skip a point
+const target = SNAPS.reduce((a, b) => (Math.abs(b - projected) < Math.abs(a - projected) ? b : a));
+spring.to(target, v); // the spring from "Keeping the velocity"
+```
+
+- No free momentum. Inertia that runs past a snap point and drifts back feels loose; the projection already uses the speed.
+- A slow drag released near a point stays there; only the projection decides.
+- UI SDK's `Drawer` does all of this with `snap-points` (and a fling can skip a point); tune it through `physics` (`response`, `dampingRatio`, `rubberBand`) rather than rewriting it. `solveSpring` in `@ui-sdk/core` is the spring on its own.
+- A project that already uses Motion gets the same with `dragConstraints`, a low `dragElastic` (about 0.1), `dragMomentum={false}` and a spring to the chosen point in `onDragEnd`.
 
 ---
 

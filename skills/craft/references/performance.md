@@ -52,6 +52,30 @@ element.animate(
 
 ---
 
+## Lighter Blur While Scrolling
+
+A large `backdrop-filter: blur()` is re-computed for every frame the content behind it moves. During a fast scroll that is the frame that drops, and the bar looks smeared anyway. Lower the radius while scrolling and restore it once the page rests:
+
+```css
+.navbar {
+  background: color-mix(in oklab, var(--surface) 80%, transparent); /* text stays readable with less blur */
+  backdrop-filter: blur(24px);
+}
+.navbar[data-scrolling] { backdrop-filter: blur(8px); }
+```
+
+```js
+const nav = document.querySelector(".navbar");
+let rest;
+addEventListener("scroll", () => {
+  if (!nav.hasAttribute("data-scrolling")) nav.setAttribute("data-scrolling", ""); // write once, not per event
+  clearTimeout(rest);
+  rest = setTimeout(() => nav.removeAttribute("data-scrolling"), 120);
+}, { passive: true });
+```
+
+Don't transition `backdrop-filter`: animating a blur costs more than the blur. The switch is invisible while things move. Toggling an attribute keeps the values in CSS, so themes and reduced transparency (`prefers-reduced-transparency: reduce`, solid background, no blur) stay in one place.
+
 ## Loading Fast Enough to Feel Instant
 
 - **The main picture.** The largest image above the fold gets `fetchpriority="high"` and never `loading="lazy"`. Everything below the fold gets `loading="lazy"`.

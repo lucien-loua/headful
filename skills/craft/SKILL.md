@@ -142,7 +142,8 @@ Use these when the project has no convention of its own, and as the checklist be
 - Enter from `scale(0.95)` and `opacity: 0`, not from `scale(0)`. Icon swaps are the exception: `0.25 → 1` with opacity and a 4px blur, over 300ms.
 - Exits are shorter and quieter than enters: about 150ms and a small fixed offset.
 - Popovers grow from their trigger (`transform-origin`); dialogs from the centre.
-- Stagger only rare, page-level entrances: split into title, text and actions, 30–100ms apart. Menus and lists people open all day appear as one piece.
+- Stagger only rare, page-level entrances: split into title, text and actions, 30–100ms apart, or a grid's first reveal from the centre. Menus and lists people open all day appear as one piece.
+- Never transition `height` to `auto` with a `max-height` hack: UI SDK's measured panel height, or a grid row from `0fr` to `1fr`.
 - Once one tooltip is open, its neighbours open instantly.
 - Holding to confirm fills slowly and empties fast: give people time to decide, never to wait.
 - Nothing animates on page load unless it is a deliberate entrance.

@@ -67,7 +67,7 @@ details[open]::details-content { block-size: auto; }
 @keyframes fade { from { opacity: 0; } }
 ```
 
-Without `interpolate-size`, one grid row can animate instead: from `grid-template-rows: 0fr` to `1fr`, with `overflow: hidden; min-height: 0` on the child.
+Without `interpolate-size`, which is most browsers today, animate one grid row from `0fr` to `1fr` ([animations.md](animations.md#expanding-and-collapsing)).
 
 ## Needs a Fallback
 
