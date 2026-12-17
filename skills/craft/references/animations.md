@@ -296,12 +296,22 @@ A reordered or relaid grid should look like it rearranges itself, not like it re
 
 - **Key every item by a stable id** (`:key="card.id"`, `key={card.id}`, `{#each cards as card (card.id)}`), never by index. With index keys the framework reuses the wrong elements, and nothing travels.
 - **Position only** (a reorder, a filter): the `flip()` above.
-- **Position and size** (a grid that becomes a list, a card that grows): give each card a `view-transition-name` from its id and wrap the change in `document.startViewTransition`. The browser animates each card's position and size, and its corners come with its snapshot:
+- **Position and size** (a grid that becomes a list, a card that grows): give each card a `view-transition-name` from its id and wrap the change in `document.startViewTransition`. The browser animates each card's position and size.
+- **Text must not stretch.** A view transition resizes pictures of the old and new card, so any text inside grows and squashes like an image, and the two pictures keep their own proportions, so the card shows two mismatched layers. Let the box fill its group, and give the text its own name, drawn at its real size; it then travels with the card without scaling:
 
 ```css
 .card { view-transition-class: card; } /* style="view-transition-name: card-42" on each */
-::view-transition-group(.card) { animation-duration: 400ms; animation-timing-function: var(--ease-out); }
+.card .title { view-transition-class: card-text; width: fit-content; } /* and view-transition-name: card-42-title */
+::view-transition-group(.card), ::view-transition-group(.card-text) {
+  animation-duration: 400ms; animation-timing-function: var(--ease-out);
+}
+::view-transition-old(.card), ::view-transition-new(.card) { height: 100%; } /* one box, no double layer */
+::view-transition-old(.card-text), ::view-transition-new(.card-text) {
+  height: 100%; object-fit: none; object-position: left top; /* real size, never scaled */
+}
 ```
+
+  The same applies to any technique that animates size with `scale`: hand-written FLIP that scales, or Motion's `layout` (there, `layout="position"` on the text does what the named text does here). Scale is fine for a picture or a plain fill, never for a box holding words. Large corner radii stretch slightly with the box; past a doubling in size, animate the real `width` and `height` of a few cards instead.
 
 - **A slight arc** reads as more physical than a straight line. Animate the two axes separately with slightly different curves; the path bends by about a tenth of the distance:
 
