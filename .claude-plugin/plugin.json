@@ -1,6 +1,6 @@
 {
   "name": "headful",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "The look and feel for headless UI. Adds the craft skill, which builds interfaces on UI SDK in any framework, then polishes and reviews them: states, forms, overlays, data, navigation, writing, accessibility, colour, type and motion.",
   "author": { "name": "Lucien Loua", "url": "https://github.com/lucien-loua" },
   "license": "MIT",
