@@ -218,3 +218,48 @@ function flip(elements, change) {
 ```
 
 For whole-view changes, use `document.startViewTransition(change)` when available and call `change()` directly otherwise.
+
+### Cards that keep their identity
+
+A reordered or relaid grid should look like it rearranges itself, not like it re-renders.
+
+- **Key every item by a stable id** (`:key="card.id"`, `key={card.id}`, `{#each cards as card (card.id)}`), never by index. With index keys the framework reuses the wrong elements, and nothing travels.
+- **Position only** (a reorder, a filter): the `flip()` above.
+- **Position and size** (a grid that becomes a list, a card that grows): give each card a `view-transition-name` from its id and wrap the change in `document.startViewTransition`. The browser animates each card's position and size, and its corners come with its snapshot:
+
+```css
+.card { view-transition-class: card; } /* style="view-transition-name: card-42" on each */
+::view-transition-group(.card) { animation-duration: 400ms; animation-timing-function: var(--ease-out); }
+```
+
+- **A slight arc** reads as more physical than a straight line. Animate the two axes separately with slightly different curves; the path bends by about a tenth of the distance:
+
+```js
+// in flip(), instead of one transform animation
+el.animate({ translate: [`${dx}px 0`, "0 0"] }, { duration: 500, easing: "cubic-bezier(0.23, 1, 0.32, 1)" });
+el.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 500, easing: "cubic-bezier(0.33, 1, 0.68, 1)", composite: "add" });
+```
+
+  Keep the arc for a few large moves. Twenty cards all curving at once look like a swarm.
+
+---
+
+## Steps That Come From Somewhere
+
+In a multi-step flow, a crossfade hides the structure. Slide along one axis instead: the next step arrives from the side it lives on, the previous one leaves towards the other, and going back reverses both.
+
+```css
+.steps { display: grid; }
+.steps > * { grid-area: 1 / 1; } /* old and new overlap while they swap, so nothing jumps */
+
+.step { transition: opacity 260ms var(--ease-out), translate 260ms var(--ease-out); }
+.step.entering { opacity: 0; translate: calc(24px * var(--dir) * var(--flip, 1)) 0; } /* --dir: 1 Next, -1 Back */
+.step.leaving { opacity: 0; translate: calc(-24px * var(--dir) * var(--flip, 1)) 0; transition-duration: 200ms; }
+
+[dir="rtl"] .steps { --flip: -1; } /* right to left: the next step comes from the left */
+@media (prefers-reduced-motion: reduce) { .step { translate: 0 !important; } }
+```
+
+- Set `--dir` on `.steps` before the step changes (1 for Next, -1 for Back). `.entering` and `.leaving` are the framework's transition classes: Vue `<Transition>` `*-enter-from` / `*-leave-to`, Svelte `in:` / `out:`, React with a small presence helper. With UI SDK `Tabs` as the step container, `data-activation-direction` already says which way, and panels carry `data-starting-style` / `data-ending-style` ([app-ui.md](app-ui.md)).
+- 24px is enough. The whole width of the panel turns a hint into a carousel.
+- Keep the step indicator and the buttons outside the moving part, so only the content travels.

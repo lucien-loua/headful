@@ -231,6 +231,21 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
 - Use `rotate` and `scale`, not `transform`, so the element's own `translate` (the drag) is left alone.
 - Only for things that follow the pointer, and only while they do: a dragged item, a playful landing page. Buttons, rows and menus stay still. With a drag, listen during the drag only, on the element that has the pointer capture.
 
+**Animated travel, not dragged.** An object sent across the screen (a token flying into a cart, a dot jumping between steps) can stretch along its path while it is fastest and settle back as it slows. With an ease-in-out travel, speed peaks halfway, so the stretch does too:
+
+```js
+const travel = { duration: 500, easing: "cubic-bezier(0.77, 0, 0.175, 1)" };
+dot.animate({ translate: ["0 0", `${dx}px 0`] }, { ...travel, fill: "forwards" });
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  dot.animate( // longer along the path, a little thinner across, a touch of motion blur
+    { scale: ["1 1", "1.25 0.92", "1 1"], filter: ["blur(0px)", "blur(1.5px)", "blur(0px)"] },
+    { duration: travel.duration, easing: "ease-in-out" }
+  );
+}
+```
+
+About 1.2 and 1.5px of blur read as speed in an interface; 1.8 and 3px read as a cartoon, which suits games and playful brands only. Only on objects without text: a stretched label is unreadable. For a vertical path, swap the two scale values.
+
 ---
 
 ## Transforms Worth Knowing
