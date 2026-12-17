@@ -162,6 +162,23 @@ Not every row needs all its metadata all the time. At rest, stack the tags into 
 - Only one row spreads at a time; the title of that row truncates to make room, which is fine because the pointer is on it.
 - Label text needs 4.5:1 on each tag colour. Past four tags, show three dots and "+2".
 
+### Controls that appear with intent
+
+Secondary actions (a row's ⋯ menu, copy, drag handle, delete on a list item) can wait until people show interest: hovering the row, focusing into it, selecting it. The screen stays calm, and the action is there the moment it is useful.
+
+```css
+.row .actions { opacity: 0; transition: opacity 120ms var(--ease-out); } /* fades out */
+.row:is(:hover, :focus-within, :has([data-open]), [data-selected]) .actions {
+  opacity: 1; transition-duration: 0s; /* appears at once */
+}
+@media (hover: none) { .row .actions { opacity: 1; } } /* touch has no hover: always shown */
+```
+
+- Hide with `opacity`, never `display: none` or `visibility`: the space stays reserved, so nothing shifts when they appear, and the buttons stay in the tab order. `:focus-within` shows them as soon as a keyboard user reaches one.
+- `:has([data-open])` keeps the ⋯ visible while its UI SDK menu is open; otherwise the trigger vanishes as the pointer moves into the menu.
+- Only secondary actions. The main action of a screen, and anything people need to discover the product, stays visible. If most people need it most of the time, it isn't secondary.
+- The same idea at a larger scale: a formatting toolbar that appears on text selection, a "Back to top" button after a long scroll. Each appears where attention already is.
+
 ### File names: truncate in the middle
 
 The end holds the extension and the version, which is what tells two files apart. CSS has no middle ellipsis, so split the name:
