@@ -63,7 +63,7 @@ The examples in this skill are written in Vue. The parts have the same names eve
 | Angular | `<button uiMenuTrigger>`, attributes on your elements | `@ui-sdk/angular/menu` |
 | Web components | `<ui-menu-trigger><button>…</button></ui-menu-trigger>` | `import "@ui-sdk/web/menu"` |
 
-Helpers follow the same path: `useAsyncOptions` from `@ui-sdk/<framework>/async-options` (`createAsyncOptions` from `@ui-sdk/core/async-options` for web components), `toast` from `@ui-sdk/<framework>/toast`, and `announce`, `createPreference` from `@ui-sdk/core`. Event and prop spellings differ a little per framework: check them in that framework's docs.
+Helpers follow the same path: `useAsyncOptions` from `@ui-sdk/<framework>/async-options` (`createAsyncOptions` from `@ui-sdk/core/async-options` for web components), `toast` from `@ui-sdk/<framework>/toast`, and `announce`, `createPreference`, `createColorScheme` from `@ui-sdk/core`. Event and prop spellings differ a little per framework: check them in that framework's docs.
 
 ## Who does what
 
@@ -81,7 +81,7 @@ Where the other files explain how to write a behaviour by hand, UI SDK replaces 
 | A split view, a sidebar | `Resizable`, `Collapsible` | Drag, keys, limits, collapse, saving the layout | Snap points, the handle's look |
 | A button that waits | `Button` | Pending state, no double press, announcement | Width that doesn't jump, the wording |
 | Selecting rows, paging | `CheckboxGroup` with a `parent`, `Pagination` | Mixed state, links per page | Shift-click range, "select all 1,240" |
-| A remembered choice (theme, density, layout) | `createPreference`, `Preferences` | `data-*` attribute, storage, no flash on load | Which choices are worth remembering |
+| A remembered choice (density, layout); the theme | `createPreference`, `Preferences`; `createColorScheme` for light, dark and system | `data-*` attribute, storage, no flash on load | Which choices are worth remembering |
 | A message to screen readers | `announce()` | A live region that already exists | The words, and not announcing too much |
 
 Loading, empty and error states, the URL, layout, type and colour are never covered by a component library. They are where most of the work in this skill goes.
