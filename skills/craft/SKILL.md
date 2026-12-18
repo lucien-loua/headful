@@ -58,6 +58,7 @@ Before building or changing a part, read the file that covers it: they hold the 
 | [ui-sdk.md](references/ui-sdk.md) | Choosing the package for the framework, who does what, motion recipes, traps |
 | **How it looks** | |
 | [layout-and-theme.md](references/layout-and-theme.md) | Spacing, hierarchy, mobile, safe areas, right-to-left, z-index, dark mode |
+| [scrollbars.md](references/scrollbars.md) | Thin bars that follow the system setting, capped thumbs, sticky bars for wide tables, search matches and landmarks on the track |
 | [typography.md](references/typography.md) | Sizes, rhythm, font loading, links, line breaks, digits |
 | [color.md](references/color.md) | Palettes, OKLCH, token names, contrast, gradients |
 | [surfaces.md](references/surfaces.md) | Nested corners, depth, optical centring, icons, pictures, target size |

@@ -47,7 +47,7 @@ Without support, these simply do nothing. The page still works.
 | `field-sizing: content` | A textarea that grows with its text (bound it: [forms-and-keyboard.md](forms-and-keyboard.md#form-fields)) |
 | `animation-timeline: view()`, `scroll()` | Motion tied to scrolling, off the main thread |
 | View transitions | Continuity between two screens |
-| `scrollbar-gutter`, `scrollbar-color` | Steady layout, scrollbars that match |
+| `scrollbar-gutter`, `scrollbar-color` | Steady layout, scrollbars that match ([scrollbars.md](scrollbars.md) for a bar of your own) |
 | `text-box: trim-both cap alphabetic` | Text centred on its letters, not its line box |
 | `corner-shape: squircle` | Softer corners |
 

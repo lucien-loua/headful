@@ -121,7 +121,7 @@ When a list outgrows its box, a classic scrollbar takes its width and every righ
 .list { overflow-y: auto; scrollbar-gutter: stable; }
 ```
 
-macOS overlay scrollbars hide this bug. Test with "Show scroll bars: Always".
+macOS overlay scrollbars hide this bug. Test with "Show scroll bars: Always". To replace the grey bar itself with a thin one, see [scrollbars.md](scrollbars.md).
 
 ### Metadata that steps aside
 

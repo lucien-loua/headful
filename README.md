@@ -70,7 +70,7 @@ It also loads by itself when you create or change a page, screen or component, s
 | | |
 | --- | --- |
 | **What it does** | States and real content, forms and keyboard, overlays, tables and search, navigation and URLs, app layouts, accessibility, interface writing |
-| **How it looks** | Layout and mobile, typography, colour and dark mode, surfaces and icons |
+| **How it looks** | Layout and mobile, typography, colour and dark mode, surfaces and icons, scroll bars |
 | **How it moves and runs** | When to animate, easing, springs, gestures, performance, modern CSS |
 
 Each topic is its own file, read only when the task needs it.
