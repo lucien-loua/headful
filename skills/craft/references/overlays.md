@@ -165,6 +165,7 @@ const onAction = (value: string) => blink().then(() => run(value)) // the menu c
 ## Tooltips
 
 - They name or add a shortcut. Nothing essential, nothing clickable: touch users never see them.
+- On text that may be cut (a name, a label reduced to an icon), open only while it is cut, above the text and aligned with its start ([overflow.md](overflow.md#tooltips-only-for-what-is-cut)).
 - About 500ms before the first, none for its neighbours (`Tooltip` marks those with `data-instant`: no transition). Show on keyboard focus too.
 - Link it with `aria-describedby`, or use the same text as `aria-label` if it is the button's only name.
 - Escape hides it, and the pointer can move onto it without it closing.

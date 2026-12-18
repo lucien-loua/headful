@@ -167,7 +167,7 @@ Put the error where the problem is. A toast that disappears is the wrong place f
 html { scrollbar-gutter: stable; }
 ```
 
-- Truncate only when the full text is reachable elsewhere. Never hide the part that distinguishes items: truncate the middle of `report-2026-final-v2.pdf`, not the end (component in [app-ui.md](app-ui.md)).
+- Truncate only when the full text is reachable elsewhere. Never hide the part that distinguishes items: truncate the middle of `report-2026-final-v2.pdf`, not the end, and keep both ends of numbers checked by eye ([overflow.md](overflow.md#keep-what-tells-items-apart)).
 - Translations run longer than English, often by a third or more for short labels. No fixed-width buttons.
 - Format dates, numbers and money with `Intl`, never by string concatenation. `Intl.PluralRules` handles plurals; `n > 1 ? "s" : ""` does not.
 - Broken avatar or image: fall back to initials or a neutral tile, never the browser's broken icon.

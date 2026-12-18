@@ -29,7 +29,7 @@ UI SDK parts are controlled the same way: read the parameter, check it against t
 
 - Mark the current item with `aria-current="page"` and more than colour: weight, or a filled background.
 - The page title matches the link that led to it. `document.title` puts the specific part first: "Invoice 1042 · Acme".
-- Breadcrumbs when there are three levels or more. The last one is the page itself, not a link.
+- Breadcrumbs when there are three levels or more. The last one is the page itself, not a link. When they don't fit, keep the first level and the last two and put the middle in a menu ([overflow.md](overflow.md#other-overflows)).
 - Keep the same order everywhere. Sorting navigation by recent use destroys muscle memory.
 - About five destinations in a bottom bar on a phone, each with a word under its icon.
 - If an icon-only sidebar is offered, let people choose it and remember the choice. UI SDK's `createPreference` with `createLocalStorage` (from `@ui-sdk/core`) and the `Preferences` part keep it on a `data-*` attribute (`data-sidebar="icons"`) that styles follow; a collapsible `ResizablePanel` with `auto-save-id` does the same for a dragged width.

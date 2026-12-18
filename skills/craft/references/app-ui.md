@@ -184,19 +184,7 @@ Secondary actions (a row's ⋯ menu, copy, drag handle, delete on a list item) c
 
 ### File names: truncate in the middle
 
-The end holds the extension and the version, which is what tells two files apart. CSS has no middle ellipsis, so split the name:
-
-```html
-<span class="file-name" title="report-2026-final-v2.pdf">
-  <span class="start">report-2026-fi</span><span class="end">nal-v2.pdf</span>
-</span>
-```
-
-```css
-.file-name { display: flex; min-width: 0; white-space: pre; }
-.file-name .start { overflow: hidden; text-overflow: ellipsis; }
-.file-name .end { flex-shrink: 0; } /* the last 10 characters */
-```
+The end holds the extension and the version, which is what tells two files apart. CSS has no middle ellipsis, so split the name where similar names start to differ, keep the end whole and shrink the start: [overflow.md](overflow.md#similar-names-cut-the-part-they-share) has the split, the CSS that keeps a copy whole, and the tooltip that opens only when the name is cut.
 
 ---
 
