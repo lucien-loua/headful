@@ -25,10 +25,17 @@ Text that swaps font mid-read shifts the whole page. Use WOFF2, preload only the
 @font-face {
   font-family: "Brand Fallback";
   src: local("Arial");
-  size-adjust: 104%; /* adjust until the two overlap */
+  /* From the two fonts' metrics: size-adjust matches the average width,
+     the overrides are the web font's ascent, descent and line gap divided by it */
+  size-adjust: 104%;
+  ascent-override: 93%;
+  descent-override: 24%;
+  line-gap-override: 0%;
 }
 body { font-family: "Brand", "Brand Fallback", sans-serif; }
 ```
+
+`size-adjust` alone isn't enough: it also shrinks or grows the line height, so the text still jumps when the web font arrives (30px over five lines in a test, against 35px with no adjustment); with the three overrides it moved 0px in Chromium and WebKit. The framework's font tooling (`next/font`, Nuxt's `@nuxtjs/fontaine`, Capsize) computes these values. Where a late font isn't worth any jump, use `font-display: optional` and preload the file: the font is used when it arrives within about the first 100ms (fast connections, the cache), and otherwise the fallback stays on that page, with no swap. Without the preload, Chromium missed that window even from a local server.
 
 A synthetic bold or italic, drawn by the browser when the file is missing, looks smudged. Load the style or don't use it.
 

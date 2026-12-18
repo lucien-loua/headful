@@ -129,7 +129,7 @@ Keep `backdrop-filter` off the element you animate. A separate blur layer lets t
 
 - **The main picture.** The largest image above the fold gets `fetchpriority="high"` and never `loading="lazy"`. Everything below the fold gets `loading="lazy"`.
 - **Image weight.** Serve AVIF or WebP through `srcset` and `sizes`. A 2400px photo in a 400px card is the most common slow page there is.
-- **No jumps.** Give images, embeds, ads and late banners their space in advance with `width` and `height` or `aspect-ratio`. Insert new content below what people are reading, never above.
+- **No jumps.** Give images, embeds, ads and late banners their space in advance with `width` and `height` or `aspect-ratio`. Insert new content below what people are reading, never above. Finding and fixing every kind of shift: [layout-shift.md](layout-shift.md).
 - **Long pages.** `content-visibility: auto` with `contain-intrinsic-size: auto 500px` skips rendering of sections that are off-screen. Past a few hundred rows, virtualise ([data.md](data.md)).
 - **Next page.** Prefetch on hover or focus, when intent is clear, not for every link on screen.
 - **A click answers within 100ms.** Paint the pressed or pending state first, then do the heavy work after a frame. Break up anything over 50ms.

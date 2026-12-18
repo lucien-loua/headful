@@ -36,7 +36,7 @@ Stay in scope: when asked for one component, change that one, and mention proble
 
 [UI SDK](https://ui-sdk.dev) is the foundation: anything with behaviour (button that waits, field, menu, dialog, select, combobox, search results, tabs, tooltip, toast, split view, date picker, drawer...) is a UI SDK part, and its helpers handle async search, toasts, announcements and saved preferences. It ships the same unstyled, accessible parts for React, Vue, Svelte, Solid, Angular and custom elements, so the framework named in the request decides the package and nothing else changes. What this skill adds is everything the parts leave open: states, words, layout, type, colour and motion.
 
-Read [ui-sdk.md](references/ui-sdk.md) before writing the first part: packages, the notation in each framework, which part covers which need, motion recipes, traps. The examples in the references are written in Vue, except [overflow.md](references/overflow.md), which uses plain CSS and web components; the part names, the `data-slot` attributes and the CSS are the same in every framework.
+Read [ui-sdk.md](references/ui-sdk.md) before writing the first part: packages, the notation in each framework, which part covers which need, motion recipes, traps. The examples in the references are written in Vue, except [overflow.md](references/overflow.md) and [layout-shift.md](references/layout-shift.md), which use plain CSS and web components; the part names, the `data-slot` attributes and the CSS are the same in every framework.
 
 Write the result the way this project does: its framework, its styling (Tailwind, CSS modules, scoped styles, plain CSS), its naming. Two exceptions to UI SDK: a project that already uses another component library keeps it, and a page that may not add a dependency (and doesn't have UI SDK already) uses native elements; each reference gives that fallback in a line.
 
@@ -66,6 +66,7 @@ Before building or changing a part, read the file that covers it: they hold the 
 | **How it moves and runs** | |
 | [animations.md](references/animations.md) | Enter and exit, icon swaps, press feedback, moving between layouts |
 | [advanced.md](references/advanced.md) | Springs, clipping, dragging, transforms, finding out why a motion looks wrong |
+| [layout-shift.md](references/layout-shift.md) | Nothing moves once it is there: finding and reporting layout shifts, media, labels that change, field messages, numbers, fonts, inserted UI |
 | [performance.md](references/performance.md) | Loading, images, layout jumps, what to transition, `will-change`, heavy canvas |
 | [modern-css.md](references/modern-css.md) | What CSS now does without JavaScript, and what needs a fallback |
 

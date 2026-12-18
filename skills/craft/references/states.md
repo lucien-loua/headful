@@ -160,7 +160,7 @@ Put the error where the problem is. A toast that disappears is the wrong place f
 /* Long URLs and emails */
 .user-content { overflow-wrap: anywhere; }
 
-/* Reserve media space to prevent layout shift */
+/* Reserve media space to prevent layout shift (more in layout-shift.md) */
 .thumb { aspect-ratio: 16 / 9; object-fit: cover; width: 100%; }
 
 /* Page doesn't jump when a scrollbar appears */
