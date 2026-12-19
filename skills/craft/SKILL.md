@@ -47,10 +47,10 @@ Before building or changing a part, read the file that covers it: they hold the 
 | File | Read it for |
 | --- | --- |
 | **What the interface does** | |
-| [states.md](references/states.md) | Loading, empty, error, streaming content, offline, optimistic updates, undo, real content |
+| [states.md](references/states.md) | Which kind of wait (spinner, skeleton, progress, optimistic), empty, error, streaming content, offline, undo, real content |
 | [forms-and-keyboard.md](references/forms-and-keyboard.md) | Fields, validation timing, native controls, clickable cards, focus, shortcuts |
 | [controls.md](references/controls.md) | Switch, checkbox, radios, segmented control, select or menu: which one, when it takes effect, marks in lists, split buttons |
-| [overlays.md](references/overlays.md) | Dialogs, menus, popovers, tooltips, sheets, toasts, and which one to pick |
+| [overlays.md](references/overlays.md) | Dialogs, menus, popovers, tooltips, sheets, toasts or notifications, and which one to pick |
 | [data.md](references/data.md) | Tables, search, filters, bulk selection, long lists, numbers, dates, charts |
 | [navigation.md](references/navigation.md) | URL state, Back, page changes, wayfinding, command palette, first visit |
 | [app-ui.md](references/app-ui.md) | Split views, sidebars, tabs, toolbars, collapsing panels, locked actions |
@@ -137,7 +137,7 @@ Use these when the project has no convention of its own, and as the checklist be
 
 **Surfaces**
 - Radius grows with the size of the box (for example 12px on buttons, 16px on cards and inputs, 24px on dialogs), from the project's tokens.
-- Nested radii are concentric: `outer = inner + gap`, where the gap is the padding plus the border. The outer box keeps the project's radius and the inner one is computed. From a 24px gap up, the corners no longer read as nested: choose each freely.
+- Nested radii are concentric: `outer = inner + gap`, where the gap is the padding plus the border. The outer box keeps the project's radius and the inner one is computed. Never below 4px inside. From a 24px gap up, the corners no longer read as nested: choose each freely.
 - Layered transparent shadows for elevation; borders stay for dividers, inputs and table cells.
 - Optical over geometric centring: in a button with an icon, icon-side padding = text-side padding − 2px; nudge play triangles right.
 - Images get `outline: 1px solid rgb(0 0 0 / 0.1)` with `outline-offset: -1px`, white at the same opacity in dark mode. Tinted greys look like dirt.

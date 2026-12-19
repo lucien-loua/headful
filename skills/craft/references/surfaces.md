@@ -21,21 +21,40 @@ One radius everywhere looks right on cards and wrong at both ends: on a small ta
 
 ## Corners Inside Corners
 
-Put a rounded box in another one with the same radius and the gap swells at the corners. The curves run parallel only when the outer radius is the inner one plus the gap. Let CSS do the sum, so that it survives a change of padding:
+Put a rounded box in another one with the same radius and the gap swells at the corners: with 16px on both and 8px between them, it looks wider on the diagonal than along the sides. Two curves run parallel only when they share a centre, so the inner radius is the outer one minus the gap. Go from the outside in, and let CSS do the subtraction, so that it survives a change of padding:
 
 ```css
-.frame {
-  --gap: 6px;
-  --inner: 10px;
-  padding: var(--gap);
-  border-radius: calc(var(--inner) + var(--gap));
-}
-.frame > * { border-radius: var(--inner); }
+.dialog { --r: 32px; --p: 16px; padding: var(--p); border-radius: var(--r); }
+.dialog > .panel { --r-panel: max(4px, var(--r) - var(--p)); --p-panel: 8px; padding: var(--p-panel); border-radius: var(--r-panel); } /* 16px */
+.dialog > .panel > .chip { border-radius: max(4px, var(--r-panel) - var(--p-panel)); } /* 8px */
 ```
 
-- In a project with one card radius, the outer box keeps it, so that it matches its neighbours. Subtract the gap to get the inner one. At zero or below, use square corners inside, or drop the inner box.
+- The outer box takes its size's radius, the same as its neighbours in the project; the inner ones are computed.
+- Boxes on the same level share one radius: the buttons and inputs of one panel don't each get their own.
+- Never below 4px: smaller reads as a mistake. If the sum falls under it, the outer radius is too small for that padding.
+- Pills and circles stay fully round, whatever surrounds them.
 - A border is part of the gap: 8px of padding and a 1px border make 9px.
+- Keep paddings, gaps and radii on a 4px grid, and the subtractions land on it too.
 - Past about 24px of gap the eye no longer links the two curves, so use the normal scale for both.
+
+On an existing screen, change the radius tokens rather than values in components, and finish with the list of what changed, one line per element: `dialog button: 16px → 8px`.
+
+## Continuous Corners
+
+A `border-radius` is a piece of circle: the edge goes from straight to curved at once, and on a large radius the eye feels the join. A continuous corner eases into the curve, like the icons and cards of iOS. Add it on top of the radius:
+
+```css
+@supports (corner-shape: superellipse(1.25)) {
+  *, ::before, ::after { corner-shape: superellipse(1.25); }
+  .pill, .avatar { corner-shape: round; } /* everything fully round: pills, circles, switches, radios, dots */
+}
+```
+
+- Chrome and Edge draw it from version 139. Safari 27.0 skips the block and keeps the plain radius, and so does Firefox; the next WebKit already draws it, so check the look there too. Nothing else changes: shadows, outlines, clipping and the sums above follow the shape.
+- Name the pseudo-elements: the property isn't inherited, so a highlight drawn with `::before` would keep the old corner inside the new one.
+- List every fully round element of the project in the second rule, or pills come out with blunt ends.
+- `1` is the circle and `2` the full squircle. Past 1.5 a card starts to look square at the same radius.
+- It shows from about 16px of radius up. Below, nobody sees it.
 
 ---
 

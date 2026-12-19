@@ -49,7 +49,7 @@ Without support, these simply do nothing. The page still works.
 | View transitions | Continuity between two screens |
 | `scrollbar-gutter`, `scrollbar-color` | Steady layout, scrollbars that match ([scrollbars.md](scrollbars.md) for a bar of your own) |
 | `text-box: trim-both cap alphabetic` | Text centred on its letters, not its line box |
-| `corner-shape: squircle` | Softer corners |
+| `corner-shape: superellipse(1.25)` | Corners that ease into the edge ([surfaces.md](surfaces.md#continuous-corners)) |
 
 ```css
 :root { interpolate-size: allow-keywords; }
