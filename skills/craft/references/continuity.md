@@ -116,8 +116,9 @@ Check both in a frame caught about 100ms into the move, in Chrome and in Safari:
 ```js
 const list = document.querySelector(".stories")
 const story = document.querySelector(".story")
+const cards = [...list.querySelectorAll(".card")]
 let from = null // the card the story came out of
-let scrolled = 0
+let shown = null // the card whose story is on screen
 
 const pieces = (card) => [
   ["picture", () => card.querySelector("img"), () => story.querySelector("img")],
@@ -126,32 +127,31 @@ const pieces = (card) => [
 ]
 const reversed = (shared) => shared.map(([name, before, after]) => [name, after, before])
 
-function openStory(card) {
-  from = card
-  scrolled = scrollY
-  return carry(pieces(card), () => {
+// The address decides, read when the change runs: Back can cut an opening short, and the browser
+// still runs the opening's change afterwards, which must not undo the way back.
+function render() {
+  const card = cards.find((c) => c.href === location.href) ?? null
+  if (card === shown) return
+  shown = card
+  list.hidden = !!card
+  story.hidden = !card
+  if (card) {
     fill(story, card) // its picture, title and text
-    list.hidden = true
-    story.hidden = false
     scrollTo(0, 0)
     story.querySelector("h1").focus({ preventScroll: true })
-  })
+  } else {
+    scrollTo(0, history.state?.scrolled ?? 0)
+    from?.focus({ preventScroll: true })
+  }
 }
-
-function closeStory() {
-  return carry(reversed(pieces(from)), () => {
-    story.hidden = true
-    story.style.transform = ""
-    list.hidden = false
-    scrollTo(0, scrolled)
-    from.focus({ preventScroll: true })
-  })
-}
+const openStory = (card) => { from = card; return carry(pieces(card), render) }
+const closeStory = () => carry(from ? reversed(pieces(from)) : [], render)
 
 list.addEventListener("click", (event) => {
   const card = event.target.closest(".card")
   if (!card || event.metaKey || event.ctrlKey || event.shiftKey) return // a new tab stays a new tab
   event.preventDefault()
+  history.replaceState({ scrolled: scrollY }, "") // where the list was, for the way back
   history.pushState({ story: true }, "", card.href)
   openStory(card)
 })
@@ -160,10 +160,12 @@ story.querySelector(".story-back").addEventListener("click", (event) => {
   event.preventDefault()
   history.back() // the same road as the browser's own button
 })
-addEventListener("popstate", (event) => {
-  if (event.state?.story) openStory(from)
-  else if (!story.hidden) closeStory()
+addEventListener("popstate", () => {
+  const card = cards.find((c) => c.href === location.href)
+  if (card) openStory(card)
+  else closeStory()
 })
+render() // a story's own address opens it directly
 ```
 
 **Pulling down to close**: move the page with the finger (`story.style.transform`, [advanced.md](advanced.md#dragging)), and at release call `history.back()` without putting it back first. The photograph is taken where the finger left it, so the way back starts there. `closeStory` clears the transform.
@@ -240,6 +242,7 @@ addEventListener("pagereveal", (event) => nameCard(window.navigation?.activation
 - **A slow change freezes the page**: the old picture stays up until the function ends. Fetch before, or open with what the list already knows (title, small picture) and let the rest load in place.
 - **It can't be caught halfway.** While it plays, the page under it receives no click, even with `pointer-events: none` on the overlay; the keyboard and the browser's Back still work, and jump to the end of the move. So keep it short, and for something people drag, move the element itself.
 - **Focus moves with the view**, inside the change: the new heading when opening, the card when coming back.
+- **Back in the middle of an opening.** The new transition cuts the first one short, but the browser still runs the first one's change, sometimes after the second's. A change that does a fixed thing ("show the story") then undoes the way back; one that reads the address and draws what it says ends right whatever the order.
 
 ## Check
 
