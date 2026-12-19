@@ -297,9 +297,9 @@ if (matchMedia("(hover: hover) and (pointer: fine)").matches) { // touch has no 
 
 ```css
 .search {
-  box-shadow: 0 0 0 3px color-mix(in oklch, var(--accent) calc(var(--intent, 0) * 30%), transparent);
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) calc(var(--intent, 0) * 30%), transparent);
 }
-.search:focus-within { box-shadow: 0 0 0 3px var(--accent); } /* real focus stays clearly stronger */
+.search:focus-within { box-shadow: 0 0 0 3px var(--ring); } /* real focus stays clearly stronger */
 ```
 
 - One field, the obvious next step: the search on an empty page, the first field of a sign-in. Every input glowing as the cursor passes is noise.

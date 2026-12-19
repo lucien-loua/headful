@@ -6,6 +6,72 @@ Space inside a group must be smaller than space between groups. If a label sits 
 
 Use the project's spacing scale. A lone `13px` is either an optical correction (leave a comment) or a mistake. Let the parent own spacing with `gap`; margins on children leak when components move.
 
+### From the inside out
+
+Space grows at each step out from the content, like rings: a part's own insides, the parts of one group, a container's padding, the blocks of a section, the sections of the page. Each ring is at least as wide as the one inside it, so the nesting reads without a single line. Corners follow the same rings ([surfaces.md](surfaces.md#corners-inside-corners)).
+
+| Ring | Between | Phone | Wider |
+| --- | --- | --- | --- |
+| Inside a part | An icon and its label, a box and its text | 6–8 | 6–8 |
+| One group | A field and its button, filters in a row, chips | 8 | 8 |
+| Attached | A toolbar and the table it filters, a count under its list, cards side by side | 12 | 12 |
+| A container's padding | A card, a group's rows | 16 | 16; 24 in a dialog |
+| Blocks of a section | A heading and what follows, a summary and its list | 24 | 24 |
+| Sections | | 32 | 48 |
+| Page margin | | 16 | 24 from 640px, 32 from 1024px |
+
+```css
+:root {
+  --spacing: 0.25rem;                       /* the 4px unit shadcn and Tailwind build on */
+  --gap-group: calc(var(--spacing) * 2);    /*  8 */
+  --gap-attached: calc(var(--spacing) * 3); /* 12 */
+  --pad-box: calc(var(--spacing) * 4);      /* 16 */
+  --gap-block: calc(var(--spacing) * 6);    /* 24 */
+  --gap-section: calc(var(--spacing) * 8);  /* 32, then 48 */
+  --page-margin: calc(var(--spacing) * 4);  /* 16, then 24 and 32 */
+}
+@media (min-width: 640px) { :root { --gap-section: calc(var(--spacing) * 12); --page-margin: calc(var(--spacing) * 6); } }
+@media (min-width: 1024px) { :root { --page-margin: calc(var(--spacing) * 8); } }
+```
+
+- **A container's padding is at least the gap between its children.** Otherwise they cling to its edge more than to each other.
+- **Boxes side by side can sit closer than their own padding**, because their edges already separate them: cards 12px apart with 16px inside. Never closer than 8px.
+- **What a block acts on sits closer than what comes before it.** Filters sit 12px above the table they filter and 24px below the totals; the count of rows sits 12px under its table. The gap says what belongs to what.
+- **Boxes stacked in one column share one inset.** The text of every card, group and table starts the same distance from its edge, so the eye runs down one line.
+- **One content edge for the page.** The top bar's first glyph, the heading, the cards and the table start on one vertical line and end on another. Give the bar the page's column, and let a ghost button at that edge hang out by its padding, so its label, not its hover fill, sits on the line. An icon button hangs by the space beside its icon:
+
+  ```css
+  .topbar { padding-inline: max(var(--page-margin), (100% - var(--page-max)) / 2 + var(--page-margin)); } /* the page's column */
+  .topbar .back { margin-inline-start: -8px; padding-inline: 8px 12px; } /* the chevron sits on the edge */
+  .topbar .icon-button:last-child { margin-inline-end: -11px; } /* an 18px icon in a 40px target */
+  ```
+
+- **Text keeps its distance from its own edges.** A table cell keeps 10–12px above and below its text, so a name that wraps grows the row instead of touching its lines.
+- **On a phone the outer rings step down, the inner ones don't.** Margins go to 16 and sections to 32, but parts of a group stay 8px apart and targets stay 44px tall. iOS and Android both keep about 16 points of side margin on a phone.
+- **Facts that were cards side by side become rows of one group on a phone**, with separators (below). Three cards stacked 8px apart, each holding one line, read as three unrelated things. Switch in one step, from all across to one column, at the same width as the group: an `auto-fit` grid passes through two cards and an orphan on the way, and a group's separators then cut across its columns.
+
+  ```css
+  .totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-attached); }
+  @media (max-width: 699px) { .totals { grid-template-columns: 1fr; gap: 0; } } /* and the group's fill and separators */
+  ```
+- **A column of controls shares one width.** When a toolbar wraps on a phone, each control spans the row, or they split it in equal parts. One that keeps its own width beside full-width neighbours looks forgotten.
+
+To find boxes whose children sit closer to the edge than to each other, paste this in the console. A box that ends on a ghost button can show up with a small padding on that side: the button's own padding finishes the inset, as at the edge of the page.
+
+```js
+for (const el of document.querySelectorAll("body *")) {
+  const s = getComputedStyle(el);
+  const drawn = s.backgroundColor !== "rgba(0, 0, 0, 0)" || s.boxShadow !== "none" || parseFloat(s.borderTopWidth) > 0;
+  if (!drawn || !/flex|grid/.test(s.display) || el.children.length < 2) continue;
+  const row = s.display.includes("flex") && s.flexDirection.startsWith("row");
+  const column = s.display.includes("flex") && !row;
+  // each gap against the padding on its own axis: a one-line control has little padding above and below
+  const across = column ? 0 : parseFloat(s.columnGap) || 0, down = row ? 0 : parseFloat(s.rowGap) || 0;
+  const sides = [[across, s.paddingLeft], [across, s.paddingRight], [down, s.paddingTop], [down, s.paddingBottom]];
+  for (const [gap, pad] of sides) if (parseFloat(pad) > 0 && parseFloat(pad) < gap) console.log("padding under the gap", el, pad, gap);
+}
+```
+
 ### A line belongs to a container
 
 Rows that belong together (settings, the facts of a record, a list of shortcuts) go in one container: a filled, rounded group with its label above it, as in Apple's grouped lists. A separator only divides two rows inside that container, and it runs from one of its edges to the other. Nothing comes after the last row: the container's edge ends the group. A line that stops short of its container, closes a list or floats between two blocks groups nothing, and reads as noise.
@@ -19,14 +85,14 @@ Rows that belong together (settings, the facts of a record, a list of shortcuts)
 ```
 
 ```css
-.group { margin: 0; padding: 0; border-radius: 14px; background: var(--grouped); list-style: none; }
-.group > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; padding: 8px 14px; }
-.group > * + *::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in oklab, var(--text) 13%, var(--grouped)); }
+.group { --group-bg: var(--muted); margin: 0; padding: 0; border-radius: 14px; background: var(--group-bg); list-style: none; }
+.group > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; padding: 8px 16px; }
+.group > * + *::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in oklab, var(--foreground) 13%, var(--group-bg)); }
 .group dd { margin: 0; text-align: end; }
-.group-label { display: block; margin: 0 0 6px; padding-inline: 14px; font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); }
+.group-label { display: block; margin: 0 0 8px; padding-inline: 16px; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
 ```
 
-- The group's fill sits one step off the surface it lies on: a light grey on a white dialog, a lighter grey on a dark one (`--grouped: light-dark(oklch(0.962 0.004 260), oklch(0.3 0.012 260))`). Labels on it still need 4.5:1.
+- The group's fill sits one step off the surface it lies on: `--muted` on a card or a dialog (a light grey on white, a lighter grey on dark), and `--group-bg: var(--card)` on the page itself, white rows on a grey page as in iOS Settings. Labels on it still need 4.5:1.
 - The separator is mixed from the group's own fill, so it shows in both themes. A shared `--border` vanishes on a dark group.
 - The label sits outside, above, with the rows' own inset, so it lines up with their text.
 - A table inside a card follows the same rule: lines between rows reach the card's edges, and the last row has none.
@@ -123,7 +189,7 @@ Render overlays in a portal or the browser's top layer (`<dialog>`, `popover`), 
 
 ## Colour and Dark Mode
 
-**Semantic tokens.** Components use `--surface`, `--text-muted`, `--border`; never raw palette values. Dark mode then becomes one set of reassignments instead of a `dark:` hunt.
+**Semantic tokens.** Components use `--card`, `--muted-foreground`, `--border` (shadcn's names, [color.md](color.md#names-that-describe-a-job)); never raw palette values. Dark mode then becomes one set of reassignments instead of a `dark:` hunt.
 
 **Dark is not inverted light:**
 
@@ -139,10 +205,21 @@ Render overlays in a portal or the browser's top layer (`<dialog>`, `popover`), 
 :root { color-scheme: light dark; }
 :root[data-color-scheme="light"] { color-scheme: light; }
 :root[data-color-scheme="dark"] { color-scheme: dark; }
-:root { --surface: light-dark(#fff, #18181b); } /* each token once, both themes */
+:root { --card: light-dark(#fff, #18181b); } /* each token once, both themes */
 ```
 
 - Apply the saved theme before first paint, or users get a white flash. With UI SDK, `createColorScheme({ storage: createLocalStorage("color-scheme"), global: true })` from `@ui-sdk/core`, passed to `Preferences`, does it: rendered on the server, it adds the script that sets `data-color-scheme` before paint. It also follows the system while the choice is "system" and says which scheme is showing, for the sun or moon icon. Otherwise, a small inline script in `<head>`.
+- A theme written for shadcn keeps its dark values under `.dark`. Keep that class in step with what is on screen, the system's choice included, and call `syncDark()` again where the scheme is set:
+
+  ```js
+  const root = document.documentElement;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const syncDark = () => root.classList.toggle("dark",
+    root.dataset.colorScheme === "dark" || (root.dataset.colorScheme === "system" && systemDark.matches));
+  syncDark();
+  systemDark.addEventListener("change", syncDark);
+  ```
+
 - Switch the theme with transitions off. Otherwise every element fades at its own speed, and for a moment the page is half light, half dark:
 
 ```css

@@ -33,7 +33,7 @@ State belongs in attributes, and CSS can read it from there, so the two never di
 ```css
 [aria-expanded="true"] > .chevron { rotate: 180deg; }
 [aria-current="page"] { font-weight: 600; } /* reserve its width: typography.md, "Bold Without Pushing" */
-[aria-selected="true"] { background: var(--accent-soft); }
+[aria-selected="true"] { background: var(--accent); }
 ```
 
 ## Saying What Changed

@@ -77,7 +77,7 @@ If the icon has empty space inside its viewBox, align to the visible stroke.
   position: absolute;
   left: var(--active-tab-left); top: var(--active-tab-top);
   width: var(--active-tab-width); height: var(--active-tab-height);
-  border-radius: 6px; background: var(--surface-raised);
+  border-radius: 6px; background: var(--popover);
   transition-property: left, top, width, height; /* top and height for vertical tabs */
   transition-duration: 180ms; transition-timing-function: var(--ease-out);
   &:not([data-visible]) { opacity: 0; }
@@ -146,7 +146,7 @@ Not every row needs all its metadata all the time. At rest, stack the tags into 
   align-items: center; box-sizing: border-box;
   min-width: 20px; height: 20px; padding-inline: 3px; border-radius: 999px;
   background: var(--tag); color: var(--on-tag);
-  box-shadow: 0 0 0 2px var(--surface); /* a ring keeps overlapping dots apart */
+  box-shadow: 0 0 0 2px var(--card); /* a ring keeps overlapping dots apart */
   transition: grid-template-columns 200ms var(--ease-out), margin 200ms var(--ease-out), padding 200ms var(--ease-out);
 }
 .tag + .tag { margin-inline-start: -8px; }

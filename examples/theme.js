@@ -7,6 +7,12 @@
   try { saved = localStorage.getItem(KEY) } catch {}
   root.dataset.colorScheme = valid(saved)
 
+  // shadcn themes keep their dark values under .dark: set it whenever dark is on screen, the system's included
+  const systemDark = matchMedia("(prefers-color-scheme: dark)")
+  const syncDarkClass = () => root.classList.toggle("dark", root.dataset.colorScheme === "dark" || (root.dataset.colorScheme === "system" && systemDark.matches))
+  syncDarkClass()
+  systemDark.addEventListener("change", syncDarkClass)
+
   // Every control marked data-theme-control (a menu's radio group, a segmented control) shows and sets it.
   const controls = () => document.querySelectorAll("[data-theme-control]")
 
@@ -14,6 +20,7 @@
     next = valid(next)
     root.classList.add("theme-switching") // one switch for the whole page, no element fading on its own
     root.dataset.colorScheme = next
+    syncDarkClass()
     getComputedStyle(root).color
     root.classList.remove("theme-switching")
     try { localStorage.setItem(KEY, next) } catch {}

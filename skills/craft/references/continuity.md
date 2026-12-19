@@ -190,7 +190,7 @@ The edge in front leaves first and the one behind catches up, so the pill is lon
 [data-slot="tabs-indicator"] {
   --pill-start: var(--active-tab-left);
   --pill-end: calc(var(--active-tab-left) + var(--active-tab-width));
-  position: absolute; inset: 0; z-index: -1; background: var(--surface-raised);
+  position: absolute; inset: 0; z-index: -1; background: var(--popover);
   clip-path: inset(0 calc(100% - var(--pill-end)) 0 var(--pill-start) round 8px);
 }
 [data-slot="tabs-indicator"][data-activation-direction="right"] { transition: --pill-end 180ms var(--ease-out), --pill-start 320ms var(--ease-out); }

@@ -203,7 +203,7 @@ A tab strip, a row of filters or a long menu that doesn't fit should scroll, wit
 }
 .strip-arrow {
   position: absolute; inset-block: 0; margin-block: auto; height: 28px; width: 28px; border-radius: 999px;
-  display: grid; place-items: center; border: 0; background: var(--surface); color: inherit;
+  display: grid; place-items: center; border: 0; background: var(--card); color: inherit;
 }
 .strip-arrow[data-to="start"] { inset-inline-start: 0; }
 .strip-arrow[data-to="end"] { inset-inline-end: 0; }

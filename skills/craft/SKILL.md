@@ -129,12 +129,16 @@ Use these when the project has no convention of its own, and as the checklist be
 
 **Words and colour**
 - Buttons name their action ("Delete invoice"), errors say what to do next, and one thing keeps one name.
-- Colours come from tokens named by job. Text contrast 4.5:1, icons and field outlines 3:1, and colour never carries meaning alone.
+- Colours come from tokens named by job: the project's, or shadcn's extended when it has none. Text contrast 4.5:1, icons and field outlines 3:1, and colour never carries meaning alone.
 
 **Type**
 - `text-wrap: balance` on headings, `pretty` on short body text.
 - `tabular-nums` on numbers that change or line up in columns.
 - `-webkit-font-smoothing: antialiased` once, at the root.
+
+**Space**
+- Space grows from the inside out: 8px between the parts of a group, 16 inside a container, 24 between blocks, 32–48 between sections. A container's padding is never smaller than the gap between its children.
+- One content edge per page: the bar, the heading and every box start on the same line; a ghost button at an edge hangs out by its padding.
 
 **Surfaces**
 - Radius grows with the size of the box (for example 12px on buttons, 16px on cards and inputs, 24px on dialogs), from the project's tokens.

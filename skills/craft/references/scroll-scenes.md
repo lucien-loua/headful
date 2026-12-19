@@ -68,7 +68,7 @@ Each card slides over the last one; those underneath shrink, dim and keep a stri
 ```
 
 ```css
-.stack-card { padding: 32px; border-radius: 24px; background: var(--surface); }
+.stack-card { padding: 32px; border-radius: 24px; background: var(--card); }
 .stack-card + .stack-card { margin-block-start: 24px; } /* above, not below: a margin below makes the covered cards leave early */
 
 @supports (animation-timeline: view()) {
@@ -122,7 +122,7 @@ The top card is thrown off along an arc, left then right, while the next one ris
 
 ```css
 .deck-stage { display: grid; gap: 16px; }
-.deck-card { padding: 32px; border-radius: 24px; background: var(--surface); }
+.deck-card { padding: 32px; border-radius: 24px; background: var(--card); }
 
 @supports (animation-timeline: view()) {
   @media screen and (min-height: 600px) and (prefers-reduced-motion: no-preference) {
@@ -286,7 +286,7 @@ A small picture grows until it fills the screen, while the headline and the pict
     .open-stage { display: grid; place-items: center; }
     .open-stage > * { grid-area: 1 / 1; }
     .open-title { z-index: 1; margin: 0; }
-    .open-caption { z-index: 1; place-self: end center; margin: 0 0 48px; padding: 8px 16px; border-radius: 999px; background: var(--surface); }
+    .open-caption { z-index: 1; place-self: end center; margin: 0 0 48px; padding: 8px 16px; border-radius: 999px; background: var(--card); }
     .open-frame { width: 100%; height: 100%; }
     .open-frame img { height: 100%; object-fit: cover; }
     .open-stage :is(.open-frame, img, .open-title, .open-caption) {

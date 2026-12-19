@@ -49,7 +49,7 @@ Give every `img` and `video` its `width` and `height` attributes: the browser ta
 
 ```css
 .media { display: block; width: 100%; height: auto; } /* height: auto keeps the ratio of width and height */
-.media, .embed { background: var(--placeholder); } /* a pale surface while it loads */
+.media, .embed { background: var(--muted); } /* a pale surface while it loads */
 .embed { aspect-ratio: 16 / 9; }
 .embed iframe { display: block; width: 100%; height: 100%; border: 0; } /* inline, it adds a line's descent under the box */
 
@@ -161,7 +161,7 @@ Every number that changes, and every column of numbers, gets `tabular-nums`, so 
 
 ```css
 .chip { border: 1px solid transparent; }
-.chip:hover { border-color: var(--border-strong); }
+.chip:hover { border-color: var(--input); }
 .chip:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 ```
 

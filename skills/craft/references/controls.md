@@ -104,7 +104,7 @@ Test a segmented control with its longest translation at 320px wide. If a label 
 ```css
 .segments { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .segments [data-slot="segmented-control-item"] { min-height: 40px; padding-inline: 12px; display: grid; place-items: center; white-space: nowrap; }
-.segments [data-slot="segmented-control-item"][data-checked] { background: var(--surface-raised); }
+.segments [data-slot="segmented-control-item"][data-checked] { background: var(--popover); }
 ```
 
 **A radio can't be unchosen.** Pressing it again does nothing, so someone who picked by mistake, or has no answer, is stuck. When "none" is a real answer, offer it as an option: "Not sure", "No preference", "Prefer not to say". Choose the starting state on purpose too:
@@ -151,8 +151,8 @@ The boxes are drawings. The option itself is what is selected, so a real checkbo
 [data-slot="select-item"] { display: flex; align-items: center; gap: 8px; min-height: 36px; padding-inline: 12px; }
 [data-slot="select-item-indicator"] { margin-inline-start: auto; } /* the check, at the end */
 
-.box { display: grid; place-items: center; flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--border-strong); border-radius: 4px; }
-[data-selected] > .box { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.box { display: grid; place-items: center; flex: none; width: 16px; height: 16px; box-sizing: border-box; border: 1px solid var(--input); border-radius: 4px; }
+[data-selected] > .box { border-color: var(--primary); background: var(--primary); color: var(--primary-foreground); }
 [data-selected] > .box::before { content: "✓" / ""; font-size: 12px; line-height: 1; }
 @media (forced-colors: active) { [data-selected] > .box { border-color: Highlight; background: Highlight; color: HighlightText; forced-color-adjust: none; } }
 ```

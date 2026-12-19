@@ -6,9 +6,9 @@ Building a palette, giving colours a job, and checking that people can read them
 
 An interface is about nine parts neutral to one part colour. Colour then means something: this is the action, this is selected, this is wrong. When everything is coloured, nothing stands out.
 
-- One accent, used for the primary action, selection, links and focus.
+- One brand colour, used for the primary action, selection, links and focus.
 - Four status colours at most: success, warning, danger, info. Never use danger red as decoration.
-- Give the neutrals a trace of the accent's hue (chroma around 0.005–0.015). Pure grey looks dead beside a strong colour.
+- Give the neutrals a trace of the brand's hue (chroma around 0.005–0.015). Pure grey looks dead beside a strong colour.
 
 ## Building a Scale
 
@@ -17,11 +17,11 @@ Work in OKLCH. Its lightness matches what the eye sees, so a yellow and a blue a
 ```css
 :root {
   --hue: 255;
-  --accent-50:  oklch(0.97 0.02 var(--hue));
-  --accent-200: oklch(0.88 0.07 var(--hue));
-  --accent-500: oklch(0.62 0.19 var(--hue));
-  --accent-600: oklch(0.54 0.19 var(--hue)); /* white text passes 4.5:1 */
-  --accent-900: oklch(0.30 0.09 var(--hue));
+  --brand-50:  oklch(0.97 0.02 var(--hue));
+  --brand-200: oklch(0.88 0.07 var(--hue));
+  --brand-500: oklch(0.62 0.19 var(--hue));
+  --brand-600: oklch(0.54 0.19 var(--hue)); /* white text passes 4.5:1 */
+  --brand-900: oklch(0.30 0.09 var(--hue));
 }
 ```
 
@@ -29,22 +29,33 @@ Lower the chroma at both ends: very light and very dark tones can't hold much of
 
 ## Names That Describe a Job
 
-Components never use `blue-600`. They use what the colour is for, in pairs, so that text and background always change together:
+Components never use `blue-600`. They use what the colour is for, in pairs, so that text and background always change together. When the project has no names of its own, take shadcn's and extend them: a theme from shadcn or a theme generator then drops in, and people and agents already know each job.
 
 | Token | Used for |
 | --- | --- |
-| `--bg`, `--surface`, `--raised` | Page, card, menu or dialog |
-| `--text`, `--text-muted` | Reading text, secondary text |
-| `--border`, `--border-strong` | Dividers; field outlines (3:1) |
-| `--accent`, `--on-accent` | Primary action and the text on it |
-| `--danger`, `--on-danger`, `--danger-soft` | Delete button, its text, error background |
+| `--background`, `--foreground` | The page and its text |
+| `--card`, `--popover` (each with `-foreground`) | A card; a menu, dialog or anything raised above the page |
+| `--primary`, `--primary-foreground` | The brand: primary action, selection, links, and the text on it |
+| `--secondary`, `--muted` | Quiet fills: a secondary button; group fills, tracks, skeletons |
+| `--muted-foreground` | Secondary text |
+| `--accent`, `--accent-foreground` | Hover and highlighted items. Not the brand |
+| `--destructive` | Delete button, error text |
+| `--border`, `--input`, `--ring` | Dividers; field outlines; the focus ring |
+| `--radius` | The base radius the others are computed from ([surfaces.md](surfaces.md#radius-grows-with-size)) |
+
+What shadcn leaves out gets a name in the same pattern, never a second system beside it: `--destructive-foreground` for the text on a filled delete button, `--primary-soft` and `--destructive-soft` for tinted backgrounds, `--success` and `--warning`, `--accent-pressed` for a held or open item, and spacing from `--spacing`, the 4px unit shadcn builds on ([layout-and-theme.md](layout-and-theme.md#from-the-inside-out)).
+
+- `--accent` is the hover fill. A project that used "accent" for its brand colour maps that to `--primary`, or every menu item lights up in blue.
+- shadcn's default `--input` is as faint as `--border`, about 1.3:1 on white. A field outline needs 3:1: keep the name, darken the value.
+- shadcn writes dark values under a `.dark` class. Set the class whenever dark is on screen, the system's choice included, or write each token once with `light-dark()` and set the class as well, so a pasted theme still switches ([layout-and-theme.md](layout-and-theme.md#colour-and-dark-mode)).
+- Mixing `--accent` from the text (`color-mix(in oklab, var(--foreground) 5%, transparent)`) instead of a fixed grey keeps one hover for rows on a card and items in a menu.
 
 Derive the states instead of picking each one by hand:
 
 ```css
-.button { background: var(--accent); color: var(--on-accent); }
-.button:hover { background: color-mix(in oklch, var(--accent), black 8%); }
-.row:hover { background: color-mix(in oklch, var(--text) 4%, transparent); } /* works in both themes */
+.button { background: var(--primary); color: var(--primary-foreground); }
+.button:hover { background: color-mix(in oklch, var(--primary), black 8%); }
+.row:hover { background: var(--accent); } /* color-mix(in oklab, var(--foreground) 5%, transparent): works in both themes */
 ```
 
 ## Contrast
@@ -68,7 +79,7 @@ Compute ratios with a tool or a script; they can't be judged by eye.
 ## Small Places People Notice
 
 ```css
-:root { accent-color: var(--accent); }        /* native checkboxes, radios, ranges */
-::selection { background: color-mix(in oklch, var(--accent) 25%, transparent); }
-input, textarea { caret-color: var(--accent); }
+:root { accent-color: var(--primary); }        /* native checkboxes, radios, ranges */
+::selection { background: color-mix(in oklch, var(--primary) 25%, transparent); }
+input, textarea { caret-color: var(--primary); }
 ```

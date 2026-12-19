@@ -185,7 +185,7 @@ A wide table taller than the window keeps its horizontal bar at its own bottom, 
 /* While stuck over rows, draw it solid so text never shows through; normal again when pointed at or dragged */
 @container scroll-state(stuck: bottom) {
   .wide [data-slot="scroll-area-scrollbar"]:not(:hover, [data-dragging]) [data-slot="scroll-area-thumb"]::before {
-    background: #d6d6d6; box-shadow: 0 0 0 2px var(--surface);
+    background: #d6d6d6; box-shadow: 0 0 0 2px var(--card);
   }
 }
 ```
@@ -312,7 +312,7 @@ function excerpt(text, start, end, before = 30, after = 44) {
 ```css
 .card {
   position: fixed; z-index: 10; width: 330px; box-sizing: border-box; padding: 16px; border-radius: 18px;
-  background: var(--surface); border: 1px solid color-mix(in oklch, currentColor 12%, transparent);
+  background: var(--card); border: 1px solid color-mix(in oklch, currentColor 12%, transparent);
   box-shadow: 0 8px 28px rgb(0 0 0 / 0.12);
 }
 .card p { margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }

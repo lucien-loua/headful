@@ -47,7 +47,7 @@ Plain CSS for the look, one small function for the light. No library, no canvas,
 @property --turn { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
 
 .holo {
-  --max: 12deg; --thick: 10px; --radius: 20px;
+  --max: 12deg; --thick: 10px; --holo-radius: 20px;
   --light: calc(50% + var(--x) * 50%) calc(50% + var(--y) * 50%);
   position: relative; width: min(18rem, 100%); aspect-ratio: 5 / 7;
   perspective: 1000px;
@@ -61,7 +61,7 @@ Plain CSS for the look, one small function for the light. No library, no canvas,
 }
 .holo[data-flipped] .holo-card { --turn: 180deg; }
 
-.holo-flip { position: absolute; inset: 0; width: 100%; border: 0; border-radius: var(--radius); background: none; color: transparent; cursor: pointer; }
+.holo-flip { position: absolute; inset: 0; width: 100%; border: 0; border-radius: var(--holo-radius); background: none; color: transparent; cursor: pointer; }
 .holo-flip:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
 ```
 
@@ -74,7 +74,7 @@ From the bottom up: the base, the art, the foil, the glare, and the words on top
 ```css
 .holo-face {
   position: absolute; inset: 0; overflow: clip; isolation: isolate; /* the blends stay inside the card */
-  border-radius: var(--radius); background: var(--base); color: var(--ink);
+  border-radius: var(--holo-radius); background: var(--base); color: var(--ink);
   backface-visibility: hidden; transform: translateZ(calc(var(--thick) / 2));
 }
 .holo-back { --light: calc(50% - var(--x) * 50%) calc(50% + var(--y) * 50%); transform: rotateY(180deg) translateZ(calc(var(--thick) / 2)); }
@@ -106,7 +106,7 @@ From the bottom up: the base, the art, the foil, the glare, and the words on top
 .holo-front .holo-text { --depth: 6px; translate: calc(var(--x) * var(--depth)) calc(var(--y) * var(--depth)); }
 
 /* The thickness: slices between the two faces, added by the script */
-.holo-slice { position: absolute; inset: 0; border-radius: var(--radius); background: var(--edge); transform: translateZ(var(--z)); }
+.holo-slice { position: absolute; inset: 0; border-radius: var(--holo-radius); background: var(--edge); transform: translateZ(var(--z)); }
 
 @media (prefers-reduced-motion: reduce) { .holo-card { transition: none; translate: none; } }
 @media (forced-colors: active) { .holo-foil, .holo-glare, .holo-face::after { display: none; } }

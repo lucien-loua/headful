@@ -4,17 +4,17 @@ Corners, depth, optical corrections, pictures, and targets big enough to hit.
 
 ## Radius Grows With Size
 
-One radius everywhere looks right on cards and wrong at both ends: on a small tag it reads as round, on a large dialog as sharp. The same softness needs a larger radius on a larger box. Keep a small scale of tokens and pick by size:
+One radius everywhere looks right on cards and wrong at both ends: on a small tag it reads as round, on a large dialog as sharp. The same softness needs a larger radius on a larger box. Keep a small scale of tokens and pick by size. With shadcn's names, one `--radius` sets the base and the steps are computed from it, so a theme that changes `--radius` moves them all:
 
 ```css
 :root {
-  --radius-xs: 12px; /* buttons, tags, chips */
-  --radius-s: 16px;  /* cards, inputs, menus */
-  --radius-m: 24px;  /* dialogs, sheets, panels */
+  --radius: 1rem;                          /* 16px: cards, inputs, menus */
+  --radius-sm: calc(var(--radius) - 4px);  /* 12px: buttons, tags, chips */
+  --radius-2xl: calc(var(--radius) + 8px); /* 24px: dialogs, sheets, panels */
 }
 ```
 
-- Those values give a soft, rounded product. A sharper one keeps the ratios and halves them (6, 8, 12). The steps matter more than the numbers.
+- Those values give a soft, rounded product. A sharper one lowers `--radius` (8px gives 4, 8 and 16). The steps matter more than the numbers.
 - A radius above half the box's height turns it into a pill. Choose a pill on purpose (`border-radius: 999px`) rather than reaching it by accident on a short button.
 - In a project with one radius token, don't introduce the scale inside one component: propose it in the reply, with the three values.
 - Nested boxes still follow the rule below: the outer one takes its size's radius, the inner one is computed from it.
@@ -65,14 +65,14 @@ A solid grey border has one colour for every background, so it looks muddy on so
 ```css
 :root {
   --edge: 7%;
-  --raised:
+  --shadow-sm:
     0 0 0 1px rgb(0 0 0 / var(--edge)),
     0 1px 1px rgb(0 0 0 / 4%),
     0 3px 6px -2px rgb(0 0 0 / 8%);
 }
-.dark { --raised: 0 0 0 1px rgb(255 255 255 / 10%); } /* black shadows don't show here */
+.dark { --shadow-sm: 0 0 0 1px rgb(255 255 255 / 10%); } /* black shadows don't show here */
 
-.tile { box-shadow: var(--raised); }
+.tile { box-shadow: var(--shadow-sm); }
 ```
 
 To answer hover on a clickable tile, change the fill or darken the edge a little, over about 150ms. Don't make it leap.
@@ -108,7 +108,7 @@ shadow.animate({ opacity: [1, 0], scale: ["1", "0.35 1"], filter: ["blur(0px)", 
 ```
 
 - Landing is the same pair played backwards (`animation.reverse()`), where the ease-in becomes an ease-out: the shadow darkens and tightens as the object arrives, which sells the contact.
-- Keep it for one or two moments in a product. On every card it turns into a gimmick, and the static `--raised` shadow above stays the default.
+- Keep it for one or two moments in a product. On every card it turns into a gimmick, and the static `--popover` shadow above stays the default.
 - In dark themes the ground shadow is nearly invisible: let the object's own edge carry the depth there.
 
 

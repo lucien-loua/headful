@@ -67,7 +67,7 @@ For feeds, tables, cards and charts. A skeleton that doesn't match the final lay
 ```
 
 ```css
-.skeleton { color: transparent; background: var(--placeholder); border-radius: 4px; user-select: none; }
+.skeleton { color: transparent; background: var(--muted); border-radius: 4px; user-select: none; }
 ```
 
 - What doesn't depend on the data (title, tabs, filters, column headers) is there from the first frame, outside the skeleton.

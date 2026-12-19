@@ -161,7 +161,7 @@ addEventListener("blur", () => { clearTimeout(timer); show(false); }); // ⌘-Ta
 
 ```css
 .chat { position: relative; overflow: hidden; white-space: nowrap; --row-bg: var(--sidebar-bg); }
-.chat[aria-current="page"] { --row-bg: var(--surface-selected); background: var(--row-bg); }
+.chat[aria-current="page"] { --row-bg: var(--accent); background: var(--row-bg); }
 .chat .key { /* <kbd class="key" aria-hidden="true">⌘1</kbd> inside the link */
   position: absolute; inset-block: 0; inset-inline-end: 0;
   display: flex; align-items: center; padding-inline: 28px 8px;

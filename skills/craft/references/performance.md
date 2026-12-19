@@ -89,7 +89,7 @@ A large `backdrop-filter: blur()` is re-computed for every frame the content beh
 
 ```css
 .navbar {
-  background: color-mix(in oklab, var(--surface) 80%, transparent); /* text stays readable with less blur */
+  background: color-mix(in oklab, var(--background) 80%, transparent); /* text stays readable with less blur */
   backdrop-filter: blur(24px);
 }
 .navbar[data-scrolling] { backdrop-filter: blur(8px); }

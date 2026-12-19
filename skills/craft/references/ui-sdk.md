@@ -152,8 +152,8 @@ With custom elements (`@ui-sdk/web` or the two tags), the page paints before the
 - **Style by tag whatever shows before.** The tag is there from the first paint. A part's `data-slot` sits on the tag of the same name (`ui-checkbox` gets `checkbox`), except a field's, which sits on the native `input` or `textarea`. An unknown tag is inline, so give it its `display`. `:is()` keeps the attribute's specificity, so nothing else changes:
 
   ```css
-  :is([data-slot="checkbox"], ui-checkbox) { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--border-strong); border-radius: 5px; }
-  :is([data-slot="input"], ui-input > input) { box-sizing: border-box; height: 40px; padding-inline: 12px; border: 1px solid var(--border-strong); border-radius: 10px; }
+  :is([data-slot="checkbox"], ui-checkbox) { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--input); border-radius: 5px; }
+  :is([data-slot="input"], ui-input > input) { box-sizing: border-box; height: 40px; padding-inline: 12px; border: 1px solid var(--input); border-radius: 10px; }
   ```
 
 - **Write the starting state the CSS reads.** A switch on by default looks off until it upgrades unless the HTML says so too: `<ui-switch default-checked data-checked>`. The part removes `data-checked` if it doesn't match.

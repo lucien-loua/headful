@@ -14,7 +14,7 @@ Screens people use to find one thing among many, then act on it.
 
 ```css
 .table-wrap { overflow-x: auto; }
-thead th { position: sticky; top: 0; background: var(--surface); box-shadow: inset 0 -1px var(--border); }
+thead th { position: sticky; top: 0; background: var(--card); box-shadow: inset 0 -1px var(--border); }
 ```
 
 A border on a sticky header stays behind when it scrolls if the table uses `border-collapse: collapse`; the inset shadow doesn't.
@@ -51,9 +51,9 @@ A table that fits at 1280px and on a phone can still break at 768px, the width n
 
 ```css
 .table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
-tr { --row-bg: var(--surface); }
+tr { --row-bg: var(--card); }
 th, td { background: var(--row-bg); }
-tbody tr:hover { --row-bg: color-mix(in oklch, var(--surface), var(--text) 4%); }
+tbody tr:hover { --row-bg: color-mix(in oklch, var(--card), var(--foreground) 4%); }
 .col-select, .col-name { position: sticky; z-index: 1; } /* header cells too: thead :is(…) { z-index: 2; } */
 .col-select { inset-inline-start: 0; box-sizing: border-box; width: 44px; min-width: 44px; max-width: 44px; } /* padding inside the 44px */
 .col-name { inset-inline-start: 44px; }

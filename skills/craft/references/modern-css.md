@@ -25,7 +25,7 @@ Two questions decide how to use a feature:
 
 ```css
 /* A field and its label react to the input inside */
-.field:has(:user-invalid) { --line: var(--danger); }
+.field:has(:user-invalid) { --line: var(--destructive); }
 
 /* The card adapts to its column, not to the window */
 .card-slot { container-type: inline-size; }
