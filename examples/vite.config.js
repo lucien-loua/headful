@@ -5,7 +5,7 @@ export default defineConfig({
   base: "./",
   build: {
     rolldownOptions: {
-      input: { invoices: "invoices.html", settings: "settings.html" },
+      input: { invoices: "invoices.html", settings: "settings.html", stories: "stories.html" },
     },
   },
 })

@@ -86,6 +86,18 @@ async function carry(shared, change) {
 
 Give the text elements `width: fit-content`, so that the box that travels is the text and not its whole line.
 
+A rounded picture travels as a square photograph: give its corners back, on the moving box and on both pictures, since Safari only rounds the pictures. And when the two sides crop the same picture differently (4:3 in a card, 2:1 in a page), the default cross-fade adds the two crops together, and whatever sits at a different place in each, a sun or a face, shows twice. Keep the new picture solid underneath and fade the old one out early, while it is still small:
+
+```css
+::view-transition-group(picture) { border-radius: 14px; overflow: clip; }   /* the picture's own radius */
+::view-transition-old(picture), ::view-transition-new(picture) { border-radius: 14px; }
+::view-transition-new(picture) { animation: none; }
+::view-transition-old(picture) { z-index: 1; animation: picture-out 140ms ease both; mix-blend-mode: normal; }
+@keyframes picture-out { to { opacity: 0; } }
+```
+
+Check both in a frame caught about 100ms into the move, in Chrome and in Safari: the corners stay round and nothing shows twice.
+
 ## A Card That Becomes a Page
 
 ```html
