@@ -27,8 +27,8 @@ A `<button>` brings focus, Enter, Space, disabled handling and a screen reader r
 | Goes to a URL | `<a href>`, so middle-click and "copy link" work |
 | Does something | UI SDK `Button` (pending state for async work, below), or `<button type="button">` (the default type submits the form) |
 | Modal | `Dialog` or `AlertDialog` ([overlays.md](overlays.md)) |
-| One of a few values | `RadioGroup` or `SegmentedControl` when there is room to show them all, `Select` otherwise |
-| Menu of actions, combobox, tabs, slider, switch | The UI SDK part of the same name, or the component library the project already has |
+| On or off, one of a few, several, commands | Switch, checkbox, segmented control, radios, select or menu: [controls.md](controls.md) says which |
+| Combobox, tabs, slider | The UI SDK part of the same name, or the component library the project already has |
 | No dependency allowed | `<dialog>` with `showModal()`, `<select>`, `<details>`, `popover`; nothing hand-rolled past those |
 
 Don't hand-roll comboboxes and menus. Arrow keys, typeahead and focus return take far longer than they look.

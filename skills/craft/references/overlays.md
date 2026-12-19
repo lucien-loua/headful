@@ -7,7 +7,7 @@ Dialogs, menus, popovers, tooltips, sheets and toasts: everything that sits on t
 | Need | Use |
 | --- | --- |
 | A hint about a control | Tooltip |
-| A few actions or options, tied to a button | Menu |
+| A few actions, tied to a button | Menu (a value to choose is a select: [controls.md](controls.md#select-or-menu)) |
 | A small form or details, page still usable | Popover |
 | A decision that blocks everything else | Dialog |
 | Long content or a form, on a phone | Sheet |
