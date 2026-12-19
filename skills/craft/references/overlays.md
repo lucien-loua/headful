@@ -11,7 +11,8 @@ Dialogs, menus, popovers, tooltips, sheets and toasts: everything that sits on t
 | A small form or details, page still usable | Popover |
 | A decision that blocks everything else | Dialog |
 | Long content or a form, on a phone | Sheet |
-| "Done", with Undo | Toast |
+| The result of what the person just did, with Undo | Toast |
+| News from someone else or from the system | Notification ([which is which](#toast-or-notification)) |
 | Something the person must fix | Inline message, not an overlay |
 | More than one screen of work | A page with its own URL |
 
@@ -170,10 +171,123 @@ const onAction = (value: string) => blink().then(() => run(value)) // the menu c
 - Link it with `aria-describedby`, or use the same text as `aria-label` if it is the button's only name.
 - Escape hides it, and the pointer can move onto it without it closing.
 
+## Toast or Notification
+
+They look the same, a small card in a corner, and get mixed up: the alert that mattered is gone after four seconds, while "Saved" waits to be closed. What decides is not the length of the text but **who caused it**:
+
+- A **toast** answers what the person just did. They are looking, so it says it and leaves.
+- A **notification** comes from someone else or from the system: a mention, a due date, a report that finished an hour later. They may be busy or away, so it stays until they deal with it, and can be found again.
+
+| Situation | Show | How it behaves |
+| --- | --- | --- |
+| Done, nothing more to say ("Link copied") | Toast | No button, 3 to 5 seconds |
+| Done, and can be taken back (archive, move to trash) | Toast | Act at once; Undo, with the time left in view |
+| A short job (upload, export) | Toast | Progress, then the result in the same toast ([states.md](states.md#long-jobs)) |
+| From someone else, or from the system | Notification | Stays, stacks, kept in the inbox |
+| Can't be undone | Neither: a dialog, before | [Dialogs](#dialogs) |
+| An error to fix | Neither: beside its cause, until it is fixed | [states.md](states.md#error-messages) |
+
 ## Toasts
 
-- For confirmations and Undo. An error that needs action stays beside its cause.
-- One `ToastRegion` on screen, three visible at most, the newest nearest to the edge.
-- Around 5 seconds, longer with more text. The timer pauses on hover, on focus and while the tab is hidden.
-- Reachable from the keyboard, and the same action exists somewhere else for those who miss it.
+- Nothing that must be dealt with: it disappears. The one exception is a job already shown in a toast that fails: the same toast turns into the error and stays.
+- 3 to 5 seconds for a few words, about 8 with an Undo. The timer pauses on hover, on focus and while the tab is hidden.
+- Reachable from the keyboard (F6), and the same action exists somewhere else for those who miss it: an archived thread can be found in the archive.
+- One `ToastRegion` for toasts, three visible at most, the newest nearest to the edge.
 - Don't confirm what people can already see. If the row moved, the row is the confirmation.
+
+With Undo, show the time that is left. UI SDK's `ToastProgress` follows the timer, pauses with it, and hides by itself when the toast has none:
+
+```html
+<ui-toast-region id="toasts" aria-label="Confirmations">
+  <template>
+    <ui-toast>
+      <ui-toast-title></ui-toast-title>
+      <ui-toast-action><button type="button"></button></ui-toast-action>
+      <ui-toast-progress></ui-toast-progress>
+    </ui-toast>
+  </template>
+</ui-toast-region>
+```
+
+```css
+[data-slot="toast-progress"] {
+  position: absolute; inset: auto 0 0; height: 2px; background: currentColor; opacity: 0.4;
+  transform-origin: 0 50%; animation: time-left var(--toast-duration) linear both;
+}
+[data-slot="toast-progress"][data-paused] { animation-play-state: paused; }
+[data-slot="toast"]:not(:has([data-slot="toast-action"]:not(:empty))) [data-slot="toast-progress"] { display: none; } /* only with an Undo */
+@keyframes time-left { to { scale: 0 1; } }
+```
+
+```js
+import { toast } from "@ui-sdk/web/toast"
+
+function archive(thread) {
+  hide(thread) // at once, no "Are you sure?"
+  toast("Thread archived", { duration: 8000, action: { label: "Undo", onAction: () => show(thread) } })
+}
+```
+
+## Notifications
+
+Same parts, a queue of their own, in another corner, so a "Saved" never pushes a mention out. They never take the focus and never block the page.
+
+```html
+<button id="bell" type="button">Inbox</button>
+<ui-toast-region id="notifications" side="top" align="end" shortcut="alt+n" aria-label="Notifications">
+  <template>
+    <ui-toast>
+      <ui-toast-title></ui-toast-title>
+      <ui-toast-description></ui-toast-description>
+      <ui-toast-action><button type="button"></button></ui-toast-action>
+      <ui-toast-close><button type="button"></button></ui-toast-close>
+    </ui-toast>
+  </template>
+</ui-toast-region>
+```
+
+```js
+import { createToaster } from "@ui-sdk/web/toast"
+
+const cards = createToaster()
+document.querySelector("#notifications").toaster = cards
+
+const inbox = new Map() // what the server keeps: closing a card never removes anything from it
+
+function setInbox(item) {
+  inbox.set(item.id, item)
+  const unread = [...inbox.values()].filter((each) => !each.read).length
+  document.querySelector("#bell").textContent = unread ? `Inbox, ${unread} unread` : "Inbox"
+}
+
+function open(item) {
+  setInbox({ ...item, read: true })
+  cards.dismiss(item.id)
+  go(item.href)
+}
+
+// items: what arrived since the last time, one or many
+function notify(items) {
+  items.forEach(setInbox)
+  if (items.length > 3) { // back after a break: one card, not forty
+    cards(`${items.length} new notifications`, { id: "summary", duration: Infinity, action: { label: "Open inbox", onAction: () => go("/inbox") }, cancel: { label: "Dismiss" } })
+    return
+  }
+  for (const item of items) {
+    cards(item.title, {
+      id: item.id, // the same news twice updates its card
+      description: item.body,
+      duration: Infinity,
+      action: { label: "Open", onAction: () => open(item) },
+      cancel: { label: "Dismiss" },
+    })
+  }
+}
+```
+
+- **Closing a card is not reading it.** It stays unread in the inbox. Billing, security and approvals must be there however the card was closed.
+- `max-visible` holds three at a time and the rest wait their turn. The stack opens under the pointer or the focus (`data-expanded`); the CSS for a stack is in UI SDK's toast docs, under "Styling".
+- Put one quick answer on the card at most ("Approve", "Reply"), and only when the card shows enough to decide.
+- Two regions need two shortcuts: F6 goes to the toasts, Alt+N to the notifications.
+- News about the page in view belongs in the page: a new comment appears in the thread being read, without a card.
+- Outside the page, system notifications need a permission: ask when the person turns them on ([controls.md](controls.md#show-the-outcome)), never on arrival.
