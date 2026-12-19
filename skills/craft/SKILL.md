@@ -34,7 +34,7 @@ Stay in scope: when asked for one component, change that one, and mention proble
 
 ## Build on UI SDK, in the project's framework
 
-[UI SDK](https://ui-sdk.dev) is the foundation: anything with behaviour (button that waits, field, menu, dialog, select, combobox, search results, tabs, tooltip, toast, split view, date picker, drawer...) is a UI SDK part, and its helpers handle async search, toasts, announcements and saved preferences. It ships the same unstyled, accessible parts for React, Vue, Svelte, Solid, Angular and custom elements, so the framework named in the request decides the package and nothing else changes. What this skill adds is everything the parts leave open: states, words, layout, type, colour and motion.
+[UI SDK](https://ui-sdk.dev) is the foundation: anything with behaviour (button that waits, field, menu, dialog, select, combobox, search results, tabs, tooltip, toast, split view, date picker, drawer...) is a UI SDK part, and its helpers handle the rest of the behaviour: async search, toasts, announcements, saved preferences and the theme, selection ranges, focus that moves with the keys or recovers after a delete, shortcuts. Before writing behaviour by hand, check that UI SDK has none for it. It ships the same unstyled, accessible parts for React, Vue, Svelte, Solid, Angular and custom elements, so the framework named in the request decides the package and nothing else changes. What this skill adds is everything the parts leave open: states, words, layout, type, colour and motion.
 
 Read [ui-sdk.md](references/ui-sdk.md) before writing the first part: packages, the notation in each framework, which part covers which need, motion recipes, traps. The examples in the references are written in Vue, except [controls.md](references/controls.md), [overflow.md](references/overflow.md), [layout-shift.md](references/layout-shift.md), [continuity.md](references/continuity.md), [scroll-scenes.md](references/scroll-scenes.md), [collectible-card.md](references/collectible-card.md) and parts of [states.md](references/states.md) and [overlays.md](references/overlays.md), which use plain CSS and web components; the part names, the `data-slot` attributes and the CSS are the same in every framework.
 
@@ -143,6 +143,7 @@ Use these when the project has no convention of its own, and as the checklist be
 **Surfaces**
 - Radius grows with the size of the box (for example 12px on buttons, 16px on cards and inputs, 24px on dialogs), from the project's tokens.
 - Nested radii are concentric: `outer = inner + gap`, where the gap is the padding plus the border. The outer box keeps the project's radius and the inner one is computed. Never below 4px inside. From a 24px gap up, the corners no longer read as nested: choose each freely.
+- Something in a corner (a card's button, a close button, a footer's action) sits as far from each edge it touches. Keep the row beside it one line tall and put the explanation under the card.
 - Layered transparent shadows for elevation; borders stay for dividers, inputs and table cells.
 - Optical over geometric centring: in a button with an icon, icon-side padding = text-side padding − 2px; nudge play triangles right.
 - Images get `outline: 1px solid rgb(0 0 0 / 0.1)` with `outline-offset: -1px`, white at the same opacity in dark mode. Tinted greys look like dirt.

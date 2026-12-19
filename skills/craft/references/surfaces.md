@@ -39,6 +39,25 @@ Put a rounded box in another one with the same radius and the gap swells at the 
 
 On an existing screen, change the radius tokens rather than values in components, and finish with the list of what changed, one line per element: `dialog button: 16px → 8px`.
 
+### What sits in a corner
+
+A button in a card's corner, a dialog's close button, the action in a card's footer: the same nesting holds, so it sits as far from the top or bottom as from the side. Put it beside a title with two lines of explanation and you can't also centre the title on it: a 40px button 16px from the top pushes a 22px title line about 9px lower than its 16px from the side, and the card looks heavy at the top. Keep the row one line tall instead, title and action centred on each other, and put the explanation under the card, as grouped lists do. A footer bar is the same corner: the button keeps one distance to the line above it, the side and the bottom.
+
+```css
+.setting-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px; }
+.group-note { margin: 8px 0 0; padding-inline: 16px; font-size: 0.8125rem; color: var(--muted-foreground); text-wrap: pretty; }
+.card-foot { display: flex; justify-content: flex-end; gap: 8px; padding: 16px; border-top: 1px solid var(--border); }
+```
+
+A description that belongs inside the card can stay under the title, as long as it fits one line beside the action: title and one line of description make about the button's height, so centring them still lands the button in the corner. Wrap the two in one block and let flexbox decide: a flex item's starting width is its text on one line, so the action drops under the text before the description would wrap beside it. Under the text, it sits in the bottom corner, with the same inset at the bottom as at the side. A description written longer than one line therefore always puts the action under it:
+
+```css
+.setting-card > .text { display: grid; gap: 2px; }
+.setting-card > .text small { font-size: 0.8125rem; line-height: 1.4; color: var(--muted-foreground); }
+```
+
+Point the card at the note with `aria-describedby`, so a screen reader still hears it with the action. When the row is too narrow for both, the action wraps under the title and keeps the card's inset. Check it in the browser: the action's distance to each edge it touches is the same number.
+
 ## Continuous Corners
 
 A `border-radius` is a piece of circle: the edge goes from straight to curved at once, and on a large radius the eye feels the join. A continuous corner eases into the curve, like the icons and cards of iOS. Add it on top of the radius:

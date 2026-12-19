@@ -67,7 +67,7 @@ Helpers follow the same path: `useAsyncOptions` from `@ui-sdk/<framework>/async-
 
 ## Who does what
 
-Where the other files explain how to write a behaviour by hand, UI SDK replaces the code, not the judgement around it.
+Where the other files explain how to write a behaviour by hand, UI SDK replaces the code, not the judgement around it. Before writing a keyboard handler, a selection model, a storage wrapper or a focus fix, look the need up in this table and in core's list of behaviours: the hand-written version is for what UI SDK lacks, with a comment that says so.
 
 | Building | Part or helper | It handles | Still yours |
 | --- | --- | --- | --- |
@@ -80,8 +80,12 @@ Where the other files explain how to write a behaviour by hand, UI SDK replaces 
 | Search with results | `Command`, `Combobox`, `Autocomplete` + `useAsyncOptions` | Debounce, stale requests, previous results kept, live count | Empty and error text, what a result opens |
 | A split view, a sidebar | `Resizable`, `Collapsible` | Drag, keys, limits, collapse, saving the layout | Snap points, the handle's look |
 | A button that waits | `Button` | Pending state, no double press, announcement | Width that doesn't jump, the wording |
-| Selecting rows, paging | `CheckboxGroup` with a `parent`, `Pagination` | Mixed state, links per page | Shift-click range, "select all 1,240" |
-| A remembered choice (density, layout); the theme | `createPreference`, `Preferences`; `createColorScheme` for light, dark and system | `data-*` attribute, storage, no flash on load | Which choices are worth remembering |
+| Selecting rows, paging | `CheckboxGroup` with a `parent`, `Pagination`; `createSelection` for ranges | Mixed state, links per page, the anchor a Shift range grows from | "Select all 1,240", which gestures to offer |
+| Moving through rows, cells, chips with the keys | `createRovingFocus`, `createGridFocus`, `createTypeahead` | One Tab stop, arrows, Home and End, skipping disabled items | Which keys, what Enter opens |
+| Focus when the focused item is deleted | `createFocusRecovery`, `keepFocus` | Waiting for the update, not stealing focus from a dialog, no scroll jump | Where focus should land |
+| Keyboard shortcuts | `registerShortcut` (from beta.26), `matchesShortcut`, `formatShortcut` | One registry, `mod` per platform, the key's label | Which actions deserve a key, the `?` list |
+| A remembered choice (density, layout); the theme | `createPreference`, `Preferences`; `createColorScheme` for light, dark and system; `preferencesScript` for a page with no server | `data-*` attribute, storage, other tabs, the system's scheme, no flash on load | Which choices are worth remembering |
+| A component it doesn't ship (a table with keys, a stepper, a transfer list) | `definePrimitive` with behaviours from core's [All Behaviors](https://ui-sdk.dev/docs/core/behaviors) list (`docs/core.md` in the package) | State, parts, events, cleanup, the same notation in every framework | Its states, words and look |
 | A message to screen readers | `announce()` | A live region that already exists | The words, and not announcing too much |
 
 Loading, empty and error states, the URL, layout, type and colour are never covered by a component library. They are where most of the work in this skill goes.
@@ -189,4 +193,5 @@ To check, delay the CDN (DevTools throttling, or a Playwright route that holds `
 - **A value set from script fires nothing.** `group.value = []`, `select.value = "due:asc"` and `dialog.open = false` update the part and send no `valuechange` or `openchange`. Whatever depends on the value (a selected count, the URL, a history entry) goes stale: send the person's changes and your own through one function that updates all of it.
 - **`data-slot` arrives after insertion.** Rows written with `innerHTML` get their `data-slot` in the next microtask, and only once the part's module has loaded. To focus a control in a row you just rendered, select it by structure: `ui-menu-trigger button`.
 - **Focus after a dialog.** It goes back, once the dialog has closed, to what had focus when it opened. Safari doesn't focus a button that is clicked, so that can be the page itself: set `finalFocus` on the content to the control that opened it. When that control is about to go (a deleted row), wait for `openchangecomplete`, then move focus to a neighbour.
+- **A page opened from a file can't load its own modules.** From `file://`, `<script type="module" src="shared.js">` and `import "./shared.js"` are refused; modules from the CDN and inline modules still load. A static page meant to open with a double-click keeps its own shared code in classic scripts with `defer`, which `import()` UI SDK and put what pages need on `window`. Open it from a file once before calling it done.
 - **Something looks broken inside the library.** Work around it, say so, and report it upstream only if the user agrees.

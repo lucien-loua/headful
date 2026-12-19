@@ -1,32 +1,15 @@
-// Loaded in <head>, before the first paint, so a saved dark theme never flashes white.
+// Loaded in <head>, before the first paint.
+
+// UI SDK's preferencesScript([colorScheme, density]) for the preferences preferences.js creates, generated once and pasted
+// here, as a server would write it: it puts saved choices on <html data-color-scheme data-density>, so a dark theme
+// never flashes white. Generate it again if their options change.
+(function(r,p){var t=document.currentScript,e=t&&t.parentElement;for(var j=0;j<p.length;j++){try{var x=p[j],s=x[0]?r(x[0],x[1]):null;if(x[4].indexOf(s)<0)s=x[5];var o=x[3]?document.documentElement:e;if(o)o.setAttribute(x[2],s)}catch(n){}}})(function(k,i){var c=window.__uiSdkStorage||(window.__uiSdkStorage={}),n=k+":"+i;if(!(n in c)){var s=null;try{if(k==="cookie"){var m=("; "+document.cookie).split("; "+encodeURIComponent(i)+"=");if(m.length>1)s=decodeURIComponent(m[1].split(";")[0])}else s=(k==="local"?localStorage:sessionStorage).getItem(i)}catch(e){}c[n]=s}return c[n]},[["local","examples:color-scheme","data-color-scheme",true,["system","light","dark"],"system"],["local","examples:density","data-density",true,["comfortable","compact"],"comfortable"]]);
+
 (() => {
-  const KEY = "examples:color-scheme"
+  // shadcn themes keep their dark values under .dark; preferences.js keeps it in step once UI SDK loads
   const root = document.documentElement
-  const valid = (value) => (["light", "dark", "system"].includes(value) ? value : "system")
-  let saved = null
-  try { saved = localStorage.getItem(KEY) } catch {}
-  root.dataset.colorScheme = valid(saved)
-
-  // shadcn themes keep their dark values under .dark: set it whenever dark is on screen, the system's included
-  const systemDark = matchMedia("(prefers-color-scheme: dark)")
-  const syncDarkClass = () => root.classList.toggle("dark", root.dataset.colorScheme === "dark" || (root.dataset.colorScheme === "system" && systemDark.matches))
-  syncDarkClass()
-  systemDark.addEventListener("change", syncDarkClass)
-
-  // Every control marked data-theme-control (a menu's radio group, a segmented control) shows and sets it.
-  const controls = () => document.querySelectorAll("[data-theme-control]")
-
-  function setScheme(next) {
-    next = valid(next)
-    root.classList.add("theme-switching") // one switch for the whole page, no element fading on its own
-    root.dataset.colorScheme = next
-    syncDarkClass()
-    getComputedStyle(root).color
-    root.classList.remove("theme-switching")
-    try { localStorage.setItem(KEY, next) } catch {}
-    for (const control of controls()) if (control.value !== next) control.value = next
-  }
-  window.setScheme = setScheme
+  const scheme = root.dataset.colorScheme
+  root.classList.toggle("dark", scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches))
 
   // Drawn scroll bars follow the system setting: shown like a classic bar, or only while scrolling.
   // Registered before UI SDK loads, or its own registration makes them non-inherited (scrollbars.md).
@@ -50,11 +33,4 @@
   addEventListener("resize", followBars)
   addEventListener("focus", followBars) // a mouse plugged in while the window was in the background
 
-  addEventListener("storage", (event) => { if (event.key === KEY) setScheme(event.newValue) }) // another tab changed it
-  document.addEventListener("DOMContentLoaded", () => {
-    for (const control of controls()) {
-      control.setAttribute("default-value", root.dataset.colorScheme)
-      control.addEventListener("valuechange", (event) => setScheme(event.detail.value))
-    }
-  })
 })()

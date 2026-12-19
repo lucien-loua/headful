@@ -14,7 +14,8 @@
 <link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/dialog.js">
 <link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/popover.js">
 <link rel="stylesheet" href="shared.css">
-<script type="module" src="states.js"></script>
+<script src="preferences.js" defer></script>
+<script src="states.js" defer></script>
 <style>
   .page { container: page / inline-size; width: min(var(--page-max), 100%); margin-inline: auto; padding: 32px max(var(--page-margin), env(safe-area-inset-left)) 96px; }
   .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--gap-group) var(--gap-block); margin-bottom: var(--gap-block); }
@@ -140,6 +141,12 @@
 
   .foot .btn[data-variant="ghost"] { margin-inline-end: -12px; } /* hangs by its padding: its text ends on the table's edge */
   .row-meta > span:not(.sep) { white-space: nowrap; } /* breaks fall between facts, never inside "Due Jan 15" */
+
+  /* The density people chose in Settings (a UI SDK preference on <html>): shorter rows with a mouse, never under a finger */
+  @media (pointer: fine) {
+    :root[data-density="compact"] :is(th, td) { height: 40px; padding-block: 4px; }
+    :root[data-density="compact"] thead th { height: 36px; }
+  }
 
   /* A phone: two lines per invoice, four columns */
   @media (max-width: 699px) {

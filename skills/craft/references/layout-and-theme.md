@@ -208,16 +208,22 @@ Render overlays in a portal or the browser's top layer (`<dialog>`, `popover`), 
 :root { --card: light-dark(#fff, #18181b); } /* each token once, both themes */
 ```
 
-- Apply the saved theme before first paint, or users get a white flash. With UI SDK, `createColorScheme({ storage: createLocalStorage("color-scheme"), global: true })` from `@ui-sdk/core`, passed to `Preferences`, does it: rendered on the server, it adds the script that sets `data-color-scheme` before paint. It also follows the system while the choice is "system" and says which scheme is showing, for the sun or moon icon. Otherwise, a small inline script in `<head>`.
-- A theme written for shadcn keeps its dark values under `.dark`. Keep that class in step with what is on screen, the system's choice included, and call `syncDark()` again where the scheme is set:
+- Apply the saved theme before first paint, or users get a white flash. With UI SDK, `createColorScheme({ storage: createLocalStorage("color-scheme"), global: true })` from `@ui-sdk/core`, passed to `Preferences`, does it: rendered on the server, it adds the script that sets `data-color-scheme` before paint. It also follows the system while the choice is "system", keeps tabs in step, and says which scheme is showing (`resolved`), for the sun or moon icon. Don't write your own storage, `matchMedia` listener or `storage` event beside it.
+- A static page has no server to render that script. Generate it once with `preferencesScript([colorScheme])` from `@ui-sdk/core`, for a scheme created with the same options, and paste the output into a classic script in `<head>`. It ends with a call: put a semicolon after it before your own code, or the next `(` calls its result and nothing after it runs.
+- A theme written for shadcn keeps its dark values under `.dark`. Set the class before paint from the attribute the script wrote, then let the colour scheme keep it in step:
 
   ```js
-  const root = document.documentElement;
-  const systemDark = matchMedia("(prefers-color-scheme: dark)");
-  const syncDark = () => root.classList.toggle("dark",
-    root.dataset.colorScheme === "dark" || (root.dataset.colorScheme === "system" && systemDark.matches));
-  syncDark();
-  systemDark.addEventListener("change", syncDark);
+  // in <head>, after the pasted script
+  ;(() => {
+    const root = document.documentElement, scheme = root.dataset.colorScheme;
+    root.classList.toggle("dark", scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+  })();
+  ```
+  ```js
+  // once UI SDK loads
+  colorScheme.subscribe(({ resolved }) => {
+    if (resolved !== "unknown") document.documentElement.classList.toggle("dark", resolved === "dark");
+  });
   ```
 
 - Switch the theme with transitions off. Otherwise every element fades at its own speed, and for a moment the page is half light, half dark:
