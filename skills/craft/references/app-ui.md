@@ -99,7 +99,7 @@ If the icon has empty space inside its viewBox, align to the visible stroke.
 }
 ```
 
-The tab text sits above the pill: give the tabs `position: relative; z-index: 1`. Keep it short and subtle. Not every list needs it: skip the panel slide for tabs switched dozens of times an hour.
+The tab text sits above the pill: give the tabs `position: relative; z-index: 1`. Keep it short and subtle; for a pill that stretches towards the new tab, see [continuity.md](continuity.md#a-tab-pill-that-stretches). Not every list needs it: skip the panel slide for tabs switched dozens of times an hour.
 
 **Keep the tab in the URL** when people share or come back to it: bind the value to a query parameter ([navigation.md](navigation.md)).
 

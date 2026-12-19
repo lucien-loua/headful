@@ -288,7 +288,7 @@ function flip(elements, change) {
 }
 ```
 
-For whole-view changes, use `document.startViewTransition(change)` when available and call `change()` directly otherwise.
+For whole-view changes, use `document.startViewTransition(change)` when available and call `change()` directly otherwise; to carry a picture or a title from one view into the next, see [continuity.md](continuity.md).
 
 ### Cards that keep their identity
 
