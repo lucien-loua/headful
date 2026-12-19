@@ -68,6 +68,7 @@ Before building or changing a part, read the file that covers it: they hold the 
 | [animations.md](references/animations.md) | Enter and exit, icon swaps, press feedback, moving between layouts |
 | [advanced.md](references/advanced.md) | Springs, clipping, dragging, transforms, finding out why a motion looks wrong |
 | [scroll-scenes.md](references/scroll-scenes.md) | Landing pages and portfolios: cards that stack or fly apart, a pinned gallery, cover flow, a picture that opens, all driven by the scroll position in CSS |
+| [collectible-card.md](references/collectible-card.md) | A membership card, ticket or badge that tilts and catches the light: foil, glare, rim, thickness, turning over, six finishes |
 | [layout-shift.md](references/layout-shift.md) | Nothing moves once it is there: finding and reporting layout shifts, media, labels that change, field messages, numbers, fonts, inserted UI |
 | [performance.md](references/performance.md) | Loading, images, layout jumps, what to transition, `will-change`, heavy canvas |
 | [modern-css.md](references/modern-css.md) | What CSS now does without JavaScript, and what needs a fallback |
