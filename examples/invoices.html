@@ -4,18 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Invoices · Examples</title>
-<script src="theme.js"></script>
-<script type="importmap">{ "imports": { "ui-sdk/": "https://ui-sdk.dev/web@0.1.0-beta.25/" } }</script>
-<script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.25.js"></script>
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/menu.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/input.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/select.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/checkbox.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/dialog.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/popover.js">
-<link rel="stylesheet" href="shared.css">
-<script src="preferences.js" defer></script>
-<script src="states.js" defer></script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/src/shared.css">
 <style>
   .page { container: page / inline-size; width: min(var(--page-max), 100%); margin-inline: auto; padding: 32px max(var(--page-margin), env(safe-area-inset-left)) 96px; }
   .page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--gap-group) var(--gap-block); margin-bottom: var(--gap-block); }
@@ -340,9 +330,21 @@
 </ui-toast-region>
 
 <script type="module">
-import { toast } from "ui-sdk/toast.js"
-import { createConfirm } from "ui-sdk/alert-dialog.js"
-import { announce, formatShortcut, matchesShortcut } from "ui-sdk/core.js"
+// The parts this page uses: each import registers its tags
+import "@ui-sdk/web/alert-dialog"
+import "@ui-sdk/web/checkbox"
+import "@ui-sdk/web/dialog"
+import "@ui-sdk/web/input"
+import "@ui-sdk/web/menu"
+import "@ui-sdk/web/popover"
+import "@ui-sdk/web/scroll-area"
+import "@ui-sdk/web/select"
+import "@ui-sdk/web/toast"
+import "/src/preferences.js"
+import "/src/states.js"
+import { toast } from "@ui-sdk/web/toast"
+import { createConfirm } from "@ui-sdk/web/alert-dialog"
+import { announce, formatShortcut, matchesShortcut } from "@ui-sdk/core"
 
 // ---------- Data: relative to today, so the sample never goes stale ----------
 const DAY = 864e5

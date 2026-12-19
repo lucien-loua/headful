@@ -4,18 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Settings · Examples</title>
-<script src="theme.js"></script>
-<script type="importmap">{ "imports": { "ui-sdk/": "https://ui-sdk.dev/web@0.1.0-beta.25/" } }</script>
-<script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.25.js"></script>
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/tabs.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/field.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/input.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/switch.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/radio.js">
-<link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/select.js">
-<link rel="stylesheet" href="shared.css">
-<script src="preferences.js" defer></script>
-<script src="states.js" defer></script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/src/shared.css">
 <style>
   :root { --page-max: 960px; }
   .page { width: min(var(--page-max), 100%); margin-inline: auto; padding: 32px max(var(--page-margin), env(safe-area-inset-left)) 96px; }
@@ -343,9 +333,24 @@
 </ui-toast-region>
 
 <script type="module">
-import { toast } from "ui-sdk/toast.js"
-import { announce, matchesShortcut } from "ui-sdk/core.js"
-const { density } = await window.examplePreferences // preferences.js: UI SDK preferences shared by every example
+// The parts this page uses: each import registers its tags
+import "@ui-sdk/web/alert-dialog"
+import "@ui-sdk/web/button"
+import "@ui-sdk/web/field"
+import "@ui-sdk/web/input"
+import "@ui-sdk/web/menu"
+import "@ui-sdk/web/popover"
+import "@ui-sdk/web/radio"
+import "@ui-sdk/web/segmented-control"
+import "@ui-sdk/web/select"
+import "@ui-sdk/web/switch"
+import "@ui-sdk/web/tabs"
+import "@ui-sdk/web/textarea"
+import "@ui-sdk/web/toast"
+import { density } from "/src/preferences.js"
+import "/src/states.js"
+import { toast } from "@ui-sdk/web/toast"
+import { announce, matchesShortcut } from "@ui-sdk/core"
 
 const $ = (selector) => document.querySelector(selector)
 const demo = new URLSearchParams(location.search).get("demo")

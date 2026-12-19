@@ -36,7 +36,9 @@ The framework is the one named in the request, or else the one in the project. N
 | Astro, Rails, Laravel, plain HTML with a bundler | `@ui-sdk/web` | Custom elements such as `<ui-menu>` |
 | One HTML file, no build | Two tags, below | A network connection |
 
-Install the package with `@ui-sdk/core`, at the same version. Versions move fast while it is in beta, so check the peer dependencies of the current release rather than this table when an install complains.
+Install the package with `@ui-sdk/core`, at the same version. Versions move fast while it is in beta, so check the peer dependencies of the current release rather than this table when an install complains. Pin the exact version (`npm i -E`): a beta's minor release can rename a part.
+
+With a bundler, the page's own module imports each part it uses, `import "@ui-sdk/web/menu"`: the root entry registers nothing and nothing loads by itself, so a tag left out stays an unknown element. List the tags the page writes, its scripts included, and import one entry per part. Put `@import "@ui-sdk/core/layer.css";` first in the global stylesheet: it holds the few rules the parts need and sits in a layer under every other style.
 
 ```html
 <script type="module" src="https://ui-sdk.dev/web.js"></script>
