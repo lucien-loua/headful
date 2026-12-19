@@ -1,0 +1,113 @@
+
+/* One layout per width, and the tabs' arrow keys follow it (UI SDK's orientation) */
+.settings { display: grid; gap: var(--gap-block); } /* to the container's right edge, where the bar's last icon sits */
+@media (min-width: 768px) {
+  .settings { grid-template-columns: 12rem minmax(0, 1fr); gap: var(--gap-section); align-items: start; }
+  .settings > [data-slot="tabs-list"], .settings > ui-tabs-list { position: sticky; top: 72px; }
+}
+
+/* The list: a column of rows beside the panels, a row of equal tabs above them on a phone */
+:is([data-slot="tabs-list"], ui-tabs-list) { position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; border-radius: 12px; background: var(--muted); }
+@media (min-width: 768px) { :is([data-slot="tabs-list"], ui-tabs-list) { grid-auto-flow: row; padding: 0; background: none; } }
+:is([data-slot="tabs-tab"], ui-tabs-tab) > button {
+  position: relative; z-index: 1; width: 100%; min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px; /* 12 − 3 */
+  background: none; color: var(--muted-foreground); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer;
+  transition: color 150ms ease;
+}
+@media (min-width: 768px) {
+  :is([data-slot="tabs-tab"], ui-tabs-tab) > button { min-height: 40px; padding-inline: 12px; border-radius: var(--radius-sm); text-align: start; }
+  @media (hover: hover) { :is([data-slot="tabs-tab"], ui-tabs-tab) > button:hover { color: var(--foreground); } }
+}
+:is([data-slot="tabs-tab"], ui-tabs-tab)[data-selected] > button { color: var(--foreground); }
+:is([data-slot="tabs-tab"], ui-tabs-tab) > button:focus-visible { outline-offset: -2px; }
+
+/* The pill stretches toward the new tab, then settles (continuity.md): the edge in front leaves first */
+@property --pill-start { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --pill-end { syntax: "<length>"; inherits: false; initial-value: 0px; }
+[data-slot="tabs-indicator"] {
+  position: absolute; inset: 3px; z-index: -1; border-radius: 9px;
+  background: light-dark(var(--card), color-mix(in oklab, var(--foreground) 16%, var(--muted))); box-shadow: var(--shadow-sm);
+  --pill-start: calc(var(--active-tab-left) - 3px);
+  --pill-end: calc(var(--active-tab-left) + var(--active-tab-width) - 3px);
+  clip-path: inset(0 calc(100% - var(--pill-end)) 0 var(--pill-start) round 9px);
+}
+[data-slot="tabs-indicator"]:not([data-visible]) { opacity: 0; }
+[data-slot="tabs-indicator"][data-activation-direction="right"] { transition: --pill-end 180ms var(--ease-out), --pill-start 320ms var(--ease-out); }
+[data-slot="tabs-indicator"][data-activation-direction="left"] { transition: --pill-start 180ms var(--ease-out), --pill-end 320ms var(--ease-out); }
+@media (min-width: 768px) {
+  [data-slot="tabs-indicator"] {
+    inset: 0; border-radius: var(--radius-sm); background: var(--accent-pressed); box-shadow: none;
+    --pill-start: var(--active-tab-top);
+    --pill-end: calc(var(--active-tab-top) + var(--active-tab-height));
+    clip-path: inset(var(--pill-start) 0 calc(100% - var(--pill-end)) 0 round var(--radius-sm));
+  }
+  [data-slot="tabs-indicator"][data-activation-direction="down"] { transition: --pill-end 180ms var(--ease-out), --pill-start 320ms var(--ease-out); }
+  [data-slot="tabs-indicator"][data-activation-direction="up"] { transition: --pill-start 180ms var(--ease-out), --pill-end 320ms var(--ease-out); }
+}
+@media (prefers-reduced-motion: reduce) { [data-slot="tabs-indicator"][data-activation-direction] { transition: none; } }
+
+/* Panels: the new one slides a few pixels the way the pill went; the old one leaves at once */
+:is([data-slot="tabs-panel"], ui-tabs-panel) { display: grid; gap: var(--gap-block); min-width: 0; }
+:is([data-slot="tabs-panel"], ui-tabs-panel):focus-visible { outline-offset: 8px; border-radius: 4px; }
+[data-slot="tabs-panel"] { transition: opacity 160ms var(--ease-out), translate 160ms var(--ease-out); }
+[data-slot="tabs-panel"][data-starting-style] { opacity: 0; }
+[data-slot="tabs-panel"][data-activation-direction="right"][data-starting-style] { translate: 8px 0; }
+[data-slot="tabs-panel"][data-activation-direction="left"][data-starting-style] { translate: -8px 0; }
+[data-slot="tabs-panel"][data-activation-direction="down"][data-starting-style] { translate: 0 8px; }
+[data-slot="tabs-panel"][data-activation-direction="up"][data-starting-style] { translate: 0 -8px; }
+[data-slot="tabs-panel"][data-ending-style] { display: none; }
+@media (prefers-reduced-motion: reduce) { [data-slot="tabs-panel"][data-starting-style] { translate: 0; } }
+
+.panel-head h2 { font-size: 1.125rem; letter-spacing: -0.01em; }
+.panel-head p { color: var(--muted-foreground); font-size: 0.875rem; text-wrap: pretty; }
+.section { display: grid; }
+
+/* On the page itself a group is white on grey, as in iOS Settings */
+.page .group { --group-bg: var(--card); box-shadow: var(--shadow-sm); }
+.group > label { cursor: pointer; }
+.row-text { display: grid; gap: 2px; min-width: 0; }
+.row-text small { font-size: 0.8125rem; color: var(--muted-foreground); }
+.group > * { padding-block: 10px; }
+
+/* The profile form: one card, fields 16px apart, the actions on a line that reaches both edges */
+.form-card { padding: 0; }
+.form-card fieldset { display: grid; gap: var(--pad-box); margin: 0; padding: var(--pad-box); border: 0; min-width: 0; }
+.two-up { display: grid; gap: var(--pad-box); }
+@media (min-width: 640px) { .two-up { grid-template-columns: 1fr 1fr; } }
+.form-foot { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--gap-group); padding: var(--pad-box); }
+.form-foot::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--border); }
+.form-status { margin-inline-end: auto; font-size: 0.8125rem; color: var(--muted-foreground); }
+.form-status[data-tone="error"] { color: var(--destructive); }
+.count { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.select-trigger { width: 100%; }
+
+/* The account: what deleting does, said before the button */
+/* One line in the card, the explanation under it: the button keeps the same 16px from the
+   top, the side and the bottom, and the title is centred between top and bottom. */
+.danger-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px var(--pad-box); padding: var(--pad-box); }
+.danger-row b { min-width: 0; font-weight: 600; }
+/* The action sits in the banner's corner: 8px from each edge it touches, and the corners nest (10 + 8 = 18).
+   The text keeps the usual 16px from the side; when the row is too narrow, the action drops to the bottom corner */
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap-group); margin-bottom: var(--gap-block); padding: 8px; border-radius: calc(var(--radius-sm) + 8px); background: var(--destructive-soft); }
+.banner p { flex: 1 1 auto; padding: 6px 8px; font-size: 0.875rem; } /* starts at its one-line width: the button drops under before the text wraps beside it */
+.banner .btn { margin-inline-start: auto; }
+.banner[hidden] { display: none; }
+
+.theme-control { display: grid; width: 100%; max-width: 24rem; }
+.dialog-error { margin-top: 12px; font-size: 0.875rem; color: var(--destructive); }
+.dialog-error:empty { display: none; }
+
+/* Loading: the labels show at once, the values as grey bars after 300ms (states.md) */
+main[aria-busy="true"] :is(ui-input > input, [data-slot="input"], ui-textarea > textarea, [data-slot="textarea"], .select-trigger) {
+  border-color: transparent; color: transparent; background: var(--muted); animation: still-hidden 0s 300ms both;
+}
+main[aria-busy="true"] :is(ui-switch, [data-slot="switch"], ui-radio, [data-slot="radio"]) { background: var(--muted); border-color: transparent; animation: still-hidden 0s 300ms both; }
+main[aria-busy="true"] :is(ui-switch-thumb, [data-slot="switch-thumb"], ui-radio-indicator, [data-slot="radio-indicator"]) { display: none; }
+main[aria-busy="true"] .count { visibility: hidden; }
+
+.load-error { padding: 40px var(--pad-box); text-align: center; }
+.load-error h2 { font-size: 1rem; }
+.load-error p { max-width: 38ch; margin: 4px auto 16px; color: var(--muted-foreground); }
+.load-error[hidden] { display: none; }
+

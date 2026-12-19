@@ -116,6 +116,15 @@ img { max-width: 100%; display: block; }
 .topbar > :last-child .icon-btn { margin-inline-end: -11px; } /* the icon, not its 40px target, lines up with the page's edge */
 [dir="rtl"] .topbar-home svg { scale: -1 1; }
 
+/* One container for the whole site: the top bar and every page share its width, so the bar never moves from one
+   page to the next and its edges are the page's edges. Narrower content (a form, an article) starts on the same
+   left edge and stops earlier; it doesn't centre itself in a column of its own. */
+.page { width: min(var(--page-max), 100%); margin-inline: auto; padding: 32px max(var(--page-margin), env(safe-area-inset-right)) 96px max(var(--page-margin), env(safe-area-inset-left)); }
+@media (max-width: 767px) { .page { padding-top: 24px; } }
+.page-head { display: grid; gap: 4px; margin-bottom: var(--gap-block); }
+.page-head h1 { font-size: 1.75rem; letter-spacing: -0.02em; }
+.page-head p { max-width: 60ch; color: var(--muted-foreground); text-wrap: pretty; }
+
 /* The theme icon shows the scheme on screen */
 .theme-dark { display: none; }
 :root[data-color-scheme="dark"] .theme-light { display: none; }
@@ -523,10 +532,23 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 
 /* A group: related rows in one filled container, its label above. A separator only divides two rows inside it:
    from one edge of the container to the other, never after the last row, never loose on the page. */
-.group { --group-bg: var(--muted); margin: 0; padding: 0; border-radius: var(--radius-lg); background: var(--group-bg); list-style: none; } /* on the page itself, set --group-bg: var(--card) */
+.group { --group-bg: var(--muted); display: block; margin: 0; padding: 0; border-radius: var(--radius-lg); background: var(--group-bg); list-style: none; } /* on the page itself, set --group-bg: var(--card) */ /* rows stack in normal flow: a radio group is a grid in UI SDK, and WebKit can keep a grid row sized from before the panel was laid out */
 .group > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; padding: 8px var(--pad-box); box-sizing: border-box; }
 .group > * + *::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in oklab, var(--foreground) 13%, var(--group-bg)); } /* from the group's own fill: seen in both themes */
 .group dd { margin: 0; text-align: end; }
+/* A switch, radio or checkbox that ends a row sits in the row's corner: as far from the top as from the side (16px).
+   The first line of the other parts centres on it, and a description under the label grows the row downwards without
+   moving the control. Every offset is positive: WebKit lays out a negative margin in a flex row too tall */
+@property --row-line { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.group > :has(> :is(ui-switch, [data-slot="switch"]):last-child) { --control: 24px; }
+.group > :has(> :is(ui-radio, [data-slot="radio"], ui-checkbox, [data-slot="checkbox"]):last-child) { --control: 18px; }
+.group > :has(> :is(ui-switch, ui-radio, ui-checkbox, [data-slot="switch"], [data-slot="radio"], [data-slot="checkbox"]):last-child) {
+  --row-line: 1lh; /* the row's line height, as a length its children can use */
+  --taller-line: max(0px, (var(--row-line) - var(--control)) / 2); /* a line taller than the control: the row gives it back */
+  align-items: start; min-height: 0; padding-block: calc(var(--pad-box) - var(--taller-line));
+}
+.group > :has(> :is(ui-switch, ui-radio, ui-checkbox, [data-slot="switch"], [data-slot="radio"], [data-slot="checkbox"]):last-child) > :last-child { margin-block: var(--taller-line); }
+.group > :has(> :is(ui-switch, ui-radio, ui-checkbox, [data-slot="switch"], [data-slot="radio"], [data-slot="checkbox"]):last-child) > :not(:last-child) { margin-block: max(0px, (var(--control) - var(--row-line)) / 2); }
 .group-label { display: block; margin: 0 0 var(--gap-group); padding-inline: var(--pad-box); font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
 /* What a group does, said under it rather than inside its rows: the rows stay one line tall. */
 .group-note { margin: var(--gap-group) 0 0; padding-inline: var(--pad-box); font-size: 0.8125rem; color: var(--muted-foreground); text-wrap: pretty; }

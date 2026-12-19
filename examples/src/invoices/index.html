@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invoices · Examples</title>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="../shared/shared.css">
+<link rel="stylesheet" href="./invoices.css">
+</head>
+<body>
+<a class="skip-link visually-hidden" href="#main">Skip to content</a>
+<header class="topbar">
+  <a class="topbar-home" href="../"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>All examples</a>
+  <ui-menu>
+    <ui-menu-trigger><button class="btn icon-btn" data-variant="ghost" type="button" aria-label="Theme"><svg class="theme-light" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="theme-dark" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button></ui-menu-trigger>
+    <ui-menu-content align="end" hidden>
+      <ui-menu-radio-group data-theme-control name="theme">
+        <ui-menu-group-label>Theme</ui-menu-group-label>
+        <ui-menu-radio-item value="light">Light<ui-menu-item-indicator>✓</ui-menu-item-indicator></ui-menu-radio-item>
+        <ui-menu-radio-item value="dark">Dark<ui-menu-item-indicator>✓</ui-menu-item-indicator></ui-menu-radio-item>
+        <ui-menu-radio-item value="system">Same as system<ui-menu-item-indicator>✓</ui-menu-item-indicator></ui-menu-radio-item>
+      </ui-menu-radio-group>
+    </ui-menu-content>
+  </ui-menu>
+</header>
+
+
+<main id="main" class="page">
+  <div class="page-head">
+    <div>
+      <h1>Invoices</h1>
+      <p>Northwind Studio · amounts in euros</p>
+    </div>
+  </div>
+
+  <dl class="totals">
+    <div class="total card"><dt>Outstanding</dt><dd><span id="total-open" class="skeleton">€00,000.00</span><small id="total-open-note" class="skeleton">0 invoices</small></dd></div>
+    <div class="total card" data-tone="danger"><dt>Overdue</dt><dd><span id="total-late" class="skeleton">€0,000.00</span><small id="total-late-note" class="skeleton">0 invoices</small></dd></div>
+    <div class="total card"><dt>Paid in the last 30 days</dt><dd><span id="total-paid" class="skeleton">€00,000.00</span><small id="total-paid-note" class="skeleton">0 invoices</small></dd></div>
+  </dl>
+
+  <div class="bar">
+    <div class="tools" id="tools">
+      <div class="search">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <ui-input><input id="search" type="search" aria-label="Search invoices" aria-keyshortcuts="/" placeholder="Client or number" autocomplete="off" spellcheck="false"></ui-input>
+        <kbd class="kbd kbd-hint search-kbd" aria-hidden="true">/</kbd>
+        <button class="btn icon-btn search-clear" data-variant="ghost" data-size="sm" type="button" aria-label="Clear search"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <ui-select class="status-filter" multiple placeholder="All statuses" id="status">
+        <ui-select-trigger><button class="select-trigger" type="button" aria-label="Status"><ui-select-value max-labels="2" data-before="All statuses"></ui-select-value><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></ui-select-trigger>
+        <ui-select-content hidden>
+          <ui-select-item value="draft" label="Draft"><span class="box" aria-hidden="true"></span>Draft<span class="option-count" data-count="draft"></span></ui-select-item>
+          <ui-select-item value="open" label="Open"><span class="box" aria-hidden="true"></span>Open<span class="option-count" data-count="open"></span></ui-select-item>
+          <ui-select-item value="overdue" label="Overdue"><span class="box" aria-hidden="true"></span>Overdue<span class="option-count" data-count="overdue"></span></ui-select-item>
+          <ui-select-item value="paid" label="Paid"><span class="box" aria-hidden="true"></span>Paid<span class="option-count" data-count="paid"></span></ui-select-item>
+        </ui-select-content>
+      </ui-select>
+      <ui-select class="sort-select" id="sort">
+        <ui-select-trigger><button class="select-trigger" type="button" aria-label="Sort"><ui-select-value data-before="Issued, newest first"></ui-select-value><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></ui-select-trigger>
+        <ui-select-content hidden>
+          <ui-select-item value="issued:desc">Issued, newest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="issued:asc">Issued, oldest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="due:asc">Due, soonest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="due:desc">Due, latest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="amount:desc">Amount, largest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="amount:asc">Amount, smallest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="client:asc">Client, A to Z<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+          <ui-select-item value="client:desc">Client, Z to A<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+        </ui-select-content>
+      </ui-select>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="bulk" id="bulk" hidden>
+      <span class="bulk-count" id="bulk-count">0 selected</span>
+      <button class="btn" data-size="sm" type="button" id="bulk-paid">Mark as paid</button>
+      <button class="btn" data-variant="ghost" data-size="sm" type="button" id="bulk-clear" aria-keyshortcuts="Escape">Clear selection <kbd class="kbd kbd-hint" aria-hidden="true">Esc</kbd></button>
+    </div>
+  </div>
+
+  <div class="table-card card">
+    <div class="table-wrap">
+      <ui-checkbox-group id="selection" aria-label="Invoices">
+        <table aria-describedby="result-count" id="table" tabindex="-1">
+          <caption class="visually-hidden">Invoices</caption>
+          <thead>
+            <tr>
+              <th class="col-check" scope="col">
+                <ui-checkbox parent aria-label="Select all shown invoices"><ui-checkbox-indicator><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg><svg class="icon-minus" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 12h12"/></svg></ui-checkbox-indicator></ui-checkbox>
+              </th>
+              <th scope="col" class="client" data-sort="client"><button class="sort" type="button">Client<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="col-number">Number</th>
+              <th scope="col" class="col-issued" data-sort="issued"><button class="sort" type="button">Issued<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="col-due" data-sort="due"><button class="sort" type="button">Due<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="col-status">Status</th>
+              <th scope="col" class="num" data-sort="amount"><button class="sort" type="button">Amount<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="col-menu"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows" data-skeleton="first" aria-busy="true">
+            <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Studio Name</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
+            <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">A Longer Client Name</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
+            <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Client Co.</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
+            <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Another Studio Name</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
+            <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Short Name</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
+            <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Client Name Group</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
+          </tbody>
+        </table>
+      </ui-checkbox-group>
+    </div>
+  </div>
+
+  <div class="foot">
+    <p id="result-count" role="status">Loading invoices</p>
+    <button class="btn kbd-hint" data-variant="ghost" data-size="sm" type="button" id="shortcuts-open" aria-keyshortcuts="?">Keyboard shortcuts <kbd class="kbd" aria-hidden="true">?</kbd></button>
+  </div>
+</main>
+
+<ui-dialog id="detail" presentation="auto">
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content hidden>
+    <div class="dialog-head">
+      <div>
+        <ui-dialog-title></ui-dialog-title>
+        <ui-dialog-description></ui-dialog-description>
+      </div>
+      <ui-dialog-close><button class="btn icon-btn" data-variant="ghost" type="button" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></ui-dialog-close>
+    </div>
+    <ui-scroll-area class="dialog-body thin-bars" type="scroll"><ui-scroll-area-viewport><ui-scroll-area-content><dl class="group detail-list" id="detail-list"></dl></ui-scroll-area-content></ui-scroll-area-viewport><ui-scroll-area-scrollbar orientation="vertical"><ui-scroll-area-thumb></ui-scroll-area-thumb></ui-scroll-area-scrollbar></ui-scroll-area>
+    <div class="dialog-actions" id="detail-actions"></div>
+  </ui-dialog-content>
+</ui-dialog>
+
+<ui-dialog id="shortcuts">
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content hidden>
+    <div class="dialog-head">
+      <div>
+        <ui-dialog-title>Keyboard shortcuts</ui-dialog-title>
+        <ui-dialog-description>Outside the search field and any open menu.</ui-dialog-description>
+      </div>
+      <ui-dialog-close><button class="btn icon-btn" data-variant="ghost" type="button" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></ui-dialog-close>
+    </div>
+    <ui-scroll-area class="dialog-body thin-bars" type="scroll"><ui-scroll-area-viewport><ui-scroll-area-content><div class="shortcut-list" id="shortcut-list"></div></ui-scroll-area-content></ui-scroll-area-viewport><ui-scroll-area-scrollbar orientation="vertical"><ui-scroll-area-thumb></ui-scroll-area-thumb></ui-scroll-area-scrollbar></ui-scroll-area>
+  </ui-dialog-content>
+</ui-dialog>
+
+<ui-alert-dialog id="delete-dialog">
+  <ui-alert-dialog-backdrop hidden></ui-alert-dialog-backdrop>
+  <ui-alert-dialog-content hidden>
+    <ui-alert-dialog-title></ui-alert-dialog-title>
+    <ui-alert-dialog-description>The invoice and its PDF are deleted for everyone. You can't undo this.</ui-alert-dialog-description>
+    <div class="dialog-actions">
+      <ui-alert-dialog-close><button class="btn" type="button">Keep invoice</button></ui-alert-dialog-close>
+      <ui-alert-dialog-close value="confirm"><button class="btn" data-variant="danger" type="button" data-agent-confirm="Deletes this invoice for everyone">Delete invoice</button></ui-alert-dialog-close>
+    </div>
+  </ui-alert-dialog-content>
+</ui-alert-dialog>
+
+<ui-popover>
+  <ui-popover-trigger><button class="states-pill" type="button"><span>State</span><span class="visually-hidden">: </span><b>Loaded</b><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button></ui-popover-trigger>
+  <ui-popover-content hidden class="states-panel" side="top" align="start" side-offset="8">
+    <ui-popover-title>Preview a state</ui-popover-title>
+    <ui-popover-description>The page reloads in the state you pick.</ui-popover-description>
+    <ul class="states-list">
+      <li><a href="?"><span>Loaded</span><span>14 invoices, after 0.7 seconds</span></a></li>
+      <li><a href="?demo=slow"><span>Slow network</span><span>Skeleton rows for 2.6 seconds</span></a></li>
+      <li><a href="?demo=empty"><span>No invoices</span><span>The first visit, nothing created yet</span></a></li>
+      <li><a href="?demo=error"><span>Request fails</span><span>An error, then Try again works</span></a></li>
+    </ul>
+  </ui-popover-content>
+</ui-popover>
+
+<ui-toast-region aria-label="Confirmations">
+  <template>
+    <ui-toast>
+      <ui-toast-title></ui-toast-title>
+      <ui-toast-action><button type="button"></button></ui-toast-action>
+      <ui-toast-progress></ui-toast-progress>
+    </ui-toast>
+  </template>
+</ui-toast-region>
+
+<script type="module" src="./invoices.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tidewater Day · 13 March 2027, Lisbon</title>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="../shared/shared.css">
+<link rel="stylesheet" href="./event.css">
+</head>
+<body>
+<a class="skip-link visually-hidden" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="topbar-home" href="../"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>All examples</a>
+  <ui-menu>
+    <ui-menu-trigger><button class="btn icon-btn" data-variant="ghost" type="button" aria-label="Theme"><svg class="theme-light" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="theme-dark" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg></button></ui-menu-trigger>
+    <ui-menu-content align="end" hidden>
+      <ui-menu-radio-group data-theme-control name="theme">
+        <ui-menu-group-label>Theme</ui-menu-group-label>
+        <ui-menu-radio-item value="light">Light<ui-menu-item-indicator>✓</ui-menu-item-indicator></ui-menu-radio-item>
+        <ui-menu-radio-item value="dark">Dark<ui-menu-item-indicator>✓</ui-menu-item-indicator></ui-menu-radio-item>
+        <ui-menu-radio-item value="system">Same as system<ui-menu-item-indicator>✓</ui-menu-item-indicator></ui-menu-radio-item>
+      </ui-menu-radio-group>
+    </ui-menu-content>
+  </ui-menu>
+</header>
+
+<main id="main" class="page">
+  <!-- ---------- The first screen: what, when, where, and the way to a ticket ---------- -->
+  <section class="hero" aria-labelledby="event-title">
+    <img class="hero-picture" src="/pictures/tide.svg" width="2000" height="1000" alt="">
+    <div class="hero-text">
+      <p class="eyebrow"><time datetime="2027-03-13">Saturday 13 March 2027</time> · Lisbon</p>
+      <h1 id="event-title">Tidewater Day</h1>
+      <p class="lead">One day of talks about software that stays out of the way: fewer alerts, calmer screens, tools that wait for you.</p>
+      <div class="hero-actions">
+        <a class="btn" data-variant="primary" href="#tickets">Get a ticket</a>
+        <a class="btn" data-variant="ghost" href="#programme">See the programme</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="practical-title">
+    <div class="section-head">
+      <h2 id="practical-title">When and where</h2>
+      <p>One day, one place.</p>
+    </div>
+    <dl class="group facts">
+      <div><dt>When</dt><dd><span>Saturday 13 March 2027, 9:30 to 18:00</span><button class="btn" data-variant="ghost" type="button" id="calendar">Add to calendar</button></dd></div>
+      <div><dt>Where</dt><dd><span>Armazém 7, on the river, Lisbon</span><a class="btn" data-variant="ghost" href="https://www.openstreetmap.org/search?query=Cais%20do%20Sodr%C3%A9%2C%20Lisbon" rel="noopener" target="_blank">Directions<span class="visually-hidden"> (opens in a new tab)</span></a></dd></div>
+      <div><dt>Doors</dt><dd><span>9:30, coffee first</span></dd></div>
+    </dl>
+  </section>
+
+  <section class="section" id="programme" aria-labelledby="programme-title">
+    <div class="section-head">
+      <h2 id="programme-title">Programme</h2>
+      <p>Times are Lisbon time.</p>
+    </div>
+    <ol class="group programme">
+      <li><time>9:30</time><span class="row-text"><b>Doors and coffee</b></span></li>
+      <li><time>10:00</time><span class="row-text"><b>The quiet dashboard</b><small>Inês Duarte</small></span></li>
+      <li><time>10:45</time><span class="row-text"><b>Alerts nobody reads</b><small>Sam Okafor</small></span></li>
+      <li><time>11:30</time><span class="row-text"><b>Break</b></span></li>
+      <li><time>12:00</time><span class="row-text"><b>Designing for the second visit</b><small>Ruth Adler</small></span></li>
+      <li><time>13:00</time><span class="row-text"><b>Lunch on the quay</b></span></li>
+      <li><time>14:30</time><span class="row-text"><b>Undo is a feature</b><small>Daniel Mora</small></span></li>
+      <li><time>15:15</time><span class="row-text"><b>Slow is a speed</b><small>Priya Nair</small></span></li>
+      <li><time>16:30</time><span class="row-text"><b>What we stopped building</b><small>All the speakers, in conversation</small></span></li>
+      <li><time>17:30</time><span class="row-text"><b>Drinks by the river</b></span></li>
+    </ol>
+  </section>
+
+  <!-- ---------- Tickets: choose, reserve, then the ticket itself ---------- -->
+  <section class="section" id="tickets" aria-labelledby="tickets-title">
+    <div class="section-head">
+      <h2 id="tickets-title">Tickets</h2>
+      <p>Reserve now and pay at the door, by card or cash.</p>
+    </div>
+
+    <form class="order" id="order" aria-labelledby="tickets-title">
+      <ui-radio-group class="group ticket-types" id="ticket-type" name="ticket" aria-label="Ticket">
+        <label data-ticket="day"><span class="row-text"><b>Day pass</b><small class="note">Talks, lunch and coffee</small></span><span class="price"></span><ui-radio value="day"><ui-radio-indicator></ui-radio-indicator></ui-radio></label>
+        <label data-ticket="dinner"><span class="row-text"><b>Day and dinner</b><small class="note">With the speakers, at a long table by the river</small></span><span class="price"></span><ui-radio value="dinner"><ui-radio-indicator></ui-radio-indicator></ui-radio></label>
+        <label data-ticket="student"><span class="row-text"><b>Student</b><small class="note">Bring a student card</small></span><span class="price"></span><ui-radio value="student"><ui-radio-indicator></ui-radio-indicator></ui-radio></label>
+      </ui-radio-group>
+
+      <div class="card order-foot">
+        <div class="quantity">
+          <label id="quantity-label" for="quantity-input">Tickets</label>
+          <ui-number-input id="quantity" name="quantity" min="1" max="4" default-value="1">
+            <ui-number-input-group>
+              <ui-number-input-decrement><button class="btn icon-btn" type="button" aria-label="One ticket fewer"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg></button></ui-number-input-decrement>
+              <ui-number-input-control><input id="quantity-input" inputmode="numeric"></ui-number-input-control>
+              <ui-number-input-increment><button class="btn icon-btn" type="button" aria-label="One ticket more"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button></ui-number-input-increment>
+            </ui-number-input-group>
+          </ui-number-input>
+        </div>
+        <p class="total" aria-live="polite"><span id="total-label"></span><b id="total"></b></p>
+        <button class="btn" data-variant="primary" type="submit" id="reserve-open"></button>
+      </div>
+      <p class="group-note" id="limit-note">Four tickets at most per reservation, so more people get one.</p>
+    </form>
+
+    <div class="card sold-out" id="sold-out" hidden>
+      <h3>Sold out</h3>
+      <p>Every ticket is taken. Leave your email and we’ll write if one comes back on sale.</p>
+      <form class="waitlist" id="waitlist" novalidate>
+        <ui-field name="email">
+          <ui-field-label>Email</ui-field-label>
+          <ui-input><input name="email" type="email" autocomplete="email" spellcheck="false" required></ui-input>
+          <ui-field-error match="valueMissing">Enter the email we should write to.</ui-field-error>
+          <ui-field-error match="typeMismatch">Enter an email address like ana@example.com.</ui-field-error>
+        </ui-field>
+        <ui-button id="waitlist-send" pending-announcement="Saving"><button class="btn" data-variant="primary" type="submit"><span data-show="idle">Tell me</span><span data-show="pending" aria-hidden="true"><span class="spinner"></span></span></button></ui-button>
+      </form>
+      <p class="waitlist-done" id="waitlist-done" role="status"></p>
+    </div>
+
+    <article class="ticket" id="ticket" aria-labelledby="ticket-title" hidden>
+      <div class="ticket-card">
+      <div class="ticket-main">
+        <p class="eyebrow">Your ticket</p>
+        <h3 id="ticket-title" tabindex="-1">Tidewater Day</h3>
+        <dl class="ticket-facts">
+          <div><dt>Name</dt><dd id="ticket-name"></dd></div>
+          <div><dt>Ticket</dt><dd id="ticket-type-out"></dd></div>
+          <div><dt>Date</dt><dd>Sat 13 March 2027, 9:30</dd></div>
+          <div><dt>Pay at the door</dt><dd id="ticket-due"></dd></div>
+        </dl>
+      </div>
+      <div class="ticket-stub">
+        <svg class="barcode" id="barcode" aria-hidden="true" viewBox="0 0 120 40" preserveAspectRatio="none"></svg>
+        <p class="code"><span class="visually-hidden">Reservation code </span><span id="ticket-code"></span></p>
+      </div>
+      </div>
+    </article>
+    <div class="ticket-actions" id="ticket-actions" hidden>
+      <button class="btn" type="button" id="ticket-calendar">Add to calendar</button>
+      <ui-alert-dialog id="cancel" pending-announcement="Cancelling">
+        <ui-alert-dialog-trigger><button class="btn" data-variant="ghost" type="button" id="cancel-open">Cancel reservation…</button></ui-alert-dialog-trigger>
+        <ui-alert-dialog-backdrop hidden></ui-alert-dialog-backdrop>
+        <ui-alert-dialog-content hidden>
+          <ui-alert-dialog-title id="cancel-title">Cancel your tickets?</ui-alert-dialog-title>
+          <ui-alert-dialog-description id="cancel-text"></ui-alert-dialog-description>
+          <p class="dialog-error" id="cancel-error" role="alert"></p>
+          <div class="dialog-actions">
+            <ui-alert-dialog-close><button class="btn" type="button">Keep tickets</button></ui-alert-dialog-close>
+            <ui-alert-dialog-close action value="confirm"><button class="btn" data-variant="danger" type="button"><span data-show="idle">Cancel tickets</span><span data-show="pending" aria-hidden="true"><span class="spinner"></span></span></button></ui-alert-dialog-close>
+          </div>
+        </ui-alert-dialog-content>
+      </ui-alert-dialog>
+    </div>
+  </section>
+</main>
+
+<!-- ---------- Reserving: two fields, nothing to pay here ---------- -->
+<ui-dialog id="reserve">
+  <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+  <ui-dialog-content hidden>
+    <div class="dialog-head">
+      <div>
+        <ui-dialog-title id="reserve-title"></ui-dialog-title>
+        <ui-dialog-description>You pay at the door. We hold the tickets until 10:00 on the day.</ui-dialog-description>
+      </div>
+      <ui-dialog-close><button class="btn icon-btn" data-variant="ghost" type="button" aria-label="Close"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></ui-dialog-close>
+    </div>
+    <ui-scroll-area class="dialog-body thin-bars" type="scroll"><ui-scroll-area-viewport><ui-scroll-area-content>
+      <form class="reserve-form" id="reserve-form">
+        <ui-field name="name">
+          <ui-field-label>Name</ui-field-label>
+          <ui-input><input name="name" autocomplete="name" required></ui-input>
+          <ui-field-description>As it should appear on the ticket.</ui-field-description>
+          <ui-field-error match="valueMissing">Enter the name for the ticket.</ui-field-error>
+        </ui-field>
+        <ui-field name="email">
+          <ui-field-label>Email</ui-field-label>
+          <ui-input><input name="email" type="email" autocomplete="email" spellcheck="false" required></ui-input>
+          <ui-field-description>We send the ticket here, and nothing else.</ui-field-description>
+          <ui-field-error match="valueMissing">Enter the email we should send the ticket to.</ui-field-error>
+          <ui-field-error match="typeMismatch">Enter an email address like ana@example.com.</ui-field-error>
+        </ui-field>
+        <p class="dialog-error" id="reserve-error" role="alert"></p>
+      </form>
+    </ui-scroll-area-content></ui-scroll-area-viewport><ui-scroll-area-scrollbar orientation="vertical"><ui-scroll-area-thumb></ui-scroll-area-thumb></ui-scroll-area-scrollbar></ui-scroll-area>
+    <div class="dialog-actions">
+      <ui-dialog-close><button class="btn" type="button">Cancel</button></ui-dialog-close>
+      <ui-button id="reserve-send" pending-announcement="Reserving"><button class="btn" data-variant="primary" type="submit" form="reserve-form"><span data-show="idle" id="reserve-send-label">Reserve</span><span data-show="pending" aria-hidden="true"><span class="spinner"></span></span></button></ui-button>
+    </div>
+  </ui-dialog-content>
+</ui-dialog>
+
+<ui-popover>
+  <ui-popover-trigger><button class="states-pill" type="button"><span>State</span><span class="visually-hidden">: </span><b>On sale</b><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button></ui-popover-trigger>
+  <ui-popover-content hidden class="states-panel" side="top" align="start" side-offset="8">
+    <ui-popover-title>Preview a state</ui-popover-title>
+    <ui-popover-description>The page reloads in the state you pick.</ui-popover-description>
+    <ul class="states-list">
+      <li><a href="?"><span>On sale</span><span>A few dinner seats left</span></a></li>
+      <li><a href="?demo=almost"><span>Almost gone</span><span>One day pass left, the rest sold out</span></a></li>
+      <li><a href="?demo=soldout"><span>Sold out</span><span>A waiting list instead</span></a></li>
+      <li><a href="?demo=fail"><span>Reserving fails</span><span>The first try fails, nothing is lost</span></a></li>
+      <li><a href="?demo=slow"><span>Slow network</span><span>Reserving takes 3 seconds</span></a></li>
+    </ul>
+  </ui-popover-content>
+</ui-popover>
+
+<ui-toast-region aria-label="Confirmations">
+  <template>
+    <ui-toast>
+      <ui-toast-title></ui-toast-title>
+      <ui-toast-action><button type="button"></button></ui-toast-action>
+      <ui-toast-progress></ui-toast-progress>
+    </ui-toast>
+  </template>
+</ui-toast-region>
+
+<script type="module" src="./event.js"></script>
+</body>
+</html>

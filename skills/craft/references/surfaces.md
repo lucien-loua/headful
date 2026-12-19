@@ -56,6 +56,30 @@ A description that belongs inside the card can stay under the title, as long as 
 .setting-card > .text small { font-size: 0.8125rem; line-height: 1.4; color: var(--muted-foreground); }
 ```
 
+A small button in a slim bar, such as a banner or a field with its button inside, sits closer to the edges: the same inset on every side it touches, and the bar's corners are the button's plus that inset, so the two curves run side by side. The text beside it keeps its usual 16px from the side. The text starts at its one-line width, as above, so the button drops under it before the text wraps beside it, and `margin-inline-start: auto` sends it to the bottom corner, at the same inset:
+
+```css
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; padding: 8px; border-radius: calc(10px + 8px); }
+.banner p { flex: 1 1 auto; margin: 0; padding: 6px 8px; } /* starts at its one-line width, 8 + 8 = 16px from the side */
+.banner button { min-height: 32px; border-radius: 10px; margin-inline-start: auto; }
+```
+
+A switch, a radio or a checkbox that ends a row of a grouped list follows the same rule: as far from the top as from the side, the row's inset. Align the row to the start rather than centring it, so a description under the label grows the row downwards and leaves the control in its corner, and centre the label's first line on the control. A radio is shorter than a line of text: the row gives the difference back from its padding and the control takes it as a margin, so every offset stays positive (WebKit lays out a negative margin in a flex row too tall):
+
+```css
+@property --row-line { syntax: "<length>"; inherits: true; initial-value: 0px; }
+.row:has(> .switch:last-child) { --control: 24px; }
+.row:has(> :is(.radio, .checkbox):last-child) { --control: 18px; }
+.row:has(> :is(.switch, .radio, .checkbox):last-child) {
+  --row-line: 1lh; /* the row's line height, as a length its children can use */
+  --taller-line: max(0px, (var(--row-line) - var(--control)) / 2);
+  display: flex; align-items: start; justify-content: space-between; gap: 16px;
+  padding: calc(16px - var(--taller-line)) 16px;
+}
+.row:has(> :is(.switch, .radio, .checkbox):last-child) > :last-child { flex: none; margin-block: var(--taller-line); }
+.row:has(> :is(.switch, .radio, .checkbox):last-child) > :not(:last-child) { margin-block: max(0px, (var(--control) - var(--row-line)) / 2); }
+```
+
 Point the card at the note with `aria-describedby`, so a screen reader still hears it with the action. When the row is too narrow for both, the action wraps under the title and keeps the card's inset. Check it in the browser: the action's distance to each edge it touches is the same number.
 
 ## Continuous Corners

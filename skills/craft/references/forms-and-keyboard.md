@@ -93,6 +93,29 @@ With no dependency allowed: `<label for>`, the input, and a message tied to it b
 - **16px minimum on mobile.** iOS Safari zooms the page when focusing anything smaller. Fix the font size; never disable zoom.
 - **`autocomplete` on everything the browser knows**: `name`, `email`, `tel`, `street-address`, `one-time-code`, `current-password`, `new-password`. UI SDK passes native attributes through to the `<input>`.
 - **The right keyboard.** Numeric codes: `inputmode="numeric"` with `type="text"`, or `OtpInput` for one-time codes. Quantities: `NumberInput`, not `type="number"`, which drops leading zeros and changes on scroll.
+- **A stepper is one control.** The value and its two buttons share one outline, the field's own, so they read as one thing to set, not three buttons in a row. The buttons are ghosts inset in that box, with corners concentric to it, and the whole box takes the focus ring when the value has focus. No press scale: people press it several times in a row. Extend the buttons' hit area up and down only, so it never covers the value:
+
+  ```css
+  [data-slot="number-input-group"] {
+    display: inline-flex; align-items: center; box-sizing: border-box; height: 40px; padding: 3px; /* hugs its value and buttons */
+    border: 1px solid var(--input); border-radius: 10px; background: var(--background);
+  }
+  [data-slot="number-input-group"]:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
+  [data-slot="number-input-group"] button {
+    position: relative; display: grid; place-items: center; width: 32px; height: 32px;
+    border: 0; border-radius: 6px; /* 10 − (1 + 3) */ background: transparent; color: var(--muted-foreground);
+  }
+  [data-slot="number-input-group"] button::before { content: ""; position: absolute; inset: -4px 0; } /* 40px to hit */
+  [data-slot="number-input-group"] button:active { scale: 1; }
+  [data-slot="number-input-group"] button:disabled { opacity: 0.4; }
+  [data-slot="number-input-group"] input {
+    width: 2.5rem; height: 32px; padding: 0; border: 0; background: transparent;
+    font: inherit; font-size: max(16px, 1rem); font-variant-numeric: tabular-nums; text-align: center;
+  }
+  [data-slot="number-input-group"] input:focus-visible { outline: none; } /* the box takes the ring */
+  @media (hover: hover) and (pointer: fine) { [data-slot="number-input-group"] button:hover:not(:disabled) { background: var(--accent); color: var(--foreground); } }
+  ```
+
 - **Never block paste**, least of all in password and code fields.
 - **Wrap fields in a real `<form>`** so Enter submits and password managers work.
 - **Let text areas grow** with what people write, rather than scroll inside a small box: they see their whole message, and the form reads top to bottom. UI SDK: `<Textarea auto-resize />`, which uses the native property where it exists and measures elsewhere. Natively, bound it, or an empty field collapses to a sliver and a long one pushes the submit button off screen:

@@ -1,0 +1,132 @@
+.section { display: grid; margin-top: var(--gap-section); }
+/* Wide screens: the heading on the left, what it introduces on the right, all on the site's one left edge */
+@media (min-width: 900px) {
+  .section { grid-template-columns: 14rem minmax(0, 1fr); column-gap: var(--gap-section); align-items: start; }
+  .section > .section-head { grid-row: 1 / span 4; position: sticky; top: 80px; }
+  .section > :not(.section-head) { grid-column: 2; }
+}
+.section-head { display: grid; gap: 4px; margin-bottom: var(--gap-attached); }
+.section-head h2 { font-size: 1.25rem; letter-spacing: -0.01em; }
+.section-head p { color: var(--muted-foreground); }
+.eyebrow { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); }
+
+/* ---------- The first screen: an entrance once, title, text and actions a beat apart ---------- */
+.hero { display: grid; gap: var(--gap-block); }
+.hero-picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius-xl); outline: 1px solid rgb(0 0 0 / 0.1); outline-offset: -1px; }
+.dark .hero-picture { outline-color: rgb(255 255 255 / 0.1); }
+@media (max-width: 639px) { .hero-picture { aspect-ratio: 4 / 3; } }
+.hero-text { display: grid; gap: var(--gap-group); justify-items: start; max-width: 44rem; }
+.hero-text h1 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em; }
+.lead { max-width: 40ch; font-size: 1.125rem; line-height: 1.5; color: var(--muted-foreground); text-wrap: pretty; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--gap-group); margin-top: var(--gap-group); }
+.hero-actions .btn[data-variant="ghost"] { margin-inline-start: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-text > * { animation: rise 500ms var(--ease-out) both; }
+  .hero-text > :nth-child(2) { animation-delay: 60ms; }
+  .hero-text > :nth-child(3) { animation-delay: 120ms; }
+  .hero-text > :nth-child(4) { animation-delay: 180ms; }
+}
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+
+/* ---------- When and where: one group; the ghost actions hang so their text ends on the group's inset ---------- */
+.facts { --group-bg: var(--card); box-shadow: var(--shadow-sm); }
+.facts > div { gap: var(--gap-attached); }
+.facts dt { flex: none; width: 4.5rem; color: var(--muted-foreground); }
+.facts dd { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--gap-group); min-width: 0; text-align: start; }
+.facts dd .btn { margin-inline-end: -12px; }
+
+/* ---------- Programme ---------- */
+.programme { --group-bg: var(--card); box-shadow: var(--shadow-sm); }
+.programme > li { justify-content: start; gap: var(--gap-attached); align-items: baseline; padding-block: 10px; }
+.programme time { flex: none; width: 3.25rem; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.row-text { display: grid; gap: 2px; min-width: 0; }
+.row-text b { font-weight: 600; }
+.row-text small { font-size: 0.8125rem; color: var(--muted-foreground); text-wrap: pretty; }
+
+/* ---------- Tickets ---------- */
+.order { display: grid; gap: var(--gap-attached); }
+.ticket-types { --group-bg: var(--card); box-shadow: var(--shadow-sm); }
+.ticket-types > label { gap: var(--gap-attached); cursor: pointer; }
+.ticket-types .row-text { flex: 1; }
+.ticket-types[data-ready] > label[data-sold-out] { cursor: default; }
+.ticket-types > label[data-sold-out] :is(b, .price) { color: var(--muted-foreground); }
+.price { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ticket-types > label[data-sold-out] .price { font-weight: 500; }
+
+.order-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-attached) var(--pad-box); padding: var(--pad-box); }
+.quantity { display: flex; align-items: center; gap: var(--gap-attached); }
+.quantity label { font-weight: 500; }
+/* One control, one outline: the value and its two buttons sit inside the field's own box,
+   the buttons as ghosts inset by 3px, so their corners are the field's minus the gap (10 − 4 = 6) */
+:is(ui-number-input-group, [data-slot="number-input-group"]) {
+  display: inline-flex; align-items: center; height: 40px; padding: 3px; box-sizing: border-box;
+  border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--background);
+}
+:is(ui-number-input-group, [data-slot="number-input-group"]):has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
+:is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn { width: 32px; min-height: 32px; height: 32px; border-radius: 6px; background: transparent; box-shadow: none; color: var(--muted-foreground); }
+:is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn::before { content: ""; position: absolute; inset: -4px 0; } /* 40px to hit, without reaching over the value */
+@media (hover: hover) and (pointer: fine) { :is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn:hover:not(:disabled) { background: var(--accent); color: var(--foreground); } }
+:is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn:active { scale: 1; } /* pressed many times in a row: no press motion */
+:is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn:disabled { opacity: 0.4; }
+:is(ui-number-input-control, [data-slot="number-input-control"]) input {
+  width: 2.5rem; height: 32px; padding: 0; border: 0; background: transparent;
+  color: var(--foreground); font: inherit; font-size: max(16px, 1rem); font-weight: 500; font-variant-numeric: tabular-nums; text-align: center;
+}
+:is(ui-number-input-control, [data-slot="number-input-control"]) input:focus-visible { outline: none; } /* the whole control takes the ring */
+.total { display: grid; flex: 1; justify-items: end; gap: 0; min-width: 8rem; text-align: end; }
+.total span { font-size: 0.8125rem; line-height: 1.2; color: var(--muted-foreground); }
+.total b { font-size: 1.25rem; line-height: 1.2; font-variant-numeric: tabular-nums; } /* the two lines stay under the button's 40px */
+@media (max-width: 519px) {
+  .total { justify-items: start; text-align: start; }
+  .order-foot .btn[data-variant="primary"] { flex: 1 1 100%; }
+}
+
+.sold-out[hidden] { display: none; }
+.sold-out { display: grid; gap: var(--gap-group); justify-items: start; padding: var(--pad-box); }
+.sold-out h3 { font-size: 1rem; }
+.sold-out > p { color: var(--muted-foreground); text-wrap: pretty; }
+.waitlist { display: flex; flex-wrap: wrap; align-items: start; gap: var(--gap-group) var(--gap-attached); width: 100%; margin-top: var(--gap-group); }
+.waitlist ui-field { flex: 1 1 16rem; }
+.waitlist ui-button { margin-top: 26px; }
+.waitlist-done:empty { display: none; }
+.waitlist[hidden] { display: none; }
+
+/* ---------- The ticket: a stub torn off at the side, notches cut into the card itself ---------- */
+/* The shadow sits on the outer box: a mask would cut it off with the notches */
+.ticket { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.08)) drop-shadow(0 0 0.5px rgb(0 0 0 / 0.2)); }
+.dark .ticket { filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.25)); }
+.ticket[hidden] { display: none; }
+.ticket-card {
+  --notch: 10px; --stub-at: calc(100% - 9.5rem);
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; border-radius: var(--radius-xl); background: var(--card);
+  mask: radial-gradient(circle var(--notch) at var(--stub-at) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle var(--notch) at var(--stub-at) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+.ticket-main { display: grid; gap: 4px; padding: var(--pad-dialog); }
+.ticket-main h3 { font-size: 1.5rem; letter-spacing: -0.02em; margin-bottom: var(--gap-attached); }
+.ticket-main h3:focus { outline: none; }
+.ticket-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap-attached) var(--pad-box); margin: 0; }
+.ticket-facts dt { font-size: 0.75rem; color: var(--muted-foreground); }
+.ticket-facts dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ticket-stub {
+  display: grid; align-content: center; justify-items: center; gap: var(--gap-group); width: 9.5rem; padding: var(--pad-box);
+  border-inline-start: 2px dashed var(--border);
+}
+.barcode { width: 100%; height: 56px; fill: var(--foreground); }
+.code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.06em; }
+@media (max-width: 519px) {
+  .ticket-card { grid-template-columns: 1fr; mask: none; }
+  .ticket-stub { width: auto; border-inline-start: 0; border-top: 2px dashed var(--border); }
+  .barcode { max-width: 14rem; }
+}
+.ticket-actions { display: flex; flex-wrap: wrap; gap: var(--gap-group); margin-top: var(--gap-attached); }
+.ticket-actions[hidden] { display: none; }
+
+/* The chosen row becomes the ticket: the moving box keeps its corners (continuity.md) */
+::view-transition-group(ticket) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); border-radius: var(--radius-xl); overflow: clip; }
+@media (hover: hover) and (pointer: fine) { ::view-transition-group(ticket) { animation-duration: 320ms; } }
+::view-transition-old(ticket), ::view-transition-new(ticket) { height: 100%; object-fit: cover; object-position: left top; }
+
+.reserve-form { display: grid; gap: var(--gap-block); }
+.dialog-error { font-size: 0.875rem; color: var(--destructive); }
+.dialog-error:empty { display: none; }

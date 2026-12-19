@@ -1,0 +1,143 @@
+.page { container: page / inline-size; }
+.page-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--gap-group) var(--gap-block); margin-bottom: var(--gap-block); }
+
+/* Three numbers, each with what it is made of */
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap-attached); margin: 0 0 var(--gap-block); }
+.total { padding: var(--pad-box); }
+.total dt { font-size: 0.8125rem; color: var(--muted-foreground); }
+.total dd { margin: 4px 0 0; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+.total dd small { display: block; font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--muted-foreground); }
+.total[data-tone="danger"] dd { color: var(--destructive); }
+.total[data-tone="danger"] dd small { color: var(--muted-foreground); }
+
+/* The toolbar and the bulk bar share one cell, so nothing below moves when rows are selected */
+.bar { display: grid; margin-bottom: var(--gap-attached); } /* closer to the table it filters than to the totals */
+.bar > * { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-group); min-height: 40px; }
+.bar > [hidden] { display: flex; visibility: hidden; }
+.search { position: relative; flex: 1 1 16rem; max-width: 22rem; }
+.search > svg { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; }
+.search :is([data-slot="input"], ui-input > input) { padding-inline: 36px 40px; }
+.search :is([data-slot="input"], ui-input > input)::-webkit-search-cancel-button { display: none; }
+.search-kbd { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; pointer-events: none; }
+.search:is(:focus-within, :has(input:not(:placeholder-shown))) .search-kbd { display: none; } /* a hint for an empty field nobody is in */
+.search-clear { position: absolute; inset-inline-end: 4px; top: 50%; translate: 0 -50%; }
+.search:not(:has(input:not(:placeholder-shown))) .search-clear { display: none; }
+.status-filter .select-trigger { width: 13rem; max-width: 100%; }
+.chips { display: contents; }
+.chip { display: inline-flex; align-items: center; gap: 2px; min-height: 32px; padding-inline: 10px 4px; border-radius: 999px; background: var(--primary-soft); font-size: 0.8125rem; font-weight: 500; }
+.chip button { position: relative; display: grid; place-items: center; width: 24px; height: 24px; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.chip button::before { content: ""; position: absolute; inset: -8px; }
+.chip button:hover { background: var(--accent); }
+.bulk { padding-inline: 12px 4px; border-radius: var(--radius-sm); background: var(--primary-soft); }
+.bulk-count { margin-inline-end: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Table */
+.table-card { container: invoices / inline-size; overflow: clip; }
+.table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+th, td { padding: 10px 12px; height: 52px; text-align: start; white-space: nowrap; box-shadow: inset 0 -1px var(--border); }
+tr { --row-bg: var(--card); }
+th, td { background: var(--row-bg); } /* opaque, so the sticky columns hide what scrolls under them */
+thead th { position: sticky; top: 0; height: 44px; padding-block: 0; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
+tbody tr:last-child > * { box-shadow: none; }
+:is([data-slot="checkbox"], ui-checkbox) { vertical-align: middle; }
+.col-check { --check-w: 44px; width: var(--check-w); min-width: var(--check-w); max-width: var(--check-w); padding-inline: 16px 4px; } /* a fixed width: the name sticks right after it */
+.col-menu { width: 52px; padding-inline: 4px 12px; text-align: end; }
+.num { text-align: end; font-variant-numeric: tabular-nums; }
+th.num .sort { flex-direction: row-reverse; }
+.client { white-space: normal; min-width: 12rem; font-weight: 500; }
+.row-meta, .meta-number, .meta-status, .meta-due { display: none; }
+.client-open { color: inherit; text-decoration: none; }
+@media (hover: hover) { tbody tr[data-id]:has(:focus-visible) { --row-bg: color-mix(in oklch, var(--card), var(--foreground) 4%); } } /* the row the keys act on */
+#rows :is(a, ui-checkbox, .btn) { scroll-margin-block: 72px 24px; } /* clear of the sticky top bar when the keys move down */
+.shortcut-list { display: grid; gap: var(--gap-block); }
+.shortcut-list .group > * { min-height: 40px; }
+.shortcut-list dd { display: flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 0.8125rem; white-space: nowrap; }
+tbody tr[data-id] { cursor: pointer; } /* the whole row opens the invoice */
+.client-open:hover { text-decoration: underline; text-decoration-thickness: from-font; text-underline-offset: 0.15em; }
+
+/* Sorting by a column that left the table moves here */
+.sort-select .select-trigger { display: none; width: 14rem; max-width: 100%; }
+@container page (max-width: 959px) { .sort-select .select-trigger { display: flex; } }
+.sort-select .select-trigger::before { content: "Sort: "; color: var(--muted-foreground); white-space: pre; }
+.sort-select .select-trigger > :is([data-slot="select-value"], ui-select-value) { flex: 1; text-align: start; } /* the value follows its label, the chevron keeps the end */
+
+/* The detail: everything the row had to leave out */
+.detail-list { font-size: 0.875rem; }
+.detail-list dt { color: var(--muted-foreground); }
+.detail-list dd { font-variant-numeric: tabular-nums; }
+.detail-list dd.amount { font-size: 1.125rem; font-weight: 600; }
+@media (hover: hover) { tbody tr[data-id]:hover { --row-bg: color-mix(in oklch, var(--card), var(--foreground) 4%); } }
+tbody tr:has(:is([data-slot="checkbox"], ui-checkbox)[data-checked]) { --row-bg: color-mix(in oklch, var(--card), var(--primary) 12%); }
+
+/* What identifies the row stays in view if the table still has to scroll (400% zoom, long names) */
+.col-check, .client { position: sticky; z-index: 1; }
+.col-check { inset-inline-start: 0; }
+.client { inset-inline-start: 44px; } /* = the select column's fixed width */
+thead :is(.col-check, .client) { z-index: 2; }
+
+/* Columns leave by importance as the table, not the window, narrows */
+@container invoices (max-width: 959px) {
+  .col-issued { display: none; }
+  .col-due .late { display: block; font-size: 0.8125rem; line-height: 1.3; }
+  .col-due .late .sep { display: none; }
+}
+@container invoices (max-width: 839px) {
+  .col-number { display: none; }
+  .row-meta, .meta-number { display: block; margin-top: 2px; font-size: 0.8125rem; font-weight: 400; color: var(--muted-foreground); }
+}
+@container invoices (max-width: 639px) {
+  .col-due, .col-status { display: none; }
+  .meta-number, .meta-status, .meta-due { display: inline; }
+  .client { min-width: 0; }
+  td { height: 64px; }
+  th, td { padding-inline: 8px; }
+  .col-check { padding-inline: 16px 0; } /* the same inset as the totals above */
+  .col-menu { padding-inline: 0 8px; }
+}
+
+.sort { display: inline-flex; align-items: center; gap: 4px; margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }
+.sort:hover { color: var(--foreground); background: var(--accent); }
+.sort svg { display: none; } /* out of the flow, not transparent: the hover fill hugs the label */
+[aria-sort] .sort { color: var(--foreground); }
+[aria-sort] .sort svg { display: block; }
+[aria-sort="ascending"] .sort svg { rotate: 180deg; }
+
+.status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.status[data-status="paid"] { color: var(--success); }
+.status[data-status="overdue"] { color: var(--destructive); }
+.status[data-status="open"], .status[data-status="draft"] { color: var(--muted-foreground); }
+.late { color: var(--destructive); }
+
+.state-cell { height: auto; padding: 56px 24px; white-space: normal; text-align: center; }
+.state-cell h2 { font-size: 1rem; }
+.state-cell p { max-width: 38ch; margin: 4px auto 16px; color: var(--muted-foreground); }
+.state-cell .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+tbody[data-skeleton="hidden"] { visibility: hidden; } /* holds the space for the first 300ms */
+tbody[data-skeleton="first"] { animation: still-hidden 0s 300ms both; } /* the same, with no script yet */
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--gap-group) var(--gap-block); margin-top: var(--gap-attached); font-size: 0.8125rem; color: var(--muted-foreground); }
+
+.foot .btn[data-variant="ghost"] { margin-inline-end: -12px; } /* hangs by its padding: its text ends on the table's edge */
+.row-meta > span:not(.sep) { white-space: nowrap; } /* breaks fall between facts, never inside "Due Jan 15" */
+
+/* The density people chose in Settings (a UI SDK preference on <html>): shorter rows with a mouse, never under a finger */
+@media (pointer: fine) {
+  :root[data-density="compact"] :is(th, td) { height: 40px; padding-block: 4px; }
+  :root[data-density="compact"] thead th { height: 36px; }
+}
+
+/* A phone: two lines per invoice, four columns */
+@media (max-width: 699px) {
+  .search { max-width: none; flex-basis: 100%; }
+  .status-filter .select-trigger { width: 100%; }
+  .status-filter { flex: 1 1 10rem; display: block; }
+  .sort-select { flex: 1 1 100%; }
+  .sort-select .select-trigger { width: 100%; } /* a column of controls shares one width */
+  /* Three one-line facts are rows of one group, not three cards */
+  .totals { grid-template-columns: 1fr; gap: 0; border-radius: var(--radius-lg); /* three across, or one group: never two and an orphan */ background: var(--card); box-shadow: var(--shadow-sm); }
+  .total { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 12px var(--pad-box); border-radius: 0; background: none; box-shadow: none; }
+  .total + .total::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--border); }
+  .total dd { margin: 0; font-size: 1.125rem; text-align: end; }
+  .total dd small { display: none; }
+}

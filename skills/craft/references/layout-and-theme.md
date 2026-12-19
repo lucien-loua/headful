@@ -46,6 +46,16 @@ Space grows at each step out from the content, like rings: a part's own insides,
   .topbar .icon-button:last-child { margin-inline-end: -11px; } /* an 18px icon in a 40px target */
   ```
 
+- **One container for the whole site.** The top bar is the same on every page: same width, same edges, so it never moves when people go from one page to the next. A page that sets its own `--page-max` drags the bar with it. The content then fills that container: its left edge meets the bar's first word and its right edge the bar's last icon. A column that stops short of the right edge reads as a misalignment once the bar spans the width, so limit the length of the lines, not the column: a form card, a table or a picture runs to the edge, and an article's paragraphs stop at a reading width while its picture spans.
+
+  ```css
+  :root { --page-max: 1120px; --page-margin: 16px; } /* once, for the site */
+  .page { box-sizing: border-box; width: min(var(--page-max), 100%); margin-inline: auto; padding-inline: var(--page-margin); }
+  .prose p { max-width: 65ch; } /* the lines stop early, not the column */
+  ```
+
+  Open every page at the same width: the bar's first glyph and its last icon don't move, and the widest box on each page ends under that icon.
+
 - **Text keeps its distance from its own edges.** A table cell keeps 10–12px above and below its text, so a name that wraps grows the row instead of touching its lines.
 - **On a phone the outer rings step down, the inner ones don't.** Margins go to 16 and sections to 32, but parts of a group stay 8px apart and targets stay 44px tall. iOS and Android both keep about 16 points of side margin on a phone.
 - **Facts that were cards side by side become rows of one group on a phone**, with separators (below). Three cards stacked 8px apart, each holding one line, read as three unrelated things. Switch in one step, from all across to one column, at the same width as the group: an `auto-fit` grid passes through two cards and an orphan on the way, and a group's separators then cut across its columns.
