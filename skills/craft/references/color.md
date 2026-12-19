@@ -60,6 +60,7 @@ Compute ratios with a tool or a script; they can't be judged by eye.
 ## Gradients and Transparency
 
 - Mix in OKLCH or OKLab (`linear-gradient(in oklab, …)`). Two vivid colours mixed in sRGB go grey in the middle.
+- A grey written `oklch(1 0 0)` has a hue of 0, which is red, and an OKLCH mix with it travels from there: white mixed with 12% of a blue accent comes out pink, the tint of a selected row. Give greys no hue (`oklch(1 0 none)`) or the palette's own, or mix tints in OKLab, which has no hue to travel. `white`, `#fff` and `transparent` are safe.
 - Keep both ends close in hue and lightness. A background gradient should be felt, not seen.
 - A fade to nothing goes to the same colour at zero opacity.
 - Over photos, put a dark gradient under white text. Don't count on the photo.

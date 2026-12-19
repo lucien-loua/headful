@@ -57,5 +57,5 @@ What happened, and what to do next, in that order. No blame, no "Oops", no bare 
 ## Writing That Can Be Translated
 
 - Whole sentences with placeholders. Never glue pieces together: word order changes.
-- Plurals through `Intl.PluralRules` or the i18n library: some languages have six forms.
+- Plurals through `Intl.PluralRules` or the i18n library: some languages have six forms. The rules follow the language of the words, not the browser's: `new Intl.PluralRules(document.documentElement.lang)`. Left to a French browser, an English page reads "0 invoice", because French puts zero in the singular. Numbers and dates still follow the person's locale.
 - No idioms, no jokes that carry meaning, no text inside images.

@@ -19,9 +19,45 @@ thead th { position: sticky; top: 0; background: var(--surface); box-shadow: ins
 
 A border on a sticky header stays behind when it scrolls if the table uses `border-collapse: collapse`; the inset shadow doesn't.
 
-**Sorting.** A `<button>` in the header, `aria-sort` on the `<th>`, and the arrow visible on the active column only. First click: A to Z for names, newest or largest first for dates and amounts.
+**Sorting.** A `<button>` in the header, `aria-sort` on the `<th>`, and the arrow visible on the active column only. First click: A to Z for names, newest or largest first for dates and amounts. An inactive header's button hugs its label: take the arrow out of the flow (`display: none`), don't make it transparent, or the hover fill shows an empty slot beside the word. Put the arrow on the side away from the column's alignment (after the label in a start-aligned column, before it in a column of numbers), so sorting grows the button outward and the label stays where it was.
 
-**On a phone.** Drop columns by importance, or turn each row into two lines: name and amount, then the details. Squeezing seven columns helps nobody.
+### Narrow tables
+
+A table that fits at 1280px and on a phone can still break at 768px, the width nobody checked: it scrolls sideways and the column that names each row slides out of view. Let it lose columns as it narrows, in steps, by importance, and give each column that leaves somewhere to go:
+
+| The column | Goes |
+| --- | --- |
+| People scan the list by it (number, due date, status) | Onto a second line under the name |
+| People only check it on one row (issue date, address) | Into the row's detail, opened from the name |
+| It was sortable | Into a Sort control in the toolbar, shown when its header leaves |
+
+```css
+.table-card { container: rows / inline-size; } /* the table's width, not the window's: it may sit in a panel */
+.second-line { display: none; }
+@container rows (max-width: 959px) { .col-issued { display: none; } }
+@container rows (max-width: 839px) { .col-number { display: none; } .second-line { display: block; } }
+@container rows (max-width: 639px) {
+  .col-due, .col-status { display: none; }
+  .col-name { min-width: 0; } /* the name wraps instead of pushing */
+  th, td { padding-inline: 8px; }
+}
+```
+
+- **Set each step by measuring.** Narrow the window until the table scrolls (`wrap.scrollWidth > wrap.clientWidth`), and drop the next column just above that width. Then check 1280, 1024, 768, 375 and 320px: at each, nothing scrolls sideways.
+- **The second line holds what the person acts on**: "INV-1057 · Overdue · 11 days late", "Paid 14 Dec". Its date is the one that matters for that status, not every date.
+- **The detail has an address** (`?invoice=1057`), so Back closes it and a link opens it. On a phone it is a sheet: UI SDK's `Dialog` with `presentation="auto"`.
+- **The Sort control and the headers are one state.** Sorting from either updates the other, and the URL.
+- **If it still has to scroll** (400% zoom, very long names), the columns that identify the row stay put. Sticky cells need an opaque background, or what scrolls shows through them; change the row's colour through a variable, so hover and selection stay opaque too. A sticky column after another one needs that one's width fixed, or the gap between them shows the scrolling cells:
+
+```css
+.table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+tr { --row-bg: var(--surface); }
+th, td { background: var(--row-bg); }
+tbody tr:hover { --row-bg: color-mix(in oklch, var(--surface), var(--text) 4%); }
+.col-select, .col-name { position: sticky; z-index: 1; } /* header cells too: thead :is(…) { z-index: 2; } */
+.col-select { inset-inline-start: 0; box-sizing: border-box; width: 44px; min-width: 44px; max-width: 44px; } /* padding inside the 44px */
+.col-name { inset-inline-start: 44px; }
+```
 
 ## Rows as Links
 
@@ -35,12 +71,70 @@ Put one real link in the row, on the name, and stretch it over the rest. Ctrl-cl
 
 With a real `<tr>`, check Safari: older versions ignore `position: relative` on rows.
 
+A sticky cell stops the stretched link at its own edges: `position: sticky` makes the cell the box the `::after` fills. When the name column sticks ([Narrow tables](#narrow-tables)), keep the real link on the name and give the row one delegated click instead:
+
+```js
+rows.addEventListener("click", (event) => {
+  const row = event.target.closest("tr[data-id]")
+  if (!row || event.target.closest("a, button, input, ui-checkbox, ui-menu")) return // each control keeps its own click
+  if (event.metaKey || event.ctrlKey) return toggleRow(row.dataset.id)   // the file-manager gestures, below
+  if (event.shiftKey) return extendTo(row.dataset.id)
+  if (!getSelection().isCollapsed && row.contains(getSelection().anchorNode)) return // they were selecting text to copy
+  openRow(row.dataset.id)
+})
+```
+
+On the link itself, Cmd-click and middle click stay the browser's: a new tab. Make the whole selection cell toggle its box, so a click just beside it doesn't open the row.
+
 ## Selecting Many
 
-- UI SDK's `CheckboxGroup` with a `parent` checkbox in the header (see "Table" in its checkbox docs): checked, unchecked or mixed, wired with `aria-controls`. Pass `all-values` so the header is right on the first render. Add Shift-click for a range yourself.
+- UI SDK's `CheckboxGroup` with a `parent` checkbox in the header (see "Table" in its checkbox docs): checked, unchecked or mixed, wired with `aria-controls`. Pass `all-values` so the header is right on the first render.
 - When something is selected, show the count and the actions where the toolbar was, so nothing moves.
 - "Select all 1,240 results" is separate from "all 25 on this page". Confusing the two is how people delete too much.
 - The result says how many worked: "23 archived, 2 failed", with a way to see the two.
+
+### The gestures people already know
+
+Mail clients and file managers taught everyone the same moves. Give a list that people select in all of them, from the mouse and the keys:
+
+| Gesture | Does |
+| --- | --- |
+| Click the row | Opens it |
+| ⌘-click (Ctrl elsewhere) the row | Adds it to the selection, or takes it out |
+| Shift-click a row or a box | Selects the range from the anchor |
+| ↑ ↓, or K J | Moves focus to the next row, in the same column (box, name or menu) |
+| Shift with those | Extends the range as focus moves |
+| X or Space | Selects or unselects the row with focus |
+| ⌘A (Ctrl A) | Selects every row shown, or clears them once all are |
+| Escape | Clears the selection |
+
+One anchor serves the mouse and the keys. It is the last row toggled, or the row focus moved to without Shift. A range keeps what was selected when the anchor was set, so extending again from it replaces the range and it can shrink as well as grow. This is UI SDK's `createSelection` model (use it when you build the list as a part of your own):
+
+```js
+let anchor = null, base = []
+const selected = () => selection.value ?? []
+const shownIds = () => [...rows.querySelectorAll("tr[data-id]")].map((row) => row.dataset.id)
+function setAnchor(id) { anchor = id; base = selected() }
+function toggleRow(id) {
+  setSelection(selected().includes(id) ? selected().filter((v) => v !== id) : [...selected(), id])
+  setAnchor(id)
+}
+function extendTo(id) {
+  const ids = shownIds()
+  if (!ids.includes(anchor)) return toggleRow(id)
+  const [from, to] = [ids.indexOf(anchor), ids.indexOf(id)].sort((a, b) => a - b)
+  setSelection([...new Set([...base, ...ids.slice(from, to + 1)])])
+}
+```
+
+`setSelection` sets the group's value and updates the bulk bar: a value set from script fires no `valuechange` ([ui-sdk.md](ui-sdk.md#traps)).
+
+- Shift-click selects text by default: `preventDefault()` on `mousedown` with Shift inside a row.
+- Arrows scroll the page until a row has focus, and a focused menu button keeps Down to open its menu.
+- Space on a box is the box's own: don't toggle it twice. On the name link, Space would scroll the page: prevent it.
+- ⌘A selects rows only when focus is in the table or on nothing. Elsewhere it still selects text.
+- Say the new count with `announce()` when focus isn't on a box. A box already says its own state.
+- Focus moved by the keys must land clear of a sticky bar: `scroll-margin-block` on the row's controls.
 
 ## Search
 

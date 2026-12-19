@@ -130,6 +130,11 @@ Keep the submit button enabled. A disabled button can't explain what is missing.
 - Show ⌘ on Mac and Ctrl elsewhere.
 - Teach shortcuts in tooltips and menu items, next to the action.
 - Escape closes the topmost layer only, one at a time.
+- Keys stop while a menu, a select or a dialog is open: the open part owns them.
+- `/` goes to the search field, as on most sites. Show it in the empty field (`<kbd>` at its end, hidden once the field has focus or text) and set `aria-keyshortcuts="/"` on the input.
+- `?` opens the list of shortcuts. Write the keys once, in one table that both runs them and writes the list, so the list can't drift from what the keys do.
+- Show key hints only where there is a keyboard and a mouse: `@media (hover: hover) and (pointer: fine)`. On a phone they are noise.
+- With UI SDK, `registerShortcut()` binds a key and `shortcuts.list()` writes the help. They aren't in every build (the ui-sdk.dev CDN's beta.25 lacks them): there, one `keydown` listener over your table, with `matchesShortcut(event, "mod+a")`, does the same. `formatShortcut("mod+a")` gives ⌘A or Ctrl+A for display. It wraps the keys in invisible characters that keep their order in right-to-left text, so compare key names, never the formatted text.
 
 ### Hold a modifier to reveal them
 

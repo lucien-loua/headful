@@ -6,6 +6,31 @@ Space inside a group must be smaller than space between groups. If a label sits 
 
 Use the project's spacing scale. A lone `13px` is either an optical correction (leave a comment) or a mistake. Let the parent own spacing with `gap`; margins on children leak when components move.
 
+### A line belongs to a container
+
+Rows that belong together (settings, the facts of a record, a list of shortcuts) go in one container: a filled, rounded group with its label above it, as in Apple's grouped lists. A separator only divides two rows inside that container, and it runs from one of its edges to the other. Nothing comes after the last row: the container's edge ends the group. A line that stops short of its container, closes a list or floats between two blocks groups nothing, and reads as noise.
+
+```html
+<h3 class="group-label">Notifications</h3>
+<dl class="group">
+  <div><dt>Invoice paid</dt><dd>Email</dd></div>
+  <div><dt>Reminder sent</dt><dd>Off</dd></div>
+</dl>
+```
+
+```css
+.group { margin: 0; padding: 0; border-radius: 14px; background: var(--grouped); list-style: none; }
+.group > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; padding: 8px 14px; }
+.group > * + *::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in oklab, var(--text) 13%, var(--grouped)); }
+.group dd { margin: 0; text-align: end; }
+.group-label { display: block; margin: 0 0 6px; padding-inline: 14px; font-size: 0.8125rem; font-weight: 500; color: var(--text-muted); }
+```
+
+- The group's fill sits one step off the surface it lies on: a light grey on a white dialog, a lighter grey on a dark one (`--grouped: light-dark(oklch(0.962 0.004 260), oklch(0.3 0.012 260))`). Labels on it still need 4.5:1.
+- The separator is mixed from the group's own fill, so it shows in both themes. A shared `--border` vanishes on a dark group.
+- The label sits outside, above, with the rows' own inset, so it lines up with their text.
+- A table inside a card follows the same rule: lines between rows reach the card's edges, and the last row has none.
+
 ## Hierarchy
 
 Before making something louder, make its neighbours quieter. Change one or two of size, weight and colour, rarely all three. One primary button per view: two primaries means none.

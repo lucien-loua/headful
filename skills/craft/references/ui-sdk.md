@@ -127,11 +127,56 @@ Either start from `@ui-sdk/core/web.css` and set its `--ui-*` tokens to the proj
 
 - Put `@import "@ui-sdk/core/layer.css";` first in the global stylesheet: it sets the layer order so the project's styles win, and holds what server-rendered pages need before they hydrate. Where a build can't import CSS from a package, `@layer ui-sdk;` as the first line sets the order. With no global stylesheet, add the import where the app's entry loads its CSS.
 - **Vue scoped styles** don't reach elements a part renders internally (the toast list), and a popup may be moved to `<body>` where the top layer is missing, out of reach of `.wrapper :deep(...)`. Put a class on the part itself (`<MenuContent class="row-menu">` gets the scope attribute) or style popups from a global stylesheet. Svelte has the same issue, with `:global()`.
-- Without `web.css`, every box is yours. Menu, Select, Combobox and Date Picker content keep the browser's popover border, padding and background: replace all three. Dialog content has those removed and isn't placed: centre it yourself (`position: fixed; inset: 0; margin: auto; height: fit-content`).
+- Without `web.css`, every box is yours. Menu, Select, Combobox and Date Picker content keep the browser's popover border, padding and background: replace all three. Dialog content has those removed and isn't placed: centre it yourself (`position: fixed; inset: 0; margin: auto; height: fit-content`), and cap it to the window so a long one scrolls inside ([overlays.md](overlays.md#dialogs)).
 - Style states through attributes (`data-open`, `data-highlighted`, `data-pressed`, `data-disabled`), never through a second class kept in sync by script.
 - Read the `data-slot` in the rendered page before writing a selector; a few don't follow the usual name.
 - Cap long popups with `max-height: min(var(--available-height), 420px)`.
+- A select's list is at least as wide as its field: `[data-slot="select-content"] { min-width: var(--anchor-width); }`. A minimum, so a longer option widens the list instead of being cut. A menu opened from an icon button keeps its own minimum width.
 - Text 4.5:1 on every fill. A highlighted row one shade away from white is the usual failure: make the fill clearly visible, and add an outline on `[data-modality="keyboard"] [data-highlighted]` so keyboard users never rely on a faint tint.
+
+## Before the parts upgrade
+
+With custom elements (`@ui-sdk/web` or the two tags), the page paints before the parts work. `web.js` finds the tags, then loads each part's module, then that module's own chunks, one round trip after another: about five, so seconds on a slow network. Until then a part is an unknown element. Nothing is open or closed, and no `data-slot` exists, so styles keyed on it (`web.css` included) don't apply yet. Reload with the network throttled, and the page shows every menu open and every field unstyled, then snaps into shape. The framework packages don't have this gap: their parts write `data-slot` and their state into the server's HTML.
+
+- **Write the closed state in the HTML.** Menu, select, popover, tooltip and dialog content carry `hidden`, and the part keeps it in step once it runs. The CDN serves no `layer.css`, so keep that content hidden yourself where a rule gives it a `display`:
+
+  ```html
+  <ui-menu-content align="end" hidden>…</ui-menu-content>
+  ```
+
+  ```css
+  :is(ui-menu-content, ui-select-content, ui-popover-content, ui-tooltip-content,
+      ui-dialog-content, ui-alert-dialog-content)[hidden] { display: none !important; }
+  ```
+
+- **Style by tag whatever shows before.** The tag is there from the first paint. A part's `data-slot` sits on the tag of the same name (`ui-checkbox` gets `checkbox`), except a field's, which sits on the native `input` or `textarea`. An unknown tag is inline, so give it its `display`. `:is()` keeps the attribute's specificity, so nothing else changes:
+
+  ```css
+  :is([data-slot="checkbox"], ui-checkbox) { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; border: 1px solid var(--border-strong); border-radius: 5px; }
+  :is([data-slot="input"], ui-input > input) { box-sizing: border-box; height: 40px; padding-inline: 12px; border: 1px solid var(--border-strong); border-radius: 10px; }
+  ```
+
+- **Write the starting state the CSS reads.** A switch on by default looks off until it upgrades unless the HTML says so too: `<ui-switch default-checked data-checked>`. The part removes `data-checked` if it doesn't match.
+- **No text inside `ui-select-value`.** The part treats that text as yours and never replaces it, so the trigger keeps the first label whatever is chosen. Show it before upgrade from an attribute:
+
+  ```html
+  <ui-select-value data-before="All statuses"></ui-select-value>
+  ```
+
+  ```css
+  ui-select-value:not([data-slot])::before { content: attr(data-before); }
+  ```
+
+- **Put the first skeleton in the HTML** and time it in CSS, so it needs no script ([states.md](states.md#skeletons)). Start the data request before awaiting `customElements.whenDefined()`: the request and the upgrade then overlap.
+- **Preload the first screen's parts.** One `modulepreload` per part above the fold starts its module with `web.js` instead of after it: one round trip less. Use the version `web.js` resolves to: the short URLs redirect, and a preload of another URL loads the module twice.
+
+  ```html
+  <script type="module" src="https://ui-sdk.dev/web@0.1.0-beta.25.js"></script>
+  <link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/menu.js">
+  <link rel="modulepreload" href="https://ui-sdk.dev/web@0.1.0-beta.25/select.js">
+  ```
+
+To check, delay the CDN (DevTools throttling, or a Playwright route that holds `ui-sdk.dev` requests for a second) and take a screenshot before the upgrade. It should already look like the finished page while its data loads, with nothing open and no control unstyled.
 
 ## Traps
 
@@ -140,4 +185,8 @@ Either start from `@ui-sdk/core/web.css` and set its `--ui-*` tokens to the proj
 - **`web.css` draws icons.** Chevrons and ticks come from pseudo-elements. Put your own `<svg>` in the part, or you get two.
 - **Destructive actions** get `data-agent-confirm="Deletes invoice 1042"`, so that an AI agent driving the page has to ask a person first. Put it on the control that does the harm: the confirm button when a dialog asks first, the menu item when it acts at once.
 - **Focus rings on highlighted items** come from `[data-modality="keyboard"] [data-highlighted]`, not `:focus-visible`: focus stays on the list or the field. `outline: none` on the item is then correct.
+- **Events don't bubble.** `action`, `valuechange` and `openchange` fire on their own element only. One listener for every row's menu goes on the list, in the capture phase, which still passes through it: `rows.addEventListener("action", onAction, { capture: true })`.
+- **A value set from script fires nothing.** `group.value = []`, `select.value = "due:asc"` and `dialog.open = false` update the part and send no `valuechange` or `openchange`. Whatever depends on the value (a selected count, the URL, a history entry) goes stale: send the person's changes and your own through one function that updates all of it.
+- **`data-slot` arrives after insertion.** Rows written with `innerHTML` get their `data-slot` in the next microtask, and only once the part's module has loaded. To focus a control in a row you just rendered, select it by structure: `ui-menu-trigger button`.
+- **Focus after a dialog.** It goes back, once the dialog has closed, to what had focus when it opened. Safari doesn't focus a button that is clicked, so that can be the page itself: set `finalFocus` on the content to the control that opened it. When that control is about to go (a deleted row), wait for `openchangecomplete`, then move focus to a neighbour.
 - **Something looks broken inside the library.** Work around it, say so, and report it upstream only if the user agrees.

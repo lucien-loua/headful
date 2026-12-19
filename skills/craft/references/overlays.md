@@ -140,6 +140,33 @@ Where anchor positioning is missing, use the project's positioning helper or a f
   - Fixed bars (a header with `right: 0`) can still move, because they follow the window, not the page. Open a dialog with classic scrollbars on; if the header's right-hand items move, pad them with `padding-inline-end: var(--scrollbar-width, 0px)` (UI SDK's variable, or one you set while locking).
   - Overlay scrollbars (macOS default, phones) take no room, so the jump never shows on most designers' machines. Test with classic scrollbars.
 - On a phone, dock it at the bottom, within reach of the thumb, with the actions above the keyboard: `Drawer`, or `presentation="auto"`.
+- **A dialog never outgrows the window.** Centred with `height: fit-content` and nothing else, a long one loses its top and bottom once the window is lowered: the title and the close button go off screen, and nothing scrolls. Cap it to the window and let only its body scroll, as a native sheet does. The head and the actions stay in place, and the bar starts under the head and ends over the actions instead of running past them. Make the body UI SDK's `ScrollArea`: its bar is drawn over the padding, so a classic bar doesn't take 15px from the content's right side and leave the margins uneven.
+
+  ```html
+  <ui-dialog-content>
+    <div class="dialog-head">…title, description, close…</div>
+    <ui-scroll-area class="dialog-body thin-bars">
+      <ui-scroll-area-viewport><ui-scroll-area-content>…</ui-scroll-area-content></ui-scroll-area-viewport>
+      <ui-scroll-area-scrollbar orientation="vertical"><ui-scroll-area-thumb></ui-scroll-area-thumb></ui-scroll-area-scrollbar>
+    </ui-scroll-area>
+    <div class="dialog-actions">…</div>
+  </ui-dialog-content>
+  ```
+
+  ```css
+  .dialog-content {
+    --pad: 24px;
+    position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100dvh - 32px);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .dialog-head { flex: none; padding: var(--pad) var(--pad) 12px; }
+  .dialog-body { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .dialog-body > ui-scroll-area-viewport { flex: 1 1 auto; min-height: 0; overscroll-behavior: contain; }
+  .dialog-body ui-scroll-area-content { padding: 4px var(--pad); }
+  .dialog-actions { flex: none; display: flex; justify-content: flex-end; gap: 8px; padding: 16px var(--pad) var(--pad); }
+  ```
+
+  `min-height: 0` lets the body shrink below its content, and the viewport fills it as a flex item, since a percentage height would have nothing to resolve against. The bar's own styles, the `type` that follows the system setting, the edge fades that show there is more, and the bar that stops before a rounded corner when the body ends the dialog, are the thin bar in [scrollbars.md](scrollbars.md#a-thin-bar-on-top). A sheet takes `max-height: calc(100dvh - max(16px, env(safe-area-inset-top)))`. To check, lower the window to about 360px with the longest dialog open, with classic scrollbars on, and turn a phone on its side.
 
 ## Menus
 

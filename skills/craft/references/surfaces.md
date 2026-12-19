@@ -77,7 +77,7 @@ A solid grey border has one colour for every background, so it looks muddy on so
 
 To answer hover on a clickable tile, change the fill or darken the edge a little, over about 150ms. Don't make it leap.
 
-Borders are still right where a line is a line and not an edge: dividers, table cells, and form fields, whose outline must stay visible at 3:1 contrast. In a dense table, a shadow on every cell is only noise.
+Borders are still right where a line is a line and not an edge: dividers, table cells, and form fields, whose outline must stay visible at 3:1 contrast. A divider sits inside a container and reaches both its edges ([layout-and-theme.md](layout-and-theme.md#a-line-belongs-to-a-container)). In a dense table, a shadow on every cell is only noise.
 
 ### A shadow that stays on the ground
 
@@ -123,6 +123,12 @@ Centring measures the box. The eye weighs the shape inside it.
   ```css
   .button { display: inline-flex; align-items: center; gap: 6px; padding-inline: 16px; }
   .button:has(> svg:last-child) { padding-inline-end: 14px; }
+  ```
+
+  Not when the icon is alone. That `:has()` rule outranks a plain `.icon-button { padding: 0 }` and pushes the icon 14px off centre: match its weight.
+
+  ```css
+  .button.icon-button, .button.icon-button:has(> svg) { justify-content: center; width: 40px; padding: 0; }
   ```
 
 - **Play triangle.** Its mass sits on the left, so move it right by about a twelfth of its width: 2px for a 24px icon.

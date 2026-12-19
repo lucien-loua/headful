@@ -73,6 +73,14 @@ For feeds, tables, cards and charts. A skeleton that doesn't match the final lay
 - What doesn't depend on the data (title, tabs, filters, column headers) is there from the first frame, outside the skeleton.
 - Vary the length of the made-up text a little, as real data would. A pulse is optional; drop it with reduced motion.
 - Replace the whole area once. Rows that pop in one by one make the page jitter.
+- The first load's skeleton ships in the page's HTML, so it doesn't wait for a script, and times itself in CSS:
+
+  ```css
+  [data-skeleton="first"] { animation: still-hidden 0s 300ms both; } /* hidden for 300ms, then shown */
+  @keyframes still-hidden { from { visibility: hidden; } }
+  ```
+
+  It still stays 500ms once shown. Before replacing it, read when it appeared: `el.getAnimations()[0].startTime + 300`, on the same clock as `document.timeline.currentTime`. Later loads use `delayedPending` above.
 
 ### Buttons that wait
 
@@ -286,5 +294,7 @@ html { scrollbar-gutter: stable; }
 - Translations run longer than English, often by a third or more for short labels. No fixed-width buttons.
 - Format dates, numbers and money with `Intl`, never by string concatenation. `Intl.PluralRules` handles plurals; `n > 1 ? "s" : ""` does not.
 - Broken avatar or image: fall back to initials or a neutral tile, never the browser's broken icon.
+
+**In a prototype or a sample, make every state reachable.** A `?demo=` value per state (slow, empty, error), and a small floating switcher that reloads the page in it, styled apart from the product (inverted colours, a dot), in the corner the toasts don't use. People reviewing the work then judge the empty and failed screens, not only the one that loaded.
 
 **Stress test before calling it done:** 0 items, 1 item, 200 items, a very long unbroken word, missing image, failed request.

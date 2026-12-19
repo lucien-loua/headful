@@ -28,7 +28,7 @@ Each layer hides flaws in the next, and animating a screen with no error state i
 4. **Spacing, hierarchy and type.**
 5. **Surfaces and colour**, in both themes.
 6. **Motion**, last.
-7. **Look at it.** With a browser tool, check about 375px and 1280px wide, both themes, keyboard only. Without one, say what was not checked visually.
+7. **Look at it.** With a browser tool, check about 375px, 768px, 1024px and 1280px wide (nothing scrolls sideways at any of them), both themes, keyboard only. Without one, say what was not checked visually.
 
 Stay in scope: when asked for one component, change that one, and mention problems seen elsewhere instead of fixing them. Don't add a dependency for a detail CSS can handle; UI SDK is for behaviour, not decoration.
 
@@ -51,7 +51,7 @@ Before building or changing a part, read the file that covers it: they hold the 
 | [forms-and-keyboard.md](references/forms-and-keyboard.md) | Fields, validation timing, native controls, clickable cards, focus, shortcuts |
 | [controls.md](references/controls.md) | Switch, checkbox, radios, segmented control, select or menu: which one, when it takes effect, marks in lists, split buttons |
 | [overlays.md](references/overlays.md) | Dialogs, menus, popovers, tooltips, sheets, toasts or notifications, and which one to pick |
-| [data.md](references/data.md) | Tables, search, filters, bulk selection, long lists, numbers, dates, charts |
+| [data.md](references/data.md) | Tables and narrow tables, search, filters, bulk selection, long lists, numbers, dates, charts |
 | [navigation.md](references/navigation.md) | URL state, Back, page changes, wayfinding, command palette, first visit |
 | [app-ui.md](references/app-ui.md) | Split views, sidebars, tabs, toolbars, collapsing panels, locked actions |
 | [accessibility.md](references/accessibility.md) | Structure, names, ARIA, announcements, zoom, high contrast, a five-minute check |

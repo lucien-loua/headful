@@ -37,6 +37,10 @@ The document's own scroll belongs to the browser: its bar is what people expect,
 
 Never style `::-webkit-scrollbar` itself: a bar styled that way takes its width even when the system overlays its bars (8px measured with macOS set to "When scrolling"), and stops following the setting. `scrollbar-color` is inherited, and Chrome and Safari ignore `::-webkit-scrollbar` rules wherever it is set, so this one line also switches off any old `::-webkit-scrollbar` styling in the product: check what that styling was doing before removing it. The thin bar below is for areas inside the page: sidebars, panels, menus, chat views, tables.
 
+**It runs past a sticky header, and that is right.** The whole page scrolls under the header. Making only the area below it scroll, to start the bar lower, costs more than it gives: Space and Page Down do nothing until that area has focus, and Back returns to its top instead of where the person was (both measured in Chromium and WebKit). Only a full-window app on a desktop (sidebar, fixed header, panels that each scroll) gives each panel its own area, with the thin bar.
+
+That holds for the page only, whose bar belongs to the browser window. A part with its own frame (a dialog, a sheet, a side panel) scrolls like a native view: its head and its actions stay out of the scroll area, so its bar starts under the head and ends over the actions ([overlays.md](overlays.md#dialogs)).
+
 ## A Thin Bar on Top
 
 UI SDK's `ScrollArea` keeps the browser doing the scrolling, hides only its bar, and draws one made of parts you style. It handles dragging the thumb, paging by pressing the track, no text selection while dragging, a 16px minimum thumb, `aria-hidden` on the bar, touch dragging, right to left, and when the bar shows (`type`).
@@ -110,6 +114,20 @@ for (const axis of ["y", "x"]) {
   .menu [data-slot="scroll-area-content"] { padding: 6px; padding-inline-end: 16px; } /* 6px, plus a 10px lane */
   .menu [data-slot="scroll-area-thumb"]::before,
   .menu [data-slot="scroll-area-scrollbar"]:hover [data-slot="scroll-area-thumb"]::before { inset-inline-end: 6px; width: 4px; }
+  ```
+- **Edge fades say there is more.** The root holds how far the content reaches past each edge, in pixels: `--scroll-area-overflow-y-start` and `-end`. A mask on the viewport turns them into fades that only show where there is more to scroll, and grow from nothing as the scroll starts. They aren't inherited: read them with `inherit`. The bar is the viewport's sibling, so the mask never fades it.
+  ```css
+  .panel [data-slot="scroll-area-viewport"] {
+    --scroll-area-overflow-y-start: inherit; --scroll-area-overflow-y-end: inherit;
+    --fade-start: min(24px, var(--scroll-area-overflow-y-start, 0px));
+    --fade-end: min(24px, var(--scroll-area-overflow-y-end, 0px));
+    mask-image: linear-gradient(to bottom, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+  ```
+  A fade and a line under a header say the same thing: use one.
+- **A bar along a rounded corner stops before it.** Otherwise, at the end of the scroll, the thumb ends inside the curve and the container's clip cuts it. Inset that end by the corner's radius. UI SDK places the bar with inline `top` and `bottom`, so shorten it with a margin, which a box positioned on both sides respects:
+  ```css
+  .dialog-body:last-child > [data-slot="scroll-area-scrollbar"] { margin-block-end: 20px; } /* the dialog's radius */
   ```
 - **With UI SDK's `web.css`** (its default look), its rules hide the bar with `visibility`, pad it, paint the real thumb and clip the root. Add:
   ```css
