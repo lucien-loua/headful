@@ -13,7 +13,7 @@
 /* The toolbar and the bulk bar share one cell, so nothing below moves when rows are selected */
 .bar { display: grid; margin-bottom: var(--gap-attached); } /* closer to the table it filters than to the totals */
 .bar > * { grid-area: 1 / 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap-group); min-height: 40px; }
-.bar > [hidden] { display: flex; visibility: hidden; }
+.bar > [hidden] { display: flex !important; visibility: hidden; } /* hidden but keeping its place: overrides the reset in shared.css */
 .search { position: relative; flex: 1 1 16rem; max-width: 22rem; }
 .search > svg { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; color: var(--muted-foreground); pointer-events: none; }
 .search :is([data-slot="input"], ui-input > input) { padding-inline: 36px 40px; }

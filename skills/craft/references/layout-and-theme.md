@@ -56,6 +56,15 @@ Space grows at each step out from the content, like rings: a part's own insides,
 
   Open every page at the same width: the bar's first glyph and its last icon don't move, and the widest box on each page ends under that icon.
 
+- **What the page hides stays hidden.** A class that sets `display` (`grid`, `flex`) beats the `hidden` attribute, so a sold-out form or an empty state the script hid shows up anyway, half filled. Patching each class misses the next one: reset it once. An element that must keep its place while hidden says so with its own `!important`:
+
+  ```css
+  [hidden]:not([hidden="until-found"]) { display: none !important; }
+  .toolbar > [hidden] { display: flex !important; visibility: hidden; } /* hidden, but holding its space */
+  ```
+
+  When a test checks what is hidden, it checks what shows (`isVisible()`, or the box's size), not the attribute.
+
 - **Text keeps its distance from its own edges.** A table cell keeps 10–12px above and below its text, so a name that wraps grows the row instead of touching its lines.
 - **On a phone the outer rings step down, the inner ones don't.** Margins go to 16 and sections to 32, but parts of a group stay 8px apart and targets stay 44px tall. iOS and Android both keep about 16 points of side margin on a phone.
 - **Facts that were cards side by side become rows of one group on a phone**, with separators (below). Three cards stacked 8px apart, each holding one line, read as three unrelated things. Switch in one step, from all across to one column, at the same width as the group: an `auto-fit` grid passes through two cards and an orphan on the way, and a group's separators then cut across its columns.

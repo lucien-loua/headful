@@ -102,14 +102,13 @@ Swapping "Save" for a spinner resizes the button and moves its neighbours. Mark 
 [data-slot="button"][data-pending] [data-show="idle"] { visibility: hidden; }
 
 /* Fast saves never show the spinner: the swap waits 300ms */
-[data-slot="button"][data-pending] [data-show] { animation: 0s 300ms both; }
-[data-slot="button"][data-pending] [data-show="idle"] { animation-name: still-shown; }
-[data-slot="button"][data-pending] [data-show="pending"] { animation-name: still-hidden; }
+[data-slot="button"][data-pending] [data-show="idle"] { animation: still-shown 0s 300ms both; }
+[data-slot="button"][data-pending] [data-show="pending"] { animation: still-hidden 0s 300ms both; }
 @keyframes still-shown { from { visibility: visible; } }
 @keyframes still-hidden { from { visibility: hidden; } }
 ```
 
-`visibility` keeps both in the layout, so the width never changes. With no dependency, the same CSS works on a native `<button>` with `aria-busy` in place of `data-pending`; block repeat submits in the handler.
+`visibility` keeps both in the layout, so the width never changes. Keep the name inside the `animation` shorthand: a minifier such as Lightning CSS, which Vite uses, turns a nameless `animation: 0s 300ms both` into `animation: none`, and the spinner then shows at once in the built page while the dev server still waits. Check a delay like this one in the build, not only in development. With no dependency, the same CSS works on a native `<button>` with `aria-busy` in place of `data-pending`; block repeat submits in the handler.
 
 **An icon that already says "again"** (Refresh, Sync) turns in place instead: it starts on the press, since the turn is the answer to the press, and always ends on a full turn. Stopped at a quarter, it looks broken.
 

@@ -81,21 +81,20 @@
   .order-foot .btn[data-variant="primary"] { flex: 1 1 100%; }
 }
 
-.sold-out[hidden] { display: none; }
 .sold-out { display: grid; gap: var(--gap-group); justify-items: start; padding: var(--pad-box); }
 .sold-out h3 { font-size: 1rem; }
 .sold-out > p { color: var(--muted-foreground); text-wrap: pretty; }
 .waitlist { display: flex; flex-wrap: wrap; align-items: start; gap: var(--gap-group) var(--gap-attached); width: 100%; margin-top: var(--gap-group); }
 .waitlist ui-field { flex: 1 1 16rem; }
-.waitlist ui-button { margin-top: 26px; }
+.waitlist ui-field-label { line-height: 20px; }
+.waitlist ui-button { display: flex; margin-top: 26px; } /* the label's 20px and the field's 6px gap: level with the input */
+@media (max-width: 519px) { .waitlist ui-button { flex: 1 1 100%; margin-top: 0; } .waitlist ui-button .btn { flex: 1; } }
 .waitlist-done:empty { display: none; }
-.waitlist[hidden] { display: none; }
 
 /* ---------- The ticket: a stub torn off at the side, notches cut into the card itself ---------- */
 /* The shadow sits on the outer box: a mask would cut it off with the notches */
 .ticket { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.08)) drop-shadow(0 0 0.5px rgb(0 0 0 / 0.2)); }
 .dark .ticket { filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.25)); }
-.ticket[hidden] { display: none; }
 .ticket-card {
   --notch: 10px; --stub-at: calc(100% - 9.5rem);
   display: grid; grid-template-columns: minmax(0, 1fr) auto; border-radius: var(--radius-xl); background: var(--card);
@@ -120,7 +119,6 @@
   .barcode { max-width: 14rem; }
 }
 .ticket-actions { display: flex; flex-wrap: wrap; gap: var(--gap-group); margin-top: var(--gap-attached); }
-.ticket-actions[hidden] { display: none; }
 
 /* The chosen row becomes the ticket: the moving box keeps its corners (continuity.md) */
 ::view-transition-group(ticket) { animation-duration: 450ms; animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1); border-radius: var(--radius-xl); overflow: clip; }

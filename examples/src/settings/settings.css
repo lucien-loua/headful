@@ -92,7 +92,6 @@
 .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--gap-group); margin-bottom: var(--gap-block); padding: 8px; border-radius: calc(var(--radius-sm) + 8px); background: var(--destructive-soft); }
 .banner p { flex: 1 1 auto; padding: 6px 8px; font-size: 0.875rem; } /* starts at its one-line width: the button drops under before the text wraps beside it */
 .banner .btn { margin-inline-start: auto; }
-.banner[hidden] { display: none; }
 
 .theme-control { display: grid; width: 100%; max-width: 24rem; }
 .dialog-error { margin-top: 12px; font-size: 0.875rem; color: var(--destructive); }
@@ -109,5 +108,4 @@ main[aria-busy="true"] .count { visibility: hidden; }
 .load-error { padding: 40px var(--pad-box); text-align: center; }
 .load-error h2 { font-size: 1rem; }
 .load-error p { max-width: 38ch; margin: 4px auto 16px; color: var(--muted-foreground); }
-.load-error[hidden] { display: none; }
 

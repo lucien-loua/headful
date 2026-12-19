@@ -43,6 +43,10 @@ async function request(kind) {
   if (demo === "fail" && !failedOnce.has(kind)) { failedOnce.add(kind); throw new Error("offline") }
 }
 const saved = () => JSON.parse(localStorage.getItem(storageKey) ?? "null")
+{ // a reservation made earlier holds its tickets, as the server's stock would
+  const mine = saved()
+  if (mine && stock[mine.type] >= mine.quantity) stock[mine.type] -= mine.quantity
+}
 
 // ---------- Choosing: what is left decides what can be chosen, and how many ----------
 const chosen = () => typeGroup.value
@@ -126,7 +130,7 @@ function render(reservation) {
   order.hidden = !!reservation || !any
   $("#sold-out").hidden = !!reservation || any
   ticket.hidden = ticketActions.hidden = !reservation
-  if (!reservation) return showOrder()
+  if (!reservation) return any && showOrder() // sold out: nothing to total
   const type = types[reservation.type]
   $("#ticket-name").textContent = reservation.name
   $("#ticket-type-out").textContent = `${reservation.quantity} × ${type.name}`
@@ -138,7 +142,8 @@ function render(reservation) {
 
 // Cancelling: the button waits on the request; a failure keeps the dialog open with the reason
 const cancelDialog = $("#cancel")
-cancelDialog.addEventListener("action", (event) => {
+// The action event fires on the Close part that carries `action`, not on the dialog: events don't bubble
+cancelDialog.querySelector("ui-alert-dialog-close[action]").addEventListener("action", (event) => {
   $("#cancel-error").textContent = ""
   const cancelling = request("cancel").catch((error) => {
     $("#cancel-error").textContent = "Couldn’t cancel: the connection dropped. Your tickets are still reserved, try again."

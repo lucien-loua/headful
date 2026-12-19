@@ -1,5 +1,9 @@
 @import "@ui-sdk/core/layer.css"; /* first: the few rules the parts need, in a layer under every style below */
 
+/* What the page hides stays hidden: a class that sets display (grid, flex) would otherwise beat the attribute.
+   An element that must keep its place while hidden says so with !important */
+[hidden]:not([hidden="until-found"]) { display: none !important; }
+
 /* Shared by the four examples: tokens for both themes, base type, and the look of the UI SDK parts they use.
    UI SDK brings the behaviour; everything here is the look. */
 
@@ -167,16 +171,16 @@ img { max-width: 100%; display: block; }
 .btn.icon-btn[data-size="sm"] { width: 32px; }
 .icon-btn[data-size="sm"]::before { inset: -4px; }
 .btn[data-open] { background: var(--accent-pressed); }
-.btn[hidden] { display: none; } /* its own display would win over the attribute */ /* the row a menu belongs to stays visible */
+/* the row a menu belongs to stays visible */
 
 /* A button that waits keeps its width: both contents share one cell */
 .btn:has(> [data-show]) { display: inline-grid; place-items: center; }
 .btn > [data-show] { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; }
 .btn:not([aria-busy="true"], [data-pending]) > [data-show="pending"] { visibility: hidden; }
 .btn:is([aria-busy="true"], [data-pending]) > [data-show="idle"] { opacity: 0; } /* see-through, not hidden: the label stays the button's name */
-.btn:is([aria-busy="true"], [data-pending]) > [data-show] { animation: 0s 300ms both; } /* fast saves never flash a spinner */
-.btn:is([aria-busy="true"], [data-pending]) > [data-show="idle"] { animation-name: still-shown; }
-.btn:is([aria-busy="true"], [data-pending]) > [data-show="pending"] { animation-name: still-hidden; }
+/* Fast saves never flash a spinner. The name stays in the shorthand: Lightning CSS turns a nameless one into "none" */
+.btn:is([aria-busy="true"], [data-pending]) > [data-show="idle"] { animation: still-shown 0s 300ms both; }
+.btn:is([aria-busy="true"], [data-pending]) > [data-show="pending"] { animation: still-hidden 0s 300ms both; }
 @keyframes still-shown { from { opacity: 1; } }
 @keyframes still-hidden { from { visibility: hidden; } }
 
