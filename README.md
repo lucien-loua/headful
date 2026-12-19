@@ -71,7 +71,7 @@ It also loads by itself when you create or change a page, screen or component, s
 | --- | --- |
 | **What it does** | States and real content, choosing the right control, forms and keyboard, overlays, tables and search, navigation and URLs, app layouts, accessibility, interface writing |
 | **How it looks** | Layout and mobile, text that runs out of room, typography, colour and dark mode, surfaces and icons, scroll bars |
-| **How it moves and runs** | When to animate, easing, springs, gestures, layout shift, performance, modern CSS |
+| **How it moves and runs** | When to animate, easing, springs, gestures, scroll-driven scenes, layout shift, performance, modern CSS |
 
 Each topic is its own file, read only when the task needs it.
 
