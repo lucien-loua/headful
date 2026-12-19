@@ -41,7 +41,7 @@ A link goes somewhere and a button does something. Using `<a href>` gives a new 
 
 ## Moving Between Pages
 
-Navigate at once and fill in the content. Waiting on the old page with no sign of life is the worst option: if the new page takes more than about 200ms, show its frame or a thin progress bar.
+Navigate at once and fill in the content. Waiting on the old page with no sign of life is the worst option: if the new page takes more than about 300ms, show its frame or a thin progress bar.
 
 When an item grows into its page, a view transition keeps the link between them. It is an extra, so without support the change is simply instant:
 

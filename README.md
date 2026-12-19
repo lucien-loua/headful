@@ -63,7 +63,7 @@ It also loads by itself when you create or change a page, screen or component, s
 
 **It reviews like a colleague.** It runs the audit script below, then reads the components anyway, since a pattern scanner can't see a swallowed error or a missing state. The report answers your question first, in two or three sentences, then gives Before/After tables with `file:line`, ordered by what blocks people before what merely looks off, and ends with the three changes to make first.
 
-**An example.** Ask for an order search in Vue. Without the skill, agents tend to write an `<input>` over hand-made rows. With it, you get UI SDK's `Command` with `useAsyncOptions`, so stale requests are cancelled; different messages for "no results" and "couldn't load, try again"; keyboard navigation; the result count announced to screen readers; and rows that dim only when loading takes longer than 200ms.
+**An example.** Ask for an order search in Vue. Without the skill, agents tend to write an `<input>` over hand-made rows. With it, you get UI SDK's `Command` with `useAsyncOptions`, so stale requests are cancelled; different messages for "no results" and "couldn't load, try again"; keyboard navigation; the result count announced to screen readers; and rows that dim only when loading takes longer than 300ms.
 
 ## What it covers
 

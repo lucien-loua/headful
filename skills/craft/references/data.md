@@ -83,11 +83,11 @@ const { state } = orders
 The same parts exist in every framework package, with the same names (`<ui-command-input>` for web components). With no dependency allowed, abort the previous `fetch` with an `AbortController`, ignore the answer when its signal was aborted, and treat `!res.ok` as an error.
 
 - `:filter="false"` leaves matching and order to the server. For local data, leave the filter on and skip the loader: it filters with no delay.
-- `CommandStatus` is the live region: it announces the count, and the list gets `aria-busy` while loading. `status` is already `"loading"` during the debounce, so a visible "Searching" would flicker on every pause in typing: keep the status for screen readers, and dim the old rows only past 200ms:
+- `CommandStatus` is the live region: it announces the count, and the list gets `aria-busy` while loading. `status` is already `"loading"` during the debounce, so a visible "Searching" would flicker on every pause in typing: keep the status for screen readers, and dim the old rows only past 300ms:
 
 ```css
 [data-slot="command-list"] { transition: opacity 150ms var(--ease-out); }
-[data-slot="command"][data-loading] [data-slot="command-list"] { opacity: 0.6; transition-delay: 200ms; }
+[data-slot="command"][data-loading] [data-slot="command-list"] { opacity: 0.6; transition-delay: 300ms; }
 ```
 
 - `clear` sets the query back through a `createCommandController()` passed as `controller`, then focuses the field. The visible `<label>` wires up through the input's `id`; `aria-label` alone is for fields whose purpose is obvious from an icon and a placeholder in a toolbar.
