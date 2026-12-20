@@ -31,10 +31,13 @@ Each page has a browser suite in `tests/`, run in Chromium and WebKit with [Play
 bunx playwright install chromium webkit   # once
 bun run test                              # build, then every suite
 node tests/run.mjs event stepper          # only some suites, after a build
+node tests/run.mjs skill                  # only the skill's snippet tests
 CLASSIC=1 bun run test                    # also with classic scrollbars, in an off-screen Chromium window
 ```
 
 The runner serves `dist/` on port 8771 (or uses a server already there) and fails a suite that prints a `FAIL` line. Screenshots go to `tests/shots/`, which git ignores.
+
+The skill's own snippets are tested too, in `tests/skill/`. Each test reads its snippets from the skill's markdown, as written, builds a page around them and checks that they do what the prose around them says. When a snippet or a heading changes, the test runs the new text, or fails if the heading is gone. They need no build: Playwright serves their pages itself, with UI SDK from `node_modules`.
 
 ## How they are made
 
@@ -51,6 +54,7 @@ src/
 tests/
   run.mjs               runs every suite, or the ones named
   <page>.mjs            one browser suite per page or rule
+  skill/                the skill's snippets, read from its markdown and tested as written
 public/
   theme.js              runs before the page paints, so a dark theme never flashes light
   pictures/             illustrations, drawn as SVG

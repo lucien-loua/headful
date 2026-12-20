@@ -1,6 +1,7 @@
-// Runs the browser suites against the built examples, in Chromium and WebKit.
+// Runs the browser suites against the built examples, then the skill's snippet tests, in Chromium and WebKit.
 //   bun run test                 build, then every suite
 //   node tests/run.mjs event     only the suites named (after a build)
+//   node tests/run.mjs skill     only the skill's snippet tests (no build or server needed)
 //   CLASSIC=1 bun run test       also with classic scrollbars, in a real (off-screen) Chromium window
 // A suite fails when it exits with an error or prints a line starting with FAIL.
 
@@ -31,17 +32,31 @@ const suites = {
   stories: "list to article and back, Back during the opening, states",
   stepper: "the ticket quantity: one control, no press, hit area",
   event: "choosing, reserving, the ticket, cancelling, sold out, failures",
+  // The skill's snippets, read from its markdown and run as written (tests/skill/)
+  "skill/corners": "surfaces.md: card corners, footers, descriptions, row controls, banners",
+  "skill/layout": "layout-and-theme.md: spacing, one container, groups, what the page hides",
+  "skill/stepper": "forms-and-keyboard.md: a stepper is one control",
+  "skill/pending": "states.md: the delayed spinner, before and after minifying",
+  "skill/tables": "data.md: narrow tables; surfaces.md: icons in buttons",
+  "skill/selection": "data.md: the delegated row click and the file-manager gestures",
+  "skill/dialog": "overlays.md: a dialog fits the window; scrollbars.md: edge fades, corners",
+  "skill/continuity": "continuity.md: a card that becomes a page, the picture in flight",
+  "skill/images": "performance.md: the height attribute and height: auto",
+  "skill/upgrade": "ui-sdk.md: before the parts upgrade, with UI SDK held back",
+  "skill/theme": "layout-and-theme.md: dark before UI SDK, switching with transitions off",
 }
+const isSkill = (name) => name.startsWith("skill/")
 
-const wanted = process.argv.slice(2)
-for (const name of wanted) if (!(name in suites)) { console.error(`No suite named ${name}. Suites: ${Object.keys(suites).join(", ")}`); process.exit(2) }
-if (!existsSync(join(root, "dist/index.html"))) { console.error("No build in dist/: run bun run build first, or bun run test."); process.exit(2) }
+const wanted = process.argv.slice(2).flatMap((name) => (name === "skill" ? Object.keys(suites).filter(isSkill) : [name]))
+for (const name of wanted) if (!(name in suites)) { console.error(`No suite named ${name}. Suites: ${Object.keys(suites).join(", ")}, or skill for all of tests/skill/`); process.exit(2) }
+const pages = wanted.length ? wanted.some((name) => !isSkill(name)) : true // the skill's tests serve their own pages
+if (pages && !existsSync(join(root, "dist/index.html"))) { console.error("No build in dist/: run bun run build first, or bun run test."); process.exit(2) }
 mkdirSync(join(root, "tests/shots"), { recursive: true })
 
 const reachable = () => fetch(url).then((r) => r.ok, () => false)
 let server = null
-if (await reachable()) console.log(`Using the server already on ${url}`)
-else {
+if (pages && await reachable()) console.log(`Using the server already on ${url}`)
+else if (pages) {
   server = spawn(join(root, "node_modules/.bin/vite"), ["preview", "--port", "8771", "--strictPort"], { cwd: root, stdio: "ignore" })
   for (let i = 0; i < 50 && !(await reachable()); i++) await new Promise((r) => setTimeout(r, 200))
   if (!(await reachable())) { server.kill(); console.error(`vite preview didn't start on ${url}`); process.exit(2) }
