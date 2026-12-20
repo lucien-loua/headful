@@ -8,6 +8,13 @@ Usage:
 
 FIX    = almost always wrong.
 REVIEW = often wrong, needs a human or Claude to look at the context.
+
+The table-* rules look for data tables that behave like a default <table>: div tables with no
+roles, sortable headers with no aria-sort, numbers that don't line up, row actions only on hover,
+rows that swallow their own clicks, select-all with no mixed state, sticky headers that rows show
+through, expand animations to a guessed height, columns sized by their data, refetches that blank
+the rows. Each project fact (aria-sort, table-layout: fixed, tabular-nums, shiftKey) counts across
+every scanned file, so a page whose script sets aria-sort is not reported for its markup.
 """
 import argparse
 import json
@@ -15,7 +22,7 @@ import os
 import re
 import sys
 
-EXTS = {".css", ".scss", ".less", ".tsx", ".jsx", ".ts", ".js", ".vue", ".svelte", ".astro", ".html"}
+EXTS = {".css", ".scss", ".less", ".tsx", ".jsx", ".ts", ".js", ".mjs", ".vue", ".svelte", ".astro", ".html"}
 MARKUP = {".tsx", ".jsx", ".vue", ".svelte", ".astro", ".html"}
 SKIP = {"node_modules", "dist", "build", "out", "coverage", "vendor", "public"}
 MAX_BYTES = 1_000_000
@@ -121,6 +128,181 @@ def check_tags(text):
             yield m.start(), "clickable-div", "FIX", "Use a <button> or <a>: this has no keyboard access"
 
 
+# ---------- Tables ----------
+
+TABLEISH = re.compile(r"<(?:table|thead|tbody|tr|th|td)\b|<(?:Table|TableRow|TableCell|TableHead|TableHeader|Tr|Td|Th|DataTable|DataGrid)\b"
+                      r"|role\s*=\s*\{?[\"'](?:grid|table|treegrid|row|gridcell|columnheader|rowgroup)[\"']|useReactTable|getCoreRowModel|flexRender")
+ROLES = re.compile(r"role\s*[=:]\s*\{?[\"'](?:grid|table|treegrid|row|rowgroup|columnheader|gridcell|cell|rowheader)[\"']|setAttribute\(\s*[\"']role[\"']\s*,\s*[\"'](?:grid|table|row)")
+SORTS = re.compile(r"getToggleSortingHandler|toggleSorting|onSort|handleSort|setSort|sortBy|requestSort|changeSort|toggleSort|setOrder|\bsort\(")
+NUMVAL = re.compile(r"toFixed\(|toLocaleString\(|Intl\.NumberFormat|\bformat(?:Currency|Number|Price|Amount|Percent(?:age)?|Bytes|Money|Decimal)\b|currencyFormatter|money\.format\(")
+RIGHT = re.compile(r"text-(?:right|end)\b|justify-end\b|align\s*=\s*\{?[\"'](?:right|end)[\"']|textAlign\s*:\s*[\"'](?:right|end)|text-align\s*:\s*(?:right|end)"
+                   r"|\b[\w-]*(?:num|numeric|number|amount|money|price|currency|right)[\w-]*\b|isNumeric")
+INTERACTIVE = re.compile(r"<(?:button|a|input|select|textarea|label|Button|IconButton|Link|Checkbox|Switch|Select|DropdownMenu\w*|Popover\w*|ui-checkbox|ui-menu|ui-select|\w*Menu)\b")
+ROW_GUARD = re.compile(r"closest\(|\.tagName|target\s*!==?\s*\w*\.?currentTarget|currentTarget\s*!==?\s*\w*\.?target|composedPath|stopPropagation|\.contains\(\s*e(?:vent)?\.target")
+SELECT_ALL = re.compile(r"toggleAll(?:Page)?RowsSelected|getToggleAll(?:Page)?RowsSelectedHandler|onSelectAll|handleSelectAll|selectAll\w*|isAllSelected|aria-label\s*=\s*\{?[\"'`]Select all")
+SOME = re.compile(r"indeterminate|getIsSome(?:Page)?RowsSelected|[\"']mixed[\"']|someSelected|partial(?:ly)?Selected|<ui-checkbox[^>]*\sparent\b|<Checkbox[^>]*\sparent\b", re.I)
+BG = re.compile(r"background(?:-color)?\s*:\s*(?!none|transparent|inherit|initial|unset)")
+Z = re.compile(r"z-index\s*:\s*(?!auto|0\b|initial|unset)")
+
+
+def css_rules(text, ext):
+    """(selector, body, media, position) for each rule: a stylesheet, or the <style> blocks of a page.
+    Nested rules (SCSS, CSS nesting) get their parent's selector; at-rules other than @media only nest."""
+    chunks = [(text, 0)] if ext in (".css", ".scss", ".less") else [(m.group(1), m.start(1)) for m in re.finditer(r"<style[^>]*>(.*?)</style>", text, re.S | re.I)]
+    out = []
+    for css, base in chunks:
+        stack, start, prelude_at = [], 0, 0
+        for i, c in enumerate(css):
+            if c == "{":
+                prelude = css[start:i].strip().split(";")[-1].strip()
+                parent = next((p for p in reversed(stack) if p["sel"] is not None), None)
+                if prelude.startswith("@"):
+                    stack.append({"sel": None, "media": prelude if prelude.startswith(("@media", "@container")) else "", "body": [], "at": base + i})
+                else:
+                    sel = prelude
+                    if parent:
+                        sel = ", ".join(c2.replace("&", p2) if "&" in c2 else f"{p2} {c2}" for p2 in parent["sel"].split(",") for c2 in prelude.split(","))
+                    stack.append({"sel": sel, "media": "", "body": [], "at": base + start + len(css[start:i]) - len(css[start:i].lstrip())})
+                start = i + 1
+            elif c == "}":
+                if stack:
+                    stack[-1]["body"].append(css[start:i])
+                    block = stack.pop()
+                    if block["sel"] is not None:
+                        media = " ".join(b["media"] for b in stack if b["media"])
+                        out.append((block["sel"], " ".join(block["body"]), media, block["at"]))
+                start = i + 1
+            elif c == ";" and stack:
+                stack[-1]["body"].append(css[start:i + 1])
+                start = i + 1
+    return out
+
+
+def project_facts(files):
+    """What the scanned files do anywhere: a script that sets aria-sort covers the markup it sorts."""
+    every = "\n".join(text for _, _, text in files)
+    return {
+        "aria_sort": bool(re.search(r"aria-sort|ariaSort", every)),
+        "fixed": bool(re.search(r"table-layout\s*:\s*fixed|\btable-fixed\b|tableLayout\s*:\s*[\"']fixed", every)),
+        "tabular": bool(re.search(r"tabular-nums|[\"']tnum[\"']", every)),
+        "shift": "shiftKey" in every,
+        "td_bg": any(BG.search(body) and re.search(r"(?:^|[\s,>])t[dh]\b", sel) for _, ext, text in files for sel, body, _, _ in css_rules(text, ext)),
+    }
+
+
+def check_tables(text, ext, facts):
+    """The table-* rules for one file: (position, rule, level, message)."""
+    markup = ext in MARKUP or (ext in (".js", ".ts", ".mjs") and re.search(r"return\s*\(?\s*<|`\s*<tr\b", text))
+    tables = bool(TABLEISH.search(text))
+
+    if markup and not re.search(r"<(?:table|Table\w*|Tr|Td|Th)\b", text):
+        box = re.search(r"<(?:div|section)\b[^>]*\b(?:class|className)\s*=\s*\{?[\"'`][^\"'`]*\b[\w-]*(?:table|Table|datagrid|data-grid|DataGrid)[\w-]*\b", text)
+        if box and re.search(r"(?:class|className)\s*=\s*\{?[\"'`][^\"'`]*\b[\w-]*(?:row|Row)\b", text) and re.search(r"(?:class|className)\s*=\s*\{?[\"'`][^\"'`]*\b[\w-]*(?:cell|Cell)\b", text) and not ROLES.search(text):
+            yield box.start(), "table-div-roles", "FIX", "A table built from divs: screen readers hear a run of text, no columns or row count. Use <table>, or role=table/grid with row, columnheader and cell"
+    grid = re.search(r"role\s*=\s*\{?[\"']grid[\"']", text)
+    if grid and not re.search(r"keydown|onKeyDown|createGridFocus|roving|useGridNavigation", text, re.I):
+        yield grid.start(), "table-grid-keys", "REVIEW", "role=grid promises arrow keys between cells and one tab stop: add them (createGridFocus), or use a plain <table>"
+
+    yield from check_table_css(text, ext, facts)
+    if not tables:
+        return
+    if markup:
+        # aria-sort: a header that sorts, with no aria-sort in this file or anywhere in the scan
+        if not facts["aria_sort"]:
+            for m in re.finditer(r"<(th|TableHead|Th|button|Button)\b", text):
+                tag = read_tag(text, m.start())
+                header = m.group(1) in ("th", "TableHead", "Th")
+                if SORTS.search(tag) or (not header and re.search(r"\bclass(?:Name)?\s*=\s*[\"'{][^\"']*\bsort", tag) and re.search(r"<th\b[^>]*>[^<]*$", text[max(0, m.start() - 200):m.start()])):
+                    yield m.start(), "table-aria-sort", "FIX", "A sortable header with no aria-sort: set ascending or descending on the sorted <th> only (an arrow alone isn't announced)"
+                    break
+        # numbers: right-aligned, in tabular figures
+        for m in re.finditer(r"<(td|TableCell|Td)\b", text):
+            tag = read_tag(text, m.start())
+            end = text.find("</", m.start() + len(tag))
+            inner = text[m.start() + len(tag):end if end > 0 else m.start() + 400][:400]
+            if NUMVAL.search(inner) and not re.search(r"colspan|colSpan", tag) and not RIGHT.search(tag):
+                yield m.start(), "table-numeric", "REVIEW", "A number cell that isn't end-aligned: align numbers to the end" + ("" if facts["tabular"] else ", with font-variant-numeric: tabular-nums") + ", and their header too"
+        # actions shown on the row's hover only (Tailwind)
+        for m in re.finditer(r"(?<![\w:-])(?:opacity-0|invisible)(?![\w-])[^\"'`]{0,300}?\bgroup-hover(?:/[\w-]+)?:(?:opacity-100|visible)\b", text):
+            around = text[max(0, m.start() - 200):m.end() + 200]
+            if not re.search(r"\[@media\(hover:hover\)\]:(?:opacity-0|invisible)|pointer-fine:|hover-hover:|\[@media\(hover:none\)\]:|pointer-coarse:", around):
+                yield m.start(), "table-hover-actions", "FIX", "Row actions hidden until hover: touch never shows them. Hide them only inside @media (hover: hover), and show them on focus-within"
+        # rows that open on click
+        for m in re.finditer(r"<(tr|TableRow|Tr)\b", text):
+            tag = read_tag(text, m.start())
+            if not CLICK.search(tag):
+                continue
+            end = text.find("</" + m.group(1), m.start())
+            inner = text[m.start():end if end > 0 else m.start() + 4000]
+            handler = tag + text[m.start() + len(tag):m.start() + len(tag) + 0]
+            if INTERACTIVE.search(inner[len(tag):]) and not ROW_GUARD.search(handler) and not ROW_GUARD.search(text):
+                yield m.start(), "table-row-click", "FIX", "The row opens on click and holds controls: their clicks bubble and open it too. Return early when event.target.closest(\"a, button, input, label\")"
+            if "getSelection" not in text:
+                yield m.start(), "table-row-select", "REVIEW", "A click that ends a text selection opens the row: return early when getSelection().toString() isn't empty"
+            if re.search(r"select-none|user-select\s*:\s*none|userSelect\s*:\s*[\"']none", tag):
+                yield m.start(), "table-row-select", "FIX", "The row blocks text selection, so nobody can copy a value from it"
+        # select-all
+        m = SELECT_ALL.search(text)
+        if m and re.search(r"checkbox|Checkbox", text) and not SOME.search(text):
+            yield m.start(), "table-select-all", "FIX", "Select-all with no mixed state: with 3 of 40 rows selected it looks empty. Set input.indeterminate (a property), or aria-checked=mixed"
+        if re.search(r"rowSelection|toggleSelected|onRowSelect|selectedRows|aria-label\s*=\s*[\"'{`]Select (?!all)", text) and not facts["shift"]:
+            pos = re.search(r"rowSelection|toggleSelected|onRowSelect|selectedRows|aria-label\s*=\s*[\"'{`]Select (?!all)", text).start()
+            yield pos, "table-shift-range", "REVIEW", "Rows select one by one, and nothing handles Shift-click: select the range from the last row clicked"
+        # widths that follow the data
+        t = re.search(r"<(table|Table|DataTable)\b(?![^>]*role\s*=\s*[\"']presentation)", text)
+        hint = re.search(r"table-fixed|table-layout|tableLayout|<colgroup|<col\b|getSize\(|columnSizing|columnResizeMode|\bsize\s*:\s*\d|minSize|gridTemplateColumns", text)
+        if t and not facts["fixed"] and not hint:
+            loads = re.search(r"useQuery|useSWR|fetch\(|axios|isLoading|isFetching|createResource|trpc\.", text)
+            yield t.start(), "table-widths", "FIX" if loads else "REVIEW", "Columns sized by their content jump as rows load, sort or page: give each a width (<colgroup>) and set table-layout: fixed"
+        # expand to a guessed height (Tailwind)
+        for m in re.finditer(r"\bmax-h-0\b", text):
+            around = text[max(0, m.start() - 300):m.start() + 300]
+            if re.search(r"transition|duration-", around) and re.search(r"max-h-(?:\[\d+|\d{2,}|screen)", around):
+                yield m.start(), "table-expand-height", "FIX", "max-h-0 to a fixed max-h is a guess: taller content is cut, the close waits. Animate grid-template-rows 0fr to 1fr, or the measured height"
+                break
+
+    # refetch: the rows replaced by a spinner, or cleared, on every refresh
+    for m in re.finditer(r"\b(isFetching|isRefetching|isValidating|refreshing|isRefreshing)\b\s*(?:\?|&&|\)\s*(?:\{\s*)?return)\s*\(?\s*(?:<\s*([\w.]+)|null)", text):
+        if not m.group(2) or re.search(r"spin|load|skeleton|progress|placeholder|empty|fallback", m.group(2), re.I):
+            yield m.start(), "table-refetch", "FIX", f"{m.group(1)} is true on every background refresh: keep the rows, mark them aria-busy with a thin line, and keep the skeleton for the first load"
+    for m in re.finditer(r"\bset(?:Data|Rows|Items|Records|Invoices|Users)\(\s*\[\s*\]\s*\)", text):
+        if re.search(r"await|fetch\(|\.then\(|axios", text[m.start():m.start() + 400]):
+            yield m.start(), "table-refetch", "FIX", "The rows are cleared before the request: the table flashes empty on every refresh. Replace them when the response arrives"
+
+
+
+def check_table_css(text, ext, facts):
+    """Sticky cells without a surface or a layer, actions shown on hover only, an expand to a fixed height."""
+    rules = css_rules(text, ext)
+    hidden = {}
+    for sel, body, media, at in rules:
+        if re.search(r"(?:^|;)\s*(?:opacity\s*:\s*0(?:\.0+)?\s*(?:;|$|!)|visibility\s*:\s*hidden)", body) and ":hover" not in sel:
+            for part in sel.split(","):
+                hidden[part.strip().split()[-1] if part.strip() else ""] = media
+    touch = any(re.search(r"hover\s*:\s*none|pointer\s*:\s*coarse", media) for _, _, media, _ in rules)
+    for sel, body, media, at in rules:
+        tableish_sel = re.search(r"\b(?:table|thead|tbody|tr|th|td)\b|row|cell|col-|grid", sel, re.I)
+        if re.search(r"position\s*:\s*(?:-webkit-)?sticky", body) and tableish_sel and re.search(r"\b(?:thead|th|tr)\b|head|col|pin|sticky|first|client|name", sel, re.I):
+            last = [part.strip().split()[-1] for part in sel.split(",") if part.strip()]
+            styled = lambda test: any(test(b) and any(t in s.split(",")[0].split() or s.strip() == t for t in last) for s, b, _, _ in rules)
+            bg = BG.search(body) or styled(BG.search) or facts["td_bg"]
+            if not bg:
+                yield at, "table-sticky", "FIX", "A sticky header or column with no background: the rows show through it. Give it the table's opaque surface"
+            if not Z.search(body) and not styled(Z.search):
+                yield at, "table-sticky", "FIX", "Sticky with no z-index: badges and pinned cells in the rows paint over it. Give the header its own layer, above the pinned cells"
+        if re.search(r"(?:^|[\s>])(?:tr|\.[\w-]*(?:row|Row)[\w-]*)(?:\.[\w-]+|\[[^\]]+\])*:hover\s+\S", sel) and re.search(r"opacity\s*:\s*(?:1|0?\.[5-9])|visibility\s*:\s*visible", body):
+            target = sel.split(",")[0].split()[-1]
+            if target in hidden and not re.search(r"hover\s*:\s*hover|pointer\s*:\s*fine", hidden[target]) and not touch and not re.search(r"resiz|handle|grip", target):
+                yield at, "table-hover-actions", "FIX", "Row actions that appear on hover only: a phone never shows them. Hide them only inside @media (hover: hover), and show them on :focus-within"
+        transition = re.search(r"transition(?:-property)?\s*:([^;]*)", body)
+        if transition and re.search(r"max-height|(?:^|[\s,])height\b", transition.group(1)) and re.search(r"row|detail|expand|collaps|reveal", sel, re.I):
+            fixed = re.search(r"max-height\s*:\s*(?:\d{3,}|[5-9]\d)(?:px|rem|em|vh)", " ".join(b for s, b, _, _ in rules if sel.split(",")[0].split()[-1].split(":")[0] in s))  # the same element, opened
+            if fixed:
+                yield at, "table-expand-height", "FIX", f"The row opens to a guessed {fixed.group()}: taller content is cut, the close waits. Animate grid-template-rows 0fr to 1fr, or the measured height"
+        if re.search(r"border-collapse\s*:\s*collapse", body) and re.search(r"position\s*:\s*sticky", text):
+            yield at, "table-sticky", "REVIEW", "Collapsed borders stay behind when cells stick: use border-collapse: separate, border-spacing: 0, and draw the lines on the cells"
+
+
 def excerpt(line, col, width=100):
     """Cut a long line around the match, so that the problem stays visible."""
     code = line.strip()
@@ -153,7 +335,7 @@ def main():
     if missing:
         sys.exit("Path not found: " + ", ".join(missing))
 
-    found, count, has_motion, has_reduced = [], 0, False, False
+    scanned = []
     for path in files_in(args.paths):
         try:
             if os.path.getsize(path) > MAX_BYTES:
@@ -162,8 +344,12 @@ def main():
                 raw = f.read()
         except OSError:
             continue
-        count += 1
         ext = os.path.splitext(path)[1]
+        scanned.append((path, ext, raw))
+    facts = project_facts([(p, e, strip_comments(r, e)) for p, e, r in scanned])
+
+    found, count, has_motion, has_reduced = [], len(scanned), False, False
+    for path, ext, raw in scanned:
         text = strip_comments(raw, ext)
         has_motion = has_motion or bool(MOTION.search(text))
         has_reduced = has_reduced or bool(REDUCED.search(text))
@@ -173,6 +359,7 @@ def main():
             hits = [h for h in hits if h[1] != "outline-removed"]
         if ext in MARKUP:
             hits += check_tags(text)
+        hits += check_tables(text, ext, facts)
         lines, seen = raw.splitlines(), set()
         for pos, rule, level, msg in sorted(hits):
             line = text.count("\n", 0, pos) + 1

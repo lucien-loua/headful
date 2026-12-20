@@ -171,7 +171,7 @@ On existing code, start with the bundled scanner, in this skill's own directory.
 python3 <this-skill-directory>/scripts/audit.py src
 ```
 
-`FIX` items are almost always wrong. `REVIEW` items depend on context, so open the file before reporting one: `duration-500` is fine on a landing page. The script only matches text patterns. It can't see a swallowed error, a missing state or awkward hierarchy, so read the components too, whatever it finds.
+Its `table-*` rules check data tables against [data.md](references/data.md): roles, `aria-sort`, numbers, actions on hover, row clicks, select-all, sticky headers, expanding rows, column widths and refetches. `FIX` items are almost always wrong. `REVIEW` items depend on context, so open the file before reporting one: `duration-500` is fine on a landing page. The script only matches text patterns. It can't see a swallowed error, a missing state or awkward hierarchy, so read the components too, whatever it finds.
 
 Answer the user's own question first, in two or three sentences ("It feels cheap because…"). Then report with one Before/After table per principle, one row per change, and `file:line` in the Before cell:
 
