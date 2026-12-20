@@ -130,11 +130,12 @@ A line is one pixel of the screen: never two, never a blurred half. On a 2x scre
 @media (min-resolution: 3dppx) { :root { --hairline: calc(1px / 3); } }
 
 .divider { height: 1px; box-shadow: inset 0 var(--hairline) var(--border); } /* a line inside a container */
-td { box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border); }        /* a cell's line, under it */
+tr + tr > td { box-shadow: inset 0 var(--hairline) var(--border); }         /* a row's line, drawn by the row below */
 .bar { box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border); }      /* a sticky bar's edge */
 ```
 
 - Draw it with `box-shadow`, never with `border`, `outline` or `height`. Chromium rounds a border, an outline and the height of a box up to 1px, so a 0.5px border is 2 pixels of a 2x screen and 3 of a phone. WebKit draws them as written, so the bug only shows in Chrome. A shadow is drawn as written in both, outside (`0 0 0 var(--hairline)`) or inside (`inset 0 var(--hairline)`).
+- Between rows, the line belongs to the row below, at its top. A row's height is rarely a whole number of screen pixels, and Safari on iOS rounds the next row's opaque background out to them: it paints over the last third of a pixel of the row above, so a line at the bottom of a cell is gone. The row below paints later, so its line stays. A divider between list rows is the same: `* + *::before`, never `::after` on the row above.
 - A thinner line reads lighter. Moving a 1px ring to a hairline, darken it a little (7% to 9% black) so it reads as well.
 - Some widths are drawings, not lines, and keep theirs: a focus ring (2px), the stroke of a checkbox or a radio (1.5px), a dashed tear line.
 - A shadow vanishes in forced colours, where Windows draws its own palette. Give anything whose edge carries meaning a real border there: `@media (forced-colors: active) { .card { border: 1px solid CanvasText; } }`.

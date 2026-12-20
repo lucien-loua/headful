@@ -11,6 +11,7 @@ const frame = snippet(file, "For a hairline on a picture")
 // The claims the checks below stand for: a heading or a sentence that goes fails the test instead of testing nothing
 for (const [start, end] of [
   ["Draw it with `box-shadow`, never with `border`, `outline` or `height`.", "A thinner line reads lighter."],
+  ["Between rows, the line belongs to the row below", "A thinner line reads lighter."], // the iOS half is checked in the iOS simulator, not here: Playwright's WebKit doesn't round the next row over it
   ["A shadow vanishes in forced colours", "### A field's edge"],
   ["This edge is under 3:1, so the field needs something else", "With Increase Contrast on"],
   ["An `outline-offset` of 0 puts the focus ring against the field.", "The fill is see-through"],
@@ -46,7 +47,7 @@ td { width: 120px; height: 30px; padding: 0; }
 <button class="select-trigger at" id="select" type="button" style="left:200px; top:40px">Paris</button>
 <div class="at" data-invalid style="left:360px; top:40px"><input class="input" id="invalid" aria-label="Email"></div>
 <div class="divider at" id="divider" style="left:40px; top:120px"></div>
-<table class="at" style="left:200px; top:110px"><tr><td id="cell"></td></tr></table>
+<table class="at" style="left:200px; top:110px"><tr><td></td></tr><tr><td id="cell"></td></tr></table>
 <div class="bar at" id="bar" style="left:360px; top:110px"></div>
 <div class="frame at" id="frame" style="left:40px; top:180px"><img src="${flat}" alt=""></div>
 <img class="at" id="under" src="${flat}" alt="" style="left:200px; top:180px; width:80px; height:40px">
@@ -90,7 +91,7 @@ await inBoth(async ({ browser, name, ok }) => {
     // Each line of the snippets is one device pixel: the field's ring above its top, the divider, the cell's and the bar's line
     ok(rows(await column(p, 100, 36, 40), white) === 1, `${tag} the field's edge is one device pixel`)
     ok(rows(await column(p, 100, 117, 124), white) === 1, `${tag} the divider is one device pixel`)
-    ok(rows(await column(p, 260, 132, 146), white) === 1, `${tag} the cell's line is one device pixel`)
+    ok(rows(await column(p, 260, 132, 146), white) === 1, `${tag} the line between two rows is one device pixel`)
     ok(rows(await column(p, 420, 132, 146), white) === 1, `${tag} the bar's line is one device pixel`)
     // The tile on the dark surface: its edge alone, outside its top
     ok(rows(await column(p, 100, 326, 330), [17, 17, 17]) === 1, `${tag} the card's edge is one device pixel`)
