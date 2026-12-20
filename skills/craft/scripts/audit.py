@@ -186,12 +186,20 @@ def project_facts(files):
         "fixed": bool(re.search(r"table-layout\s*:\s*fixed|\btable-fixed\b|tableLayout\s*:\s*[\"']fixed", every)),
         "tabular": bool(re.search(r"tabular-nums|[\"']tnum[\"']", every)),
         "shift": "shiftKey" in every,
+        # helpers that guard a row click, wherever they are defined: onRowClick(() => open()) is guarded
+        "guards": {m.group(1) for _, _, text in files for m in re.finditer(r"(?:function\s+|(?:const|let|var)\s+)(\w+)", text) if ROW_GUARD.search(text[m.end():m.end() + 800])},
+        "selection_guards": {m.group(1) for _, _, text in files for m in re.finditer(r"(?:function\s+|(?:const|let|var)\s+)(\w+)", text) if "getSelection" in text[m.end():m.end() + 800]},
         "td_bg": any(BG.search(body) and re.search(r"(?:^|[\s,>])t[dh]\b", sel) for _, ext, text in files for sel, body, _, _ in css_rules(text, ext)),
     }
 
 
-def check_tables(text, ext, facts):
+TESTS = re.compile(r"(?:^|/)(?:__tests__|__mocks__|fixtures|tests?)/|\.(?:test|spec|stories)\.\w+$")
+
+
+def check_tables(text, ext, facts, path=""):
     """The table-* rules for one file: (position, rule, level, message)."""
+    if TESTS.search(os.path.normpath(path).replace(os.sep, "/")):
+        return
     markup = ext in MARKUP or (ext in (".js", ".ts", ".mjs") and re.search(r"return\s*\(?\s*<|`\s*<tr\b", text))
     tables = bool(TABLEISH.search(text))
 
@@ -234,24 +242,36 @@ def check_tables(text, ext, facts):
                 continue
             end = text.find("</" + m.group(1), m.start())
             inner = text[m.start():end if end > 0 else m.start() + 4000]
-            handler = tag + text[m.start() + len(tag):m.start() + len(tag) + 0]
-            if INTERACTIVE.search(inner[len(tag):]) and not ROW_GUARD.search(handler) and not ROW_GUARD.search(text):
+            handler = tag
+            for name in re.findall(r"\b([A-Za-z_]\w*)\s*(?:\(|\}|$)", tag[CLICK.search(tag).end():]):
+                body = re.search(rf"(?:function\s+{name}\s*\(|(?:const|let|var)\s+{name}\s*=)", text)
+                if body:
+                    handler += text[body.end():body.end() + 800]
+            called = set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", handler))
+            if INTERACTIVE.search(inner[len(tag):]) and not ROW_GUARD.search(handler) and not called & facts["guards"]:
                 yield m.start(), "table-row-click", "FIX", "The row opens on click and holds controls: their clicks bubble and open it too. Return early when event.target.closest(\"a, button, input, label\")"
-            if "getSelection" not in text:
+            if "getSelection" not in handler and not called & facts["selection_guards"]:
                 yield m.start(), "table-row-select", "REVIEW", "A click that ends a text selection opens the row: return early when getSelection().toString() isn't empty"
             if re.search(r"select-none|user-select\s*:\s*none|userSelect\s*:\s*[\"']none", tag):
                 yield m.start(), "table-row-select", "FIX", "The row blocks text selection, so nobody can copy a value from it"
         # select-all
-        m = SELECT_ALL.search(text)
-        if m and re.search(r"checkbox|Checkbox", text) and not SOME.search(text):
-            yield m.start(), "table-select-all", "FIX", "Select-all with no mixed state: with 3 of 40 rows selected it looks empty. Set input.indeterminate (a property), or aria-checked=mixed"
+        for m in re.finditer(r"<(?:input\b[^>]*type\s*=\s*[\"']checkbox|Checkbox(?![\w-])|ui-checkbox(?![\w-]))", text):
+            tag = read_tag(text, m.start())
+            before = text[max(0, m.start() - 300):m.start()]
+            in_header = re.search(r"<(?:th|TableHead|Th)\b(?![\s\S]*</(?:th|TableHead|Th)>)", before)
+            if re.search(r"\sdisabled\b", tag) and not re.search(r"\bchecked\b", tag):
+                continue  # a placeholder while the rows load
+            if (SELECT_ALL.search(tag) or in_header) and not SOME.search(tag + text[m.start() + len(tag):m.start() + len(tag) + 300]):
+                yield m.start(), "table-select-all", "FIX", "Select-all with no mixed state: with 3 of 40 rows selected it looks empty. Set input.indeterminate (a property), checked=\"indeterminate\", or aria-checked=mixed"
         if re.search(r"rowSelection|toggleSelected|onRowSelect|selectedRows|aria-label\s*=\s*[\"'{`]Select (?!all)", text) and not facts["shift"]:
             pos = re.search(r"rowSelection|toggleSelected|onRowSelect|selectedRows|aria-label\s*=\s*[\"'{`]Select (?!all)", text).start()
             yield pos, "table-shift-range", "REVIEW", "Rows select one by one, and nothing handles Shift-click: select the range from the last row clicked"
         # widths that follow the data
         t = re.search(r"<(table|Table|DataTable)\b(?![^>]*role\s*=\s*[\"']presentation)", text)
-        hint = re.search(r"table-fixed|table-layout|tableLayout|<colgroup|<col\b|getSize\(|columnSizing|columnResizeMode|\bsize\s*:\s*\d|minSize|gridTemplateColumns", text)
-        if t and not facts["fixed"] and not hint:
+        hint = re.search(r"table-fixed|table-layout|tableLayout|<colgroup|<col\b|getSize\(|columnSizing|columnResizeMode|\bsize\s*:\s*\d|minSize|gridTemplateColumns"
+                         r"|\bw-\[\d|\bw-\d+\b|\bmin-w-\[?\d|\bwidth\s*=\s*\{?[\"']?\d|style\s*=\s*\{\{[^}]*\b(?:min)?[wW]idth", text)
+        forwards = t and (re.search(r"\{\s*\.\.\.", read_tag(text, t.start())) or re.match(r"\s*\{\s*children\s*\}\s*</", text[t.end():t.end() + 400].split(">", 1)[-1]))
+        if t and not facts["fixed"] and not hint and not forwards:
             loads = re.search(r"useQuery|useSWR|fetch\(|axios|isLoading|isFetching|createResource|trpc\.", text)
             yield t.start(), "table-widths", "FIX" if loads else "REVIEW", "Columns sized by their content jump as rows load, sort or page: give each a width (<colgroup>) and set table-layout: fixed"
         # expand to a guessed height (Tailwind)
@@ -359,7 +379,7 @@ def main():
             hits = [h for h in hits if h[1] != "outline-removed"]
         if ext in MARKUP:
             hits += check_tags(text)
-        hits += check_tables(text, ext, facts)
+        hits += check_tables(text, ext, facts, path)
         lines, seen = raw.splitlines(), set()
         for pos, rule, level, msg in sorted(hits):
             line = text.count("\n", 0, pos) + 1
