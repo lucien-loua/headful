@@ -79,16 +79,16 @@ const STATUSES = ["draft", "open", "overdue", "paid"]
 const view = {
   q: params.get("q") ?? "",
   status: (params.get("status") ?? "").split(",").filter((s) => STATUSES.includes(s)),
-  sort: SORTS.includes(params.get("sort")) ? params.get("sort") : "issued",
-  dir: params.get("dir") === "asc" ? "asc" : "desc",
+  sort: SORTS.includes(params.get("sort")) ? params.get("sort") : "", // "": the order invoices come in, newest issued first
+  dir: params.get("dir") === "desc" ? "desc" : "asc",
 }
 function writeUrl() {
   const url = new URL(location.href)
   const set = (key, value) => (value ? url.searchParams.set(key, value) : url.searchParams.delete(key))
   set("q", view.q.trim())
   set("status", view.status.join(","))
-  set("sort", view.sort === "issued" ? "" : view.sort)
-  set("dir", view.sort === "issued" && view.dir === "desc" ? "" : view.dir)
+  set("sort", view.sort)
+  set("dir", view.sort && view.dir)
   history.replaceState(history.state, "", url) // refining the same place: no new Back step
 }
 
@@ -105,12 +105,15 @@ function visible() {
   const list = invoices.filter((inv) =>
     (!q || fold(`${inv.client} ${inv.id} inv-${inv.id}`).includes(q)) &&
     (!view.status.length || view.status.includes(statusOf(inv))))
-  const sign = view.dir === "asc" ? 1 : -1
-  return list.sort((a, b) => {
-    const x = a[view.sort], y = b[view.sort]
-    return sign * (typeof x === "string" ? x.localeCompare(y) : x - y) || b.id.localeCompare(a.id)
-  })
+  list.sort((a, b) => b.issued - a.issued || b.id.localeCompare(a.id)) // the order they come in
+  if (!view.sort) return list
+  const sign = view.dir === "asc" ? 1 : -1, key = view.sort
+  return list.map((inv, i) => [inv, i]).sort(([a, i], [b, j]) => { // equal values keep that order
+    const x = a[key], y = b[key]
+    return sign * (typeof x === "string" ? collator.compare(x, y) : x - y) || i - j
+  }).map(([inv]) => inv)
 }
+const collator = new Intl.Collator(undefined, { numeric: true })
 
 function rowHtml(inv) {
   const s = statusOf(inv)
@@ -159,7 +162,7 @@ function render() {
   }
   queueMicrotask(() => setSelection(kept))
 
-  if (sortSelect.value !== `${view.sort}:${view.dir}`) sortSelect.value = `${view.sort}:${view.dir}`
+  if (sortSelect.value !== sortValue()) sortSelect.value = sortValue()
   for (const th of document.querySelectorAll("th[data-sort]")) {
     if (th.dataset.sort === view.sort) th.setAttribute("aria-sort", view.dir === "asc" ? "ascending" : "descending")
     else th.removeAttribute("aria-sort")
@@ -265,18 +268,58 @@ document.addEventListener("click", (event) => {
   if (clear?.dataset.clear === "status") { setStatus([]); statusSelect.querySelector("button").focus() }
 })
 
-sortSelect.setAttribute("default-value", `${view.sort}:${view.dir}`)
+// The select and the headers are one state. "Issued, newest first" is the order invoices come in, so it is no sort at all
+const sortValue = () => (view.sort ? `${view.sort}:${view.dir}` : "issued:desc")
+sortSelect.setAttribute("default-value", sortValue())
 sortSelect.addEventListener("valuechange", (event) => {
-  const [sort, dir] = (event.detail.value ?? "issued:desc").split(":")
-  Object.assign(view, { sort, dir }); writeUrl(); render()
+  const value = event.detail.value ?? "issued:desc"
+  if (value === sortValue()) return
+  const [sort, dir] = value === "issued:desc" ? ["", "asc"] : value.split(":")
+  resort(sort, dir)
 })
+// Each press takes one step: ascending, descending, then the order they came in
+const NEXT = { none: "asc", asc: "desc", desc: "none" }
 for (const th of document.querySelectorAll("th[data-sort]")) {
   th.querySelector("button").addEventListener("click", () => {
-    const key = th.dataset.sort
-    if (view.sort === key) view.dir = view.dir === "asc" ? "desc" : "asc"
-    else { view.sort = key; view.dir = key === "client" ? "asc" : "desc" } // names A to Z, dates and amounts newest or largest first
-    writeUrl(); render()
+    const key = th.dataset.sort, next = NEXT[view.sort === key ? view.dir : "none"]
+    resort(next === "none" ? "" : key, next === "none" ? "asc" : next)
   })
+}
+function resort(sort, dir) {
+  Object.assign(view, { sort, dir }); writeUrl()
+  glide(rows, render)
+  const name = sort && document.querySelector(`th[data-sort="${sort}"] .sort`).textContent.trim()
+  announce(sort ? `Sorted by ${name}, ${dir === "asc" ? "ascending" : "descending"}` : "Not sorted: newest invoices first")
+}
+
+// The rows slide to their new places: measured by id, as render() draws them again; 280ms, all landing together
+function glide(tbody, reorder) {
+  const seen = (box) => box.bottom > 0 && box.top < innerHeight
+  const before = new Map([...tbody.rows].map((row) => [row.dataset.id, row.getBoundingClientRect()]))
+  reorder()
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  for (const row of tbody.rows) {
+    if (!row.dataset.id) continue
+    const now = row.getBoundingClientRect(), was = before.get(row.dataset.id)
+    if (!seen(now)) continue
+    if (!was || !seen(was)) { // came from off screen: fades in where it lands
+      row.animate({ opacity: [0, 1] }, { duration: 200, delay: 80, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" })
+      continue
+    }
+    const dy = was.top - now.top
+    if (!dy) continue
+    row.style.zIndex = Math.round(Math.abs(dy)) // the one travelling furthest on top
+    row.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 280, easing: "cubic-bezier(0.65, 0, 0.25, 1)" })
+      .finished.then(() => row.style.zIndex = "", () => {})
+  }
+}
+
+// The wrapper scrolls sideways only while the table is wider than it: a scrolling frame would stop the header sticking
+{
+  const wrap = $(".table-wrap"), table = $("#table")
+  const wide = new ResizeObserver(() => wrap.toggleAttribute("data-wide", table.offsetWidth > wrap.clientWidth))
+  wide.observe(wrap)
+  wide.observe(table)
 }
 
 // ---------- Selection: count and actions where the toolbar was ----------

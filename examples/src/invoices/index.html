@@ -84,17 +84,18 @@
       <ui-checkbox-group id="selection" aria-label="Invoices">
         <table aria-describedby="result-count" id="table" tabindex="-1">
           <caption class="visually-hidden">Invoices</caption>
+          <colgroup><col class="col-check"><col class="client"><col class="col-number"><col class="col-issued"><col class="col-due"><col class="col-status"><col class="num"><col class="col-menu"></colgroup>
           <thead>
             <tr>
               <th class="col-check" scope="col">
                 <ui-checkbox parent aria-label="Select all shown invoices"><ui-checkbox-indicator><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17 19 7"/></svg><svg class="icon-minus" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M6 12h12"/></svg></ui-checkbox-indicator></ui-checkbox>
               </th>
-              <th scope="col" class="client" data-sort="client"><button class="sort" type="button">Client<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="client" data-sort="client"><button class="sort" type="button">Client<svg class="arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></th>
               <th scope="col" class="col-number">Number</th>
-              <th scope="col" class="col-issued" data-sort="issued"><button class="sort" type="button">Issued<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
-              <th scope="col" class="col-due" data-sort="due"><button class="sort" type="button">Due<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="col-issued" data-sort="issued"><button class="sort" type="button">Issued<svg class="arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></th>
+              <th scope="col" class="col-due" data-sort="due"><button class="sort" type="button">Due<svg class="arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></th>
               <th scope="col" class="col-status">Status</th>
-              <th scope="col" class="num" data-sort="amount"><button class="sort" type="button">Amount<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></th>
+              <th scope="col" class="num" data-sort="amount"><button class="sort" type="button">Amount<svg class="arrow" aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></th>
               <th scope="col" class="col-menu"><span class="visually-hidden">Actions</span></th>
             </tr>
           </thead>

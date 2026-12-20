@@ -177,7 +177,7 @@ The boxes are drawings. The option itself is what is selected, so a real checkbo
 .options { display: block; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
 ```
 
-**A list of one choice opens over its field**, with the chosen option on the value, as a select does on macOS: the eye stays where it was, and the neighbouring options are one row away. Set `align-item-with-trigger` on the content. UI SDK opens the list below the field instead when it was opened by touch, or when the list wouldn't fit above and below. Two details make it land:
+**A list of one choice opens over its field**, with the chosen option on the value, as a select does on macOS: the eye stays where it was, and the neighbouring options are one row away. Set `align-item-with-trigger` on the content. UI SDK opens the list below the field instead when it was opened by touch, or when the list wouldn't fit above and below; with `presentation="auto"` as well, a phone gets a sheet ([overlays.md](overlays.md#build-them-on-ui-sdk)). Two details make it land:
 
 - The option's text starts where the value's does: the list's padding plus the option's equals the field's border plus its padding (4 + 9 = 1 + 12).
 - It fades in place, in 100ms. Growing from a corner would slide the option off the value while it opens, and a fade with nothing moving reads as a wait at a menu's 180ms.

@@ -5,6 +5,7 @@
 import { read, section, blocks, inBoth, open } from "./lib.mjs"
 
 const tables = blocks(section(read("references/data.md"), "### Narrow tables", "## Rows as Links"), "css").join("\n")
+const wide = blocks(section(read("references/data.md"), "### A header that stays", "### Sorting"), "js")[0] // marks the wrapper that has to scroll sideways
 const icons = blocks(section(read("references/surfaces.md"), "- **Label with an icon.**", "- **Play triangle.**"), "css").join("\n")
 
 const rows = Array.from({ length: 5 }, (_, i) => `<tr><td class="col-select"><input type="checkbox" aria-label="Select ${i}"></td>
@@ -23,6 +24,8 @@ ${icons}
 <th class="col-issued">Issued</th><th class="col-due">Due</th><th class="col-status">Status</th><th>Amount</th><th></th></tr></thead><tbody>${rows}</tbody></table></div></div>
 <button class="button icon-button" aria-label="More">${svg}</button>
 <button class="button" id="label">Add${svg}</button>
+<script>const wrap = document.querySelector(".table-wrap"), table = wrap.querySelector("table")
+${wide}</script>
 </body></html>`
 
 const columns = { 1280: 8, 1024: 8, 768: 6, 375: 4, 320: 4 }
@@ -53,13 +56,15 @@ await inBoth(async ({ browser, ok }) => {
   const sticky = await p.evaluate(async () => {
     document.documentElement.style.fontSize = document.body.style.fontSize = "40px"
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    await new Promise((r) => setTimeout(r, 100)) // the observer marks it wide
     const wrap = document.querySelector(".table-wrap"), scroll = wrap.scrollWidth - wrap.clientWidth
     wrap.scrollLeft = 9999
     await new Promise((r) => requestAnimationFrame(r))
+    const scrolled = wrap.scrollLeft, marked = wrap.hasAttribute("data-wide")
     const left = wrap.getBoundingClientRect().left, box = document.querySelector("tbody .col-select").getBoundingClientRect(), name = document.querySelector("tbody .col-name").getBoundingClientRect()
-    return { scroll, box: [box.left - left, box.width], name: name.left - left, bg: getComputedStyle(document.querySelector("tbody .col-name")).backgroundColor }
+    return { scroll, scrolled, marked, box: [box.left - left, box.width], name: name.left - left, bg: getComputedStyle(document.querySelector("tbody .col-name")).backgroundColor }
   })
-  ok(sticky.scroll > 0, `large text makes it scroll (${sticky.scroll}px)`)
+  ok(sticky.scroll > 0 && sticky.marked && sticky.scrolled > 0, `large text makes the wrapper wide, and it scrolls (${sticky.scroll}px, scrolled ${sticky.scrolled})`)
   ok(Math.round(sticky.box[0]) === 0 && Math.round(sticky.box[1]) === 44, `the box column stays at the start, 44px wide with its padding (${sticky.box})`)
   ok(Math.round(sticky.name) === 44, `the name sticks right after it, no gap (${sticky.name})`)
   ok(sticky.bg === "rgb(255, 255, 255)", `sticky cells are opaque (${sticky.bg})`)

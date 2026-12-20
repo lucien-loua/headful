@@ -73,7 +73,17 @@ async function remove(m: Member) {
 - `@action` returning a Promise keeps the dialog open and the button pending until it settles; a rejection stays in `state.error` for an inline message and "Try again". Close and show the toast only on success.
 - The trigger that opened the dialog leaves with its row, so `final-focus` points at a neighbour after a removal, and stays `"trigger"` for Cancel and Escape.
 - `data-agent-confirm` goes on the control that does the harm (the confirm button), not on the menu item that only opens the question, or an agent asks the person twice.
-- `presentation="auto"` on `Dialog` shows a sheet on small touch screens and a centred dialog elsewhere. Style `[data-presentation="sheet"]` without the centred translation.
+
+**On a phone, a popup becomes a sheet.** `presentation="auto"` on `Menu`, `Select`, `Combobox`, `Autocomplete`, `Popover` and `Dialog` opens the content as a sheet from the bottom of the screen, within reach of the thumb, when the window is 640px wide or less with a touch pointer, and as a popover (a centred dialog for `Dialog`) everywhere else. It is decided each time it opens: a window that narrows gets the sheet next time, and a wide touch screen keeps the popover. Context menus and menus in a menubar stay popovers.
+
+Style both with `data-presentation` on the content. UI SDK places and moves the sheet itself: give it no `translate` of its own, and centre a dialog only when it isn't a sheet, or it opens half off the screen. A width set for the popover would stay on the sheet, so give the sheet the window's width back, and pad its bottom for the home indicator. One `max-height` fits both: the popover gets `--available-height` from the room beside its trigger, the sheet from the room above the on-screen keyboard.
+
+```css
+[data-slot="popover-content"] { width: 320px; max-height: min(var(--available-height), 480px); overflow-y: auto; }
+[data-slot="dialog-content"]:not([data-presentation="sheet"]) { position: fixed; inset: 50% auto auto 50%; translate: -50% -50%; }
+[data-presentation="sheet"] { width: auto; max-height: var(--available-height); border-radius: 16px 16px 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+```
+
 
 ## Without a Dependency
 

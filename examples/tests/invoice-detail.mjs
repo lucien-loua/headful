@@ -44,7 +44,7 @@ const errors = [];
   await p.setViewportSize({ width: 1280, height: 900 }); await p.waitForTimeout(200);
   ok(await p.$eval('th[data-sort="due"]', (t) => t.getAttribute("aria-sort")) === "ascending", "header agrees");
   await p.click('th[data-sort="amount"] button'); await p.waitForTimeout(100);
-  ok((await p.textContent(".sort-select .select-trigger")).includes("Amount, largest first"), "select follows header", await p.textContent(".sort-select .select-trigger"));
+  ok((await p.textContent(".sort-select .select-trigger")).includes("Amount, smallest first"), "select follows header, first press ascending", await p.textContent(".sort-select .select-trigger"));
   await p.close();
 }
 {

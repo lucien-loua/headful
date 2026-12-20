@@ -7,19 +7,298 @@ Screens people use to find one thing among many, then act on it.
 - Text aligns to the start, numbers to the end with `tabular-nums`, and each header aligns with its column.
 - The first column identifies the row: a name people know, not an internal id.
 - Dividers or zebra stripes, not both, and rarely vertical lines. Spacing already makes the columns.
-- Sticky header past one screen. Sticky first column when it scrolls sideways.
+- Sticky header past one screen ([below](#a-header-that-stays)). Sticky first column when it scrolls sideways.
 - Put units in the header ("Weight, kg") and the same number of decimals all the way down.
-- An empty cell is "–" with a reason if there is one. Zero is a value; missing is not.
+- An empty cell is an em dash in the muted colour, with words for screen readers: `<span class="none"><span aria-hidden="true">—</span><span class="visually-hidden">No value</span></span>`. Never blank, "null", "N/A", or 0 for a value nobody knows. Zero is a value; missing is not.
 - Keep one row height. When text is long, truncate it and show it in full in the detail view.
 
-```css
-.table-wrap { overflow-x: auto; }
-thead th { position: sticky; top: 0; background: var(--card); box-shadow: inset 0 -1px var(--border); }
+### Columns that hold still
+
+Columns sized by their content move when the rows arrive, again at each sort, and on every page, and the skeleton has other edges than the rows that replace it. Size them from the header instead: `table-layout: fixed`, a `<col>` per column with its width, and no width on the one column that takes what is left, usually the name. Give text columns their width in `rem`, so they grow with the text size people set. Give each `<col>` the class of its column, so a column that leaves at a narrower width ([Narrow tables](#narrow-tables)) takes its width with it. Text that doesn't fit ends in an ellipsis.
+
+```html
+<table class="data">
+  <colgroup><col class="col-select" style="width: 44px"><col class="col-name"><col class="col-due" style="width: 7.5rem"><col class="col-amount" style="width: 8.75rem"></colgroup>
+  <thead>…</thead>
+  <tbody>…</tbody>
+</table>
 ```
 
-A border on a sticky header stays behind when it scrolls if the table uses `border-collapse: collapse`; the inset shadow doesn't.
+```css
+.data { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; }
+.data .cut { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+```
 
-**Sorting.** A `<button>` in the header, `aria-sort` on the `<th>`, and the arrow visible on the active column only. First click: A to Z for names, newest or largest first for dates and amounts. An inactive header's button hugs its label: take the arrow out of the flow (`display: none`), don't make it transparent, or the hover fill shows an empty slot beside the word. Put the arrow on the side away from the column's alignment (after the label in a start-aligned column, before it in a column of numbers), so sorting grows the button outward and the label stays where it was.
+`separate` borders, because collapsed ones stay behind when cells stick. The ellipsis goes on a span inside the cell, not on the cell, which would clip the focus ring of a checkbox or a button in it.
+
+### A header that stays
+
+A sticky header sticks to the nearest box that scrolls. `overflow-x: auto` on the table's wrapper makes the wrapper that box, even when nothing overflows, so the header leaves with the page. `overflow: clip`, for rounded corners, doesn't; `hidden` does. Let the wrapper scroll sideways only while the table is wider than it (at 400% zoom, with very long names): the header then scrolls away, and the columns that name the row stick instead.
+
+```js
+const wide = new ResizeObserver(() => wrap.toggleAttribute("data-wide", table.offsetWidth > wrap.clientWidth))
+wide.observe(wrap)
+wide.observe(table)
+```
+
+Make the whole `<thead>` sticky, not each `<th>`: one layer above the pinned cells (`z-index: 1` in [Narrow tables](#narrow-tables)) and anything positioned in the rows. Its cells paint an opaque background, or the rows show through. Neither the header nor the pinned column has a shadow at rest: it appears over the first 12px once rows pass under it, tied to the scroll, with no script. The scroll drives two registered numbers, which the shadows read, so they add to the cells' own lines instead of replacing them:
+
+```css
+.table-wrap[data-wide] { overflow-x: auto; overscroll-behavior-x: contain; }
+.data thead { position: sticky; top: var(--top-bar, 0px); z-index: 2; } /* the height of the page's own sticky bar, if any */
+.data th { background: var(--card); box-shadow: inset 0 -1px var(--border); }
+:where(.data th) { position: relative; } /* no weight, so a pinned column's sticky still applies */
+
+@property --stuck { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --scrolled { syntax: "<number>"; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) {
+  .data { view-timeline: --rows block; view-timeline-inset: var(--top-bar, 0px) 0px; animation: stuck linear both; animation-timeline: --rows; animation-range: exit-crossing 0px exit-crossing 12px; }
+  .table-wrap[data-wide] .data { animation: none; } /* the header no longer sticks to the page */
+  .table-wrap[data-wide] { animation: scrolled linear both; animation-timeline: scroll(self inline); animation-range: 0px 12px; }
+}
+@keyframes stuck { to { --stuck: 1; } }
+@keyframes scrolled { to { --scrolled: 1; } }
+.data th::after {
+  content: ""; position: absolute; inset-inline: 0; top: 100%; height: 12px; pointer-events: none; opacity: var(--stuck);
+  background: linear-gradient(color-mix(in oklch, var(--foreground) 6%, transparent), transparent);
+}
+.data .col-name { /* the last pinned column */
+  --edge: inset -1px 0 color-mix(in oklch, var(--border) calc(var(--scrolled) * 100%), transparent), 10px 0 12px -10px rgb(0 0 0 / calc(var(--scrolled) * 12%));
+  box-shadow: var(--edge);
+}
+.data th.col-name { box-shadow: inset 0 -1px var(--border), var(--edge); }
+```
+
+### Sorting
+
+A `<button>` in the header, and `aria-sort` on the `<th>` of the sorted column only. Each press takes one step: ascending, descending, then the order the rows came in. Sort numbers and dates by their value, not their text, and text with `Intl.Collator` and `numeric: true`, so "Item 10" comes after "Item 9". Equal values keep their order, and empty ones go last both ways:
+
+```js
+const NEXT = { none: "ascending", ascending: "descending", descending: "none" }
+const collator = new Intl.Collator(undefined, { numeric: true })
+
+function sortRows(rows, { key, dir }, get) {
+  if (dir === "none") return rows.slice()
+  const sign = dir === "descending" ? -1 : 1
+  return rows.map((row, i) => [row, i]).sort(([a, i], [b, j]) => {
+    const x = get(a, key), y = get(b, key)
+    if (x == null || y == null) return (x == null) - (y == null) || i - j
+    return sign * (typeof x === "number" ? x - y : collator.compare(x, y)) || i - j
+  }).map(([row]) => row)
+}
+```
+
+`get` returns a number for amounts and dates (`Date.parse(row.due)`), the text otherwise, and `null` when there is no value. The sort is state, not the order of the rows on the page: keep `{ key, dir }` with the page's other state and in the URL, and apply it to every response (a refresh, a poll, the next page) before rendering, or the server's order comes back under an arrow that says otherwise. Sorted on the server, it goes in the request.
+
+**One arrow that turns.** Each header has one arrow, on the side away from the column's alignment: after the label in a column of text, before it in a column of numbers, so the label never moves. It fades in pointing up for ascending, turns half a turn for descending, and fades out for none, turning back only once it is hidden. An unsorted header shows it faintly on hover, so the column says it can sort; still under the pointer after the third press, it turns back up as it dims to that hint, which is what the next press will do:
+
+```css
+.sort { display: inline-flex; align-items: center; gap: 4px; }
+.num .sort { flex-direction: row-reverse; }
+.sort .arrow { opacity: 0; transition: opacity 160ms var(--ease-out), rotate 0s 160ms; }
+@media (hover: hover) { th:not([aria-sort]) .sort:hover .arrow { opacity: 0.4; transition: opacity 160ms var(--ease-out), rotate 200ms cubic-bezier(0.65, 0, 0.25, 1); } }
+th[aria-sort] .arrow { opacity: 1; transition: opacity 160ms var(--ease-out), rotate 200ms cubic-bezier(0.65, 0, 0.25, 1); }
+th[aria-sort="descending"] .arrow { rotate: 180deg; }
+```
+
+The arrow is drawn pointing up. Say the new order with `announce()`: "Sorted by Amount, descending".
+
+**The rows slide to their new places.** A sort that reorders forty rows in one frame leaves nobody able to follow a row. Measure, reorder, then play the difference ([animations.md](animations.md#moving-between-layouts)), by row id so rows rendered again from data still match, on the rows that are on screen before and after: 280ms, all landing together, the row that travels furthest drawn on top. A row that wasn't on screen fades in where it lands instead of streaking across the table; a row that ends off screen doesn't animate.
+
+```js
+function glide(tbody, reorder) {
+  const seen = (box) => box.bottom > 0 && box.top < innerHeight
+  const before = new Map([...tbody.rows].map((row) => [row.dataset.id, row.getBoundingClientRect()])) // by id: rows rendered again still match
+  reorder()
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+  for (const row of tbody.rows) {
+    const now = row.getBoundingClientRect(), was = before.get(row.dataset.id)
+    if (!seen(now)) continue
+    if (!was || !seen(was)) {
+      row.animate({ opacity: [0, 1] }, { duration: 200, delay: 80, easing: "cubic-bezier(0.2, 0, 0, 1)", fill: "backwards" })
+      continue
+    }
+    const dy = was.top - now.top
+    if (!dy) continue
+    row.style.zIndex = Math.round(Math.abs(dy))
+    row.animate({ translate: [`0 ${dy}px`, "0 0"] }, { duration: 280, easing: "cubic-bezier(0.65, 0, 0.25, 1)" })
+      .finished.then(() => row.style.zIndex = "", () => {})
+  }
+}
+```
+
+```css
+.data tbody { isolation: isolate; } /* the rows' layers stay under the sticky header (z-index: 0 does it in Chromium only) */
+.data tbody tr { position: relative; } /* so z-index applies; the cells' opaque backgrounds hide the rows they pass */
+```
+
+### Refreshing without losing the rows
+
+The header is there from the first frame. The first load shows skeleton rows in the real columns ([states.md](states.md#skeletons)). After that, a sort, a filter, a page, a poll or a retry keeps the rows on screen: `aria-busy="true"` on the table at once, a 2px line under the header after 300ms that stays at least 500ms (`delayedPending` in [states.md](states.md#loading)), then the new rows in place by key, with the selection, the open rows and the focus found again by key. A table swapped for a spinner loses all of that, and the scroll position with it. With React Query, `placeholderData: keepPreviousData`; `isFetching` is never a reason to unmount the table.
+
+```js
+const setLoading = delayedPending((on) => table.toggleAttribute("data-loading", on))
+async function refresh(load) {
+  table.setAttribute("aria-busy", "true")
+  setLoading(true)
+  try { render(await load()) }
+  catch { showError("Couldn't refresh. Showing the last loaded rows.") } // the old rows stay
+  finally { table.removeAttribute("aria-busy"); setLoading(false) }
+}
+```
+
+```css
+.data[data-loading] th::before { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--primary); animation: busy 1s ease-in-out infinite alternate; }
+@keyframes busy { from { opacity: 0.3; } }
+@media (prefers-reduced-motion: reduce) { .data[data-loading] th::before { animation: none; } }
+```
+
+Nothing to show, or a failure, is one row under the header, inside the table's frame: a cell spanning every column that says why and offers the next step ("No invoices match "zoom". Clear filters"), about five rows tall, or the reason and Retry. A failed refresh puts that row above the rows it couldn't replace.
+
+### Editing cell by cell
+
+A table people edit cell by cell (a budget, prices, permissions) is a grid: one Tab stop, the arrows move from cell to cell, Home and End go to the row's ends, with Ctrl or ⌘ to the grid's corners, Page Up and Page Down by a screen of rows. Enter or F2 edits the cell, or steps into its controls; Escape steps back. That is UI SDK's `createGridFocus` and `createInlineEdit` ([ui-sdk.md](ui-sdk.md)): put `role="grid"` on the table only with them, never without the keys. A list people read, select and open keeps the row gestures [below](#the-gestures-people-already-know).
+
+**The editor moves nothing.** It is laid over the cell, with the cell's font and alignment, and the value stays under it, hidden, so the column, the row and the rows below hold still. Its text starts where the value's did: the inset plus the editor's padding equals the cell's padding (4 + 8 = 12).
+
+```css
+.data td.editing { position: relative; }
+.data td.editing > .value { visibility: hidden; }
+.data td.editing > input {
+  position: absolute; inset: 4px; margin: 0; padding: 0 8px; border: 0; border-radius: 6px;
+  font: inherit; letter-spacing: inherit; text-align: inherit; color: inherit; background: var(--card);
+  box-shadow: inset 0 0 0 2px var(--ring); outline: 2px solid transparent; /* forced colors draw the outline */
+}
+```
+
+Save at once and put the old value back if it fails, with the reason ([states.md](states.md#optimistic-updates)).
+
+**One ring that follows the cell.** Focus moved by the keys shows as one ring drawn over the table, which slides to the next cell in 120ms rather than blinking from one cell to the other. It appears only after a key press, follows the cell when the table scrolls, and gives way to the cells' own outlines in forced colours:
+
+```html
+<div class="table-card"><div class="table-wrap"><table class="data" role="grid">…</table></div><div class="ring" aria-hidden="true"></div></div>
+```
+
+```js
+function followFocus(card, table, wrap) {
+  const ring = card.querySelector(".ring")
+  const place = (cell, glide) => {
+    const c = card.getBoundingClientRect(), r = cell.getBoundingClientRect()
+    ring.style.transition = glide ? "" : "none"
+    Object.assign(ring.style, { translate: `${r.left - c.left}px ${r.top - c.top}px`, width: `${r.width}px`, height: `${r.height}px` })
+  }
+  table.addEventListener("focusin", (e) => {
+    const cell = e.target.closest("td, th")
+    if (cell) place(cell, card.hasAttribute("data-ring"))
+    card.toggleAttribute("data-ring", e.target.matches(":focus-visible"))
+  })
+  table.addEventListener("focusout", (e) => { if (!table.contains(e.relatedTarget)) card.removeAttribute("data-ring") })
+  wrap.addEventListener("scroll", () => { const cell = document.activeElement?.closest("td, th"); if (cell && table.contains(cell)) place(cell, false) })
+}
+```
+
+```css
+.table-card { position: relative; }
+.ring {
+  position: absolute; top: 0; left: 0; z-index: 3; pointer-events: none; opacity: 0;
+  border-radius: 6px; box-shadow: inset 0 0 0 2px var(--ring); background: color-mix(in oklch, var(--ring) 7%, transparent);
+  transition: translate 120ms cubic-bezier(0.2, 0, 0, 1), width 120ms cubic-bezier(0.2, 0, 0, 1), height 120ms cubic-bezier(0.2, 0, 0, 1), opacity 120ms;
+}
+.table-card[data-ring] .ring { opacity: 1; }
+.data :is(td, th):focus { outline: 2px solid transparent; outline-offset: -2px; }
+@media (forced-colors: active) { .ring { display: none; } .data :is(td, th):focus-visible { outline-color: Highlight; } }
+@media (prefers-reduced-motion: reduce) { .ring { transition: none; } }
+```
+
+### Density
+
+Compact 32px rows, default 36, comfortable 48, with the same text and padding: density changes the row, not the type. Registered, the row height eases in 240ms instead of snapping, and the row being read (the one with focus, or the first under the header) holds its place on screen while the rows above it change height. Remember the choice per table with `createPreference` ([navigation.md](navigation.md)).
+
+```css
+@property --row { syntax: "<length>"; inherits: true; initial-value: 36px; }
+.data { --row: 36px; transition: --row 240ms cubic-bezier(0.65, 0, 0.25, 1); }
+.data[data-density="compact"] { --row: 32px; }
+.data[data-density="comfortable"] { --row: 48px; }
+.data td { box-sizing: border-box; height: var(--row); } /* the row's line inside its height */
+@media (prefers-reduced-motion: reduce) { .data { transition: none; } }
+```
+
+```js
+function setDensity(table, name) {
+  const below = table.tHead.getBoundingClientRect().bottom
+  const row = document.activeElement?.closest("tbody tr") ?? [...table.tBodies[0].rows].find((r) => r.getBoundingClientRect().bottom > below)
+  const top = row?.getBoundingClientRect().top
+  table.dataset.density = name
+  getComputedStyle(table).getPropertyValue("--row") // starts the transition now
+  const hold = () => {
+    if (!row) return
+    scrollBy(0, row.getBoundingClientRect().top - top)
+    if (table.getAnimations().some((a) => a.transitionProperty === "--row")) requestAnimationFrame(hold) // only the density's own transition
+  }
+  hold()
+}
+```
+
+### Resizing columns
+
+The divider at the end of a header takes the pointer over 8px, centred on its 1px line, which darkens on hover and thickens while it is dragged. While the pointer is down, a guide runs down the whole table at the column's edge. Columns stop at 64px and 640px. A double-click fits the widest value of the column, its header included, and the arrow keys move the divider by 8px. Widths are saved per table and back before the first paint. A press on the divider is never a sort.
+
+Only the columns with a width get a divider. The one that takes what is left follows them: it narrows when another column widens, down to its own minimum, and past that the table grows wider than its frame and scrolls sideways ([A header that stays](#a-header-that-stays)). With `width: 100%`, a width given to that column would be spread over the others instead.
+
+```html
+<th class="col-amount num"><button class="sort">…</button><span class="resize" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Resize Amount" aria-valuemin="64" aria-valuemax="640"></span></th>
+```
+
+```js
+function resizable(table, { min = 64, max = 640, rest = 192, save } = {}) {
+  const cols = [...table.querySelectorAll("col")]
+  const shown = () => cols.filter((col) => getComputedStyle(col).display !== "none") // a column that left at this width takes nothing
+  const room = () => table.style.minWidth = `${shown().reduce((sum, col) => sum + (parseFloat(col.style.width) || rest), 0)}px` // the others, plus the name's minimum
+  const natural = (i) => Math.max(...[...table.rows].map((row) => { // the widest value: only what holds it, never hidden text
+    const cell = row.cells[i], style = getComputedStyle(cell), text = document.createRange()
+    const parts = [...cell.querySelectorAll(".cut, .sort, .value")].map((part) => { text.selectNodeContents(part); return text.getBoundingClientRect().width })
+    return parts.length ? Math.max(...parts) + parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd) : 0
+  }))
+  new ResizeObserver(room).observe(table.parentElement)
+  for (const handle of table.querySelectorAll(".resize")) {
+    const th = handle.closest("th"), col = cols[th.cellIndex]
+    const set = (width) => {
+      const w = Math.round(Math.min(max, Math.max(min, width)))
+      col.style.width = `${w}px`
+      handle.setAttribute("aria-valuenow", w)
+      room()
+    }
+    let start = null
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault()
+      handle.setPointerCapture(e.pointerId)
+      start = { x: e.clientX, width: th.offsetWidth }
+      table.style.setProperty("--table-height", `${table.offsetHeight}px`)
+      handle.toggleAttribute("data-dragging", true)
+    })
+    handle.addEventListener("pointermove", (e) => { if (start) set(start.width + (e.clientX - start.x) * (getComputedStyle(table).direction === "rtl" ? -1 : 1)) })
+    handle.addEventListener("lostpointercapture", () => { start = null; handle.removeAttribute("data-dragging"); save?.() })
+    handle.addEventListener("click", (e) => e.stopPropagation())
+    handle.addEventListener("dblclick", () => { set(Math.ceil(natural(th.cellIndex))); save?.() })
+    handle.addEventListener("keydown", (e) => {
+      const step = { ArrowLeft: -8, ArrowRight: 8 }[e.key]
+      if (!step) return
+      e.preventDefault()
+      set(th.offsetWidth + step * (getComputedStyle(table).direction === "rtl" ? -1 : 1))
+      save?.()
+    })
+  }
+}
+```
+
+```css
+.data .resize { position: absolute; inset-block: 0; inset-inline-end: -4px; width: 8px; z-index: 1; cursor: col-resize; touch-action: none; }
+.data .resize::after { content: ""; position: absolute; inset-inline-start: 3.5px; top: 25%; bottom: 25%; width: 1px; background: var(--border); transition: background-color 120ms; }
+.data th:hover > .resize::after { background: var(--muted-foreground); }
+.data .resize:is(:hover, :focus-visible, [data-dragging])::after { inset-inline-start: 2.5px; width: 3px; top: 0; bottom: 0; background: var(--ring); }
+.data .resize[data-dragging]::before { content: ""; position: absolute; inset-inline-start: 3px; top: 0; width: 2px; height: var(--table-height); background: var(--ring); pointer-events: none; }
+.data:has(.resize[data-dragging]) { cursor: col-resize; user-select: none; }
+```
 
 ### Narrow tables
 
@@ -50,11 +329,11 @@ A table that fits at 1280px and on a phone can still break at 768px, the width n
 - **If it still has to scroll** (400% zoom, very long names), the columns that identify the row stay put. Sticky cells need an opaque background, or what scrolls shows through them; change the row's colour through a variable, so hover and selection stay opaque too. A sticky column after another one needs that one's width fixed, or the gap between them shows the scrolling cells:
 
 ```css
-.table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+.table-wrap[data-wide] { overflow-x: auto; overscroll-behavior-x: contain; } /* set while the table is wider: A header that stays */
 tr { --row-bg: var(--card); }
 th, td { background: var(--row-bg); }
 tbody tr:hover { --row-bg: color-mix(in oklch, var(--card), var(--foreground) 4%); }
-.col-select, .col-name { position: sticky; z-index: 1; } /* header cells too: thead :is(…) { z-index: 2; } */
+.col-select, .col-name { position: sticky; z-index: 1; } /* header cells too, inside the sticky thead's layer */
 .col-select { inset-inline-start: 0; box-sizing: border-box; width: 44px; min-width: 44px; max-width: 44px; } /* padding inside the 44px */
 .col-name { inset-inline-start: 44px; }
 ```

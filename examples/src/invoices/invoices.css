@@ -33,23 +33,33 @@
 
 /* Table */
 .table-card { container: invoices / inline-size; overflow: clip; }
-.table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+.table-wrap[data-wide] { overflow-x: auto; overscroll-behavior-x: contain; } /* only while the table is wider (larger text): a scrolling frame would stop the header sticking to the page */
+table { table-layout: fixed; width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+/* Columns that hold still: every width set here, the client takes the rest, so sorting, filtering or loading never moves a column */
+col.col-check { width: 44px; }
+col.col-number { width: 5.75rem; }
+col.col-issued { width: 7.25rem; }
+col.col-due { width: 12.5rem; } /* "15 Jan 2026 · 12 days late" on one line */
+col.col-status { width: 6.75rem; }
+col.num { width: 7rem; }
+col.col-menu { width: 52px; }
 th, td { padding: 10px 12px; height: 52px; text-align: start; white-space: nowrap; box-shadow: inset 0 -1px var(--border); }
 tr { --row-bg: var(--card); }
 th, td { background: var(--row-bg); } /* opaque, so the sticky columns hide what scrolls under them */
-thead th { position: sticky; top: 0; height: 44px; padding-block: 0; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
+thead { position: sticky; top: 56px; z-index: 2; } /* under the top bar; one layer above the pinned cells and the rows that slide */
+:where(thead th) { position: relative; } /* holds the shadow; no weight, so the pinned cells stay sticky */
+thead th { height: 44px; padding-block: 0; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
 tbody tr:last-child > * { box-shadow: none; }
 :is([data-slot="checkbox"], ui-checkbox) { vertical-align: middle; }
 .col-check { --check-w: 44px; width: var(--check-w); min-width: var(--check-w); max-width: var(--check-w); padding-inline: 16px 4px; } /* a fixed width: the name sticks right after it */
 .col-menu { width: 52px; padding-inline: 4px 12px; text-align: end; }
 .num { text-align: end; font-variant-numeric: tabular-nums; }
 th.num .sort { flex-direction: row-reverse; }
-.client { white-space: normal; min-width: 12rem; font-weight: 500; }
+.client { white-space: normal; font-weight: 500; }
 .row-meta, .meta-number, .meta-status, .meta-due { display: none; }
 .client-open { color: inherit; text-decoration: none; }
 @media (hover: hover) { tbody tr[data-id]:has(:focus-visible) { --row-bg: color-mix(in oklch, var(--card), var(--foreground) 4%); } } /* the row the keys act on */
-#rows :is(a, ui-checkbox, .btn) { scroll-margin-block: 72px 24px; } /* clear of the sticky top bar when the keys move down */
+#rows :is(a, ui-checkbox, .btn) { scroll-margin-block: 116px 24px; } /* clear of the top bar and the header (56 + 44 + 16) when the keys move up */
 .shortcut-list { display: grid; gap: var(--gap-block); }
 .shortcut-list .group > * { min-height: 40px; }
 .shortcut-list dd { display: flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 0.8125rem; white-space: nowrap; }
@@ -74,11 +84,25 @@ tbody tr:has(:is([data-slot="checkbox"], ui-checkbox)[data-checked]) { --row-bg:
 .col-check, .client { position: sticky; z-index: 1; }
 .col-check { inset-inline-start: 0; }
 .client { inset-inline-start: 44px; } /* = the select column's fixed width */
-thead :is(.col-check, .client) { z-index: 2; }
+/* Their edge, and the header's shadow, come over the first 12px of scroll: the scroll drives two numbers the shadows read */
+@property --stuck { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --scrolled { syntax: "<number>"; inherits: true; initial-value: 0; }
+@supports (animation-timeline: view()) {
+  table { view-timeline: --rows block; view-timeline-inset: 56px 0px; animation: stuck linear both; animation-timeline: --rows; animation-range: exit-crossing 0px exit-crossing 12px; }
+  .table-wrap[data-wide] table { animation: none; } /* a scrolling frame would take the timeline over */
+  .table-wrap[data-wide] { animation: scrolled linear both; animation-timeline: scroll(self inline); animation-range: 0px 12px; }
+}
+@keyframes stuck { to { --stuck: 1; } }
+@keyframes scrolled { to { --scrolled: 1; } }
+thead th::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: 12px; pointer-events: none; opacity: var(--stuck);
+  background: linear-gradient(color-mix(in oklch, var(--foreground) 6%, transparent), transparent); }
+.client { --edge: inset -1px 0 color-mix(in oklch, var(--border) calc(var(--scrolled) * 100%), transparent), 10px 0 12px -10px rgb(0 0 0 / calc(var(--scrolled) * 12%)); box-shadow: inset 0 -1px var(--border), var(--edge); }
+tbody tr:last-child > .client { box-shadow: var(--edge); }
 
 /* Columns leave by importance as the table, not the window, narrows */
 @container invoices (max-width: 959px) {
-  .col-issued { display: none; }
+  .col-issued { display: none; } /* the <col> too: it takes its width with it */
+  col.col-due { width: 7.5rem; } /* "late" goes under the date */
   .col-due .late { display: block; font-size: 0.8125rem; line-height: 1.3; }
   .col-due .late .sep { display: none; }
 }
@@ -89,7 +113,6 @@ thead :is(.col-check, .client) { z-index: 2; }
 @container invoices (max-width: 639px) {
   .col-due, .col-status { display: none; }
   .meta-number, .meta-status, .meta-due { display: inline; }
-  .client { min-width: 0; }
   td { height: 64px; }
   th, td { padding-inline: 8px; }
   .col-check { padding-inline: 16px 0; } /* the same inset as the totals above */
@@ -98,10 +121,14 @@ thead :is(.col-check, .client) { z-index: 2; }
 
 .sort { display: inline-flex; align-items: center; gap: 4px; margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }
 .sort:hover { color: var(--foreground); background: var(--accent); }
-.sort svg { display: none; } /* out of the flow, not transparent: the hover fill hugs the label */
 [aria-sort] .sort { color: var(--foreground); }
-[aria-sort] .sort svg { display: block; }
-[aria-sort="ascending"] .sort svg { rotate: 180deg; }
+/* One arrow that turns: up for ascending, half a turn for descending, gone for none, turning back only once hidden; faint on hover, saying the column sorts */
+.sort .arrow { flex: none; opacity: 0; transition: opacity 160ms var(--ease-out), rotate 0s 160ms; }
+@media (hover: hover) { th:not([aria-sort]) .sort:hover .arrow { opacity: 0.4; transition: opacity 160ms var(--ease-out), rotate 200ms cubic-bezier(0.65, 0, 0.25, 1); } }
+th[aria-sort] .arrow { opacity: 1; transition: opacity 160ms var(--ease-out), rotate 200ms cubic-bezier(0.65, 0, 0.25, 1); }
+th[aria-sort="descending"] .arrow { rotate: 180deg; }
+#rows { isolation: isolate; } /* the rows that slide stay under the sticky header */
+#rows tr { position: relative; } /* so the one travelling furthest can go on top */
 
 .status { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
 .status[data-status="paid"] { color: var(--success); }

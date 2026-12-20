@@ -36,6 +36,45 @@ ok(sk2.visible != null && sk2.data - sk2.visible >= 395, "a 700ms load shows the
 ok((await p.$$eval("#rows tr[data-id]", (t) => t.length)) === 14, "loaded");
 ok((await rows()).length === 14, "14 rows", (await rows()).length);
 ok((await rows())[0] === "1061", "sorted by issued desc", (await rows())[0]);
+ok(await p.$$eval("th[aria-sort]", (t) => t.length) === 0, "the order they come in: no header says it sorts");
+
+// Columns that hold still, and a header that stays under the top bar
+const widths = () => p.$$eval("#table thead th", (t) => t.map((th) => Math.round(th.getBoundingClientRect().width)));
+const full = await widths();
+ok(full[0] === 44 && full[2] === 92 && full[4] === 200 && full[6] === 112, "fixed widths in rem, the client takes the rest", full.join());
+await p.fill("#search", "zzz"); await p.waitForTimeout(100);
+ok((await widths()).join() === full.join(), "an empty result moves no column", (await widths()).join());
+await p.fill("#search", ""); await p.waitForTimeout(100);
+ok(await p.$eval(".table-wrap", (w) => !w.hasAttribute("data-wide") && getComputedStyle(w).overflowX === "visible"), "a table that fits: no scrolling frame");
+await p.evaluate(() => scrollTo(0, document.querySelector("#table").getBoundingClientRect().top + scrollY + 200)); await p.waitForTimeout(100);
+const head = await p.evaluate(() => ({ top: Math.round(document.querySelector("#table thead").getBoundingClientRect().top), shadow: getComputedStyle(document.querySelector("#table th"), "::after").opacity }));
+ok(head.top === 56 && head.shadow === "1", "the header sticks under the top bar, with its shadow once rows pass under it", JSON.stringify(head));
+const covered = await p.evaluate(() => {
+  document.querySelector('th[data-sort="amount"] button').click()
+  const anims = document.getAnimations().filter((a) => a.effect?.target?.closest?.("#rows") && a.effect.getKeyframes().some((k) => k.translate))
+  anims.forEach((a) => a.pause())
+  const box = document.querySelector("#table thead").getBoundingClientRect(), x = box.left + 400, y = box.top + box.height / 2
+  let under = 0, leaks = 0
+  for (let t = 0; t <= 280; t += 10) {
+    anims.forEach((a) => a.currentTime = t)
+    under += anims.filter((a) => { const r = a.effect.target.getBoundingClientRect(); return r.top < y && r.bottom > y }).length
+    if (!document.elementFromPoint(x, y)?.closest("thead")) leaks++
+  }
+  anims.forEach((a) => a.finish())
+  return { moving: anims.length, under, leaks }
+});
+ok(covered.moving > 0 && covered.under > 0 && covered.leaks === 0, "the rows slide to their places, under the header", JSON.stringify(covered));
+await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100);
+
+// Each press takes one step: ascending, descending, then the order they came in
+const amounts = () => p.$$eval("#rows tr[data-id] td.num", (t) => t.map((td) => td.textContent));
+const arrow = () => p.$eval('th[data-sort="amount"]', (th) => ({ sort: th.getAttribute("aria-sort"), rotate: getComputedStyle(th.querySelector(".arrow")).rotate }));
+ok((await arrow()).sort === "ascending" && ["none", "0deg"].includes((await arrow()).rotate), "first press: ascending, the arrow points up", JSON.stringify(await arrow()));
+ok(new URL(p.url()).searchParams.get("dir") === "asc", "in the URL", p.url());
+await p.click('th[data-sort="amount"] button'); await p.waitForTimeout(400);
+ok((await arrow()).sort === "descending" && (await arrow()).rotate === "180deg", "second press: descending, a half turn", JSON.stringify(await arrow()));
+await p.click('th[data-sort="amount"] button'); await p.waitForTimeout(400);
+ok((await arrow()).sort === null && (await rows())[0] === "1061" && !new URL(p.url()).searchParams.has("sort"), "third press: back to the order they came in", (await rows())[0] + " " + p.url());
 
 // Search, accents and spaces forgiven, URL
 await p.fill("#search", "  KESTREL ");
@@ -83,7 +122,9 @@ await p.click('[data-clear="status"]');
 ok((await rows()).length === 14, "clear all");
 
 // Selection and bulk
-await p.click('th[data-sort="issued"] button');
+await p.click('th[data-sort="issued"] button'); // oldest first
+await p.click('th[data-sort="issued"] button'); // newest first
+ok((await rows())[0] === "1061", "issued, newest first: second press", (await rows())[0]);
 const boxes = await p.$$("#rows [data-slot=checkbox]");
 await boxes[0].click();
 await boxes[3].click({ modifiers: ["Shift"] });
