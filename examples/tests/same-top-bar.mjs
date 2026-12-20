@@ -4,7 +4,7 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
   const b = await type.launch(); let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; if (!c) console.log("FAIL", name, m) };
   for (const width of [1440, 1280, 1024, 768, 375]) {
     const seen = [];
-    for (const page of ["", "invoices/", "settings/", "stories/", "stories/?story=kiln", "event/"]) {
+    for (const page of ["", "invoices/", "settings/", "stories/", "stories/?story=kiln", "event/", "reminders/", "wallet/", "music/", "music/?album=kiln"]) {
       const p = await b.newPage({ viewport: { width, height: 800 } });
       await p.goto("http://localhost:8771/" + page); await p.waitForTimeout(400);
       const m = await p.evaluate(() => {

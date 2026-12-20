@@ -4,7 +4,7 @@
    An element that must keep its place while hidden says so with !important */
 [hidden]:not([hidden="until-found"]) { display: none !important; }
 
-/* Shared by the four examples: tokens for both themes, base type, and the look of the UI SDK parts they use.
+/* Shared by the examples: tokens for both themes, base type, and the look of the UI SDK parts they use.
    UI SDK brings the behaviour; everything here is the look. */
 
 :root {

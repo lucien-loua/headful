@@ -1,0 +1,117 @@
+/* ---------- The library ---------- */
+
+.albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: var(--gap-block) var(--pad-box); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .albums { grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); } }
+.album-link { display: grid; gap: 2px; color: inherit; text-decoration: none; transition: scale 160ms var(--ease-out); }
+.album-link:active { scale: 0.97; }
+.album-link b { margin-top: 6px; overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.album-link span { color: var(--muted-foreground); font-size: 0.875rem; }
+/* A cover: square, its edge a hairline drawn over the picture */
+.cover { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 10px; outline: var(--hairline) solid rgb(0 0 0 / 10%); outline-offset: calc(-1 * var(--hairline)); }
+.dark .cover { outline-color: rgb(255 255 255 / 12%); }
+.album-skeleton { aspect-ratio: 1; border-radius: 10px; background: var(--muted); animation: still-hidden 0s 300ms both; }
+.empty { padding: 32px 16px; text-align: center; color: var(--muted-foreground); }
+
+/* ---------- One album ---------- */
+
+.album { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap-block); }
+.album-head { display: grid; justify-items: center; gap: var(--gap-block); text-align: center; }
+.album-cover { width: min(15rem, 70vw); box-shadow: 0 16px 40px -12px rgb(0 0 0 / 35%); }
+.album-head h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+.album-head h1:focus { outline: none; }
+.album-artist { font-size: 1.25rem; color: var(--primary); }
+.album-actions { display: flex; justify-content: center; gap: var(--gap-attached); margin-top: var(--pad-box); }
+.album-actions .btn { min-width: 8.5rem; min-height: 44px; color: var(--primary); font-weight: 600; }
+@media (min-width: 640px) {
+  .album-head { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: end; text-align: start; }
+  .album-actions { justify-content: start; }
+}
+
+.tracks { margin: 0; padding: 0; overflow: clip; list-style: none; }
+.tracks li + li { box-shadow: inset 0 var(--hairline) var(--border); }
+.track { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; border: 0; background: none; text-align: start; cursor: pointer; }
+.track:focus-visible { outline-offset: -3px; border-radius: var(--radius-lg); }
+.track:active { background: var(--accent-pressed); }
+@media (hover: hover) { .track:hover { background: var(--accent); } }
+.track-number { flex: none; width: 1.5rem; color: var(--muted-foreground); text-align: center; font-variant-numeric: tabular-nums; }
+.track-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-time { color: var(--muted-foreground); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.track[aria-current] .track-title { color: var(--primary); font-weight: 600; }
+/* Three bars stand in for the number of the track that is on: they move only while it plays */
+.levels { display: flex; align-items: end; justify-content: center; gap: 2px; height: 14px; }
+.levels i { width: 3px; height: 100%; border-radius: 2px; background: var(--primary); transform-origin: bottom; scale: 1 0.3; }
+body[data-playing] .levels i { animation: level 900ms ease-in-out infinite alternate; }
+.levels i:nth-child(2) { animation-delay: -600ms; } .levels i:nth-child(3) { animation-delay: -300ms; }
+@keyframes level { from { scale: 1 0.25; } to { scale: 1 1; } }
+
+/* ---------- The mini player: a material over the page ---------- */
+
+.mini {
+  position: fixed; z-index: var(--z-sticky); inset: auto 0 max(12px, env(safe-area-inset-bottom)); margin-inline: auto;
+  display: flex; align-items: center; gap: 4px; width: min(560px, 100% - 24px); padding: 8px;
+  border-radius: 18px; background: color-mix(in oklab, var(--card) 72%, transparent); box-shadow: var(--shadow-lg);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  transition: translate 500ms var(--spring), opacity 200ms ease;
+}
+@starting-style { .mini { translate: 0 120%; opacity: 0; } }
+.mini > ui-drawer-trigger { display: contents; }
+.mini-open { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: none; text-align: start; cursor: pointer; }
+.mini-open .cover { flex: none; width: 44px; border-radius: 8px; }
+.mini-text { display: grid; min-width: 0; line-height: 1.3; }
+.mini-text > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-text b { font-weight: 600; }
+.mini-text span { font-size: 0.8125rem; color: var(--muted-foreground); }
+/* Room for the player at the end of the page, and the other floating things step over it */
+body:has(.mini:not([hidden])) .page { padding-bottom: 160px; }
+@media (max-width: 900px) { body:has(.mini:not([hidden])) .states-pill { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px); } }
+@media (max-width: 1300px) { body:has(.mini:not([hidden])) [data-slot="toast-region"] { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 72px); } }
+
+.control { display: grid; flex: none; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: scale 250ms var(--spring-bouncy), background-color 150ms ease; }
+.control:active { scale: 0.85; background: var(--accent-pressed); }
+.play-button .i-pause, .play-button[data-on] .i-play { display: none; }
+.play-button[data-on] .i-pause { display: inline; }
+.play-button .i-play { translate: 1px 0; } /* a triangle looks centred a little to the right */
+
+/* ---------- Now playing: a sheet, dark in both themes, tinted by the cover ---------- */
+
+[data-slot="drawer-content"].player {
+  color-scheme: dark; color: #fff;
+  --foreground: #fff; --primary: #fff; --ring: #fff;
+  display: flex; flex-direction: column; gap: 20px; box-sizing: border-box; width: min(430px, 100%); max-height: calc(100dvh - max(12px, env(safe-area-inset-top)));
+  margin-inline: auto; padding: 0 28px max(28px, env(safe-area-inset-bottom)); overflow-y: auto; border: 0;
+  border-radius: 28px 28px 0 0; box-shadow: var(--shadow-lg);
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--album, #555) 62%, #111), color-mix(in oklab, var(--album, #555) 14%, #111));
+}
+[data-slot="drawer-backdrop"] { position: fixed; inset: 0; background: rgb(0 0 0 / 45%); }
+.grabber { position: relative; flex: none; align-self: center; width: 36px; height: 5px; margin-top: 8px; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 40%); cursor: pointer; }
+.grabber::before { content: ""; position: absolute; inset: -16px -40px; }
+/* The art gives way first on a short window, so the controls stay on screen. Paused, it draws back */
+.art { display: grid; place-items: center; }
+.art .cover { width: min(100%, max(8rem, 100dvh - 25rem)); border-radius: 14px; box-shadow: 0 24px 48px -16px rgb(0 0 0 / 60%); scale: 0.82; transition: scale 500ms var(--spring-bouncy); }
+body[data-playing] .art .cover { scale: 1; }
+.now-text { display: grid; min-width: 0; }
+.now-text [data-slot="drawer-title"] { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.375rem; font-weight: 700; letter-spacing: -0.015em; }
+.now-text [data-slot="drawer-description"] { display: block; font-size: 1.125rem; color: rgb(255 255 255 / 72%); }
+
+/* A bar that thickens while it is held, with no thumb to aim at: the whole bar is the control */
+.bar { display: block; }
+.bar [data-slot="slider-control"] { display: flex; align-items: center; height: 28px; cursor: pointer; touch-action: none; }
+.bar [data-slot="slider-track"] { position: relative; width: 100%; height: 7px; border-radius: 999px; background: rgb(255 255 255 / 26%); overflow: clip; transition: height 250ms var(--spring), margin 250ms var(--spring); }
+.bar [data-slot="slider-indicator"] { background: rgb(255 255 255 / 70%); }
+.bar [data-slot="slider-control"]:active [data-slot="slider-track"], .bar[data-dragging] [data-slot="slider-track"] { height: 13px; margin-inline: -4px; width: calc(100% + 8px); }
+.bar [data-slot="slider-control"]:active [data-slot="slider-indicator"], .bar[data-dragging] [data-slot="slider-indicator"] { background: #fff; }
+.bar [data-slot="slider-thumb"] { width: 1px; height: 100%; opacity: 0; }
+.bar:has(input:focus-visible) [data-slot="slider-track"] { outline: 2px solid #fff; outline-offset: 3px; }
+.times { display: flex; justify-content: space-between; margin-top: -2px; font-size: 0.75rem; font-weight: 500; color: rgb(255 255 255 / 65%); }
+.transport { display: flex; justify-content: center; align-items: center; gap: 36px; }
+.transport .control { min-width: 64px; min-height: 64px; }
+.volume { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; color: rgb(255 255 255 / 72%); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mini, .art .cover, .control, .bar [data-slot="slider-track"], .album-link { transition: none; }
+  .art .cover { scale: 1; }
+  .control:active, .album-link:active { scale: 1; }
+  body[data-playing] .levels i { animation: none; scale: 1 0.7; }
+}
+@media (prefers-reduced-transparency: reduce) { .mini { background: var(--card); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (forced-colors: active) { .mini, .player { border: 1px solid CanvasText; } .bar [data-slot="slider-indicator"] { background: Highlight; forced-color-adjust: none; } }

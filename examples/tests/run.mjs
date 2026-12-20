@@ -32,6 +32,9 @@ const suites = {
   stories: "list to article and back, Back during the opening, states",
   stepper: "the ticket quantity: one control, no press, hit area",
   event: "choosing, reserving, the ticket, cancelling, sold out, failures",
+  reminders: { about: "lists, ticking, swipe to delete, adding, states", engines: true },
+  wallet: { about: "a card out of the stack and back, freeze, top-up, states", engines: true },
+  music: { about: "library to album, the mini player, the sheet and its bar, states", engines: true },
   // The skill's snippets, read from its markdown and run as written (tests/skill/)
   "skill/corners": "surfaces.md: card corners, footers, descriptions, row controls, banners",
   "skill/layout": "layout-and-theme.md: spacing, one container, groups, what the page hides",

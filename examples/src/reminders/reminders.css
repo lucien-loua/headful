@@ -1,0 +1,118 @@
+/* Each list has its colour: on its tile, its title, its checks. Dark enough in light, light enough in dark, to be read */
+[data-tint="blue"] { --tint: light-dark(#0066cc, #4da3ff); }
+[data-tint="green"] { --tint: light-dark(#1a7f37, #30d158); }
+[data-tint="orange"] { --tint: light-dark(#b35300, #ff9f0a); }
+[data-tint="purple"] { --tint: light-dark(#8936b8, #cf8cf5); }
+
+.layout { display: grid; gap: var(--gap-section); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) { .layout { grid-template-columns: 17rem minmax(0, 1fr); gap: var(--gap-block); align-items: start; } }
+.layout > nav { min-width: 0; }
+@media (min-width: 768px) { .layout > nav { position: sticky; top: 80px; } }
+
+/* ---------- The lists, as tiles ---------- */
+
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--gap-attached); margin: 0; padding: 0; list-style: none; }
+.tile {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 4px; padding: 12px;
+  border-radius: var(--radius-lg); background: var(--card); color: inherit; text-decoration: none;
+  transition: scale 120ms var(--ease-out), background-color 150ms ease;
+}
+.tile:active { scale: 0.97; }
+.tile-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--tint); color: light-dark(#fff, #000); }
+.tile-count { justify-self: end; font-size: 1.75rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.tile-name { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-weight: 600; font-size: 0.9375rem; }
+/* The list on show is filled with its colour */
+.tile[aria-current] { background: var(--tint); color: light-dark(#fff, #000); }
+.tile[aria-current] .tile-icon { background: light-dark(#fff, #000); color: var(--tint); }
+.tile[aria-current] .tile-name { color: inherit; }
+
+/* ---------- The list ---------- */
+
+.list { min-width: 0; }
+.list .section-title { color: var(--tint); }
+.list .section-title:focus { outline: none; }
+.sheet-list { overflow: clip; }
+.rows { margin: 0; padding: 0; list-style: none; }
+
+/* A row leaves by folding shut: its grid row goes to 0fr */
+.row { position: relative; display: grid; grid-template-rows: 1fr; transition: grid-template-rows 280ms var(--ease-out), opacity 200ms ease; }
+.row[data-leaving] { grid-template-rows: 0fr; opacity: 0; }
+.row[data-entering] { grid-template-rows: 0fr; opacity: 0; }
+.row-clip { position: relative; min-height: 0; overflow: clip; }
+.row-front {
+  position: relative; display: flex; align-items: start; gap: 12px; min-height: 52px; padding: 14px 8px 14px 16px;
+  background: var(--card); touch-action: pan-y;
+  translate: var(--swipe-x, 0px) 0; transition: translate 350ms var(--spring);
+}
+.row[data-swiping] .row-front { transition: none; } /* under the finger, no easing */
+/* The line starts where the text does, as in a system list */
+.row + .row .row-front::before, .rows:not(:empty) ~ .add::before { content: ""; position: absolute; top: 0; right: 0; left: 50px; height: var(--hairline); background: var(--border); }
+.row-text { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.row-title { overflow-wrap: anywhere; font-size: 1rem; line-height: 1.375; }
+.row-note { font-size: 0.8125rem; color: var(--muted-foreground); overflow-wrap: anywhere; }
+.row-flag { flex: none; margin-top: 3px; color: light-dark(#b35300, #ff9f0a); }
+.row-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 0.8125rem; color: var(--destructive); }
+.row-failed button { position: relative; min-height: 24px; padding: 0; border: 0; background: none; color: var(--primary); font-weight: 600; cursor: pointer; }
+.row-failed button::before { content: ""; position: absolute; inset: -8px; }
+.done-row .row-title { color: var(--muted-foreground); }
+
+/* The check: a ring that fills with the list's colour, a dot inside, as Reminders draws it */
+.check:is([data-slot="checkbox"], ui-checkbox) { width: 22px; height: 22px; margin-block: 0; border-radius: 50%; border: 1.5px solid var(--input); background: none; transition: scale 200ms var(--spring-bouncy), border-color 150ms ease; }
+.check:is([data-slot="checkbox"], ui-checkbox):active { scale: 0.88; }
+.check:is([data-slot="checkbox"], ui-checkbox)[data-checked] { border-color: var(--tint); background: none; }
+.check::after { content: ""; position: absolute; inset: 2px; border-radius: 50%; background: var(--tint); scale: 0; transition: scale 250ms var(--spring-bouncy); }
+.check[data-checked]::after { scale: 1; }
+
+/* The row's menu: there when the pointer or the keyboard is on the row; under a finger, always */
+.row-front > ui-menu { flex: none; }
+.row-more { width: 32px; min-height: 32px; margin-block: -5px; color: var(--muted-foreground); }
+.row-more.btn.icon-btn { width: 32px; }
+.row-more.btn::before { content: ""; position: absolute; inset: -4px; }
+@media (hover: hover) and (pointer: fine) {
+  .row-more { opacity: 0; }
+  .row:is(:hover, :focus-within) .row-more, .row-more[data-open] { opacity: 1; }
+}
+
+/* Behind the row, shown as it is swiped away; the red fills whatever the finger opens */
+.row-actions { position: absolute; inset-block: 0; inset-inline-end: 0; width: 88px; display: flex; }
+.row-delete { flex: 1; border: 0; padding: 0; background: none; color: #fff; font-weight: 600; cursor: pointer; }
+.row-delete:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.row[data-swipe] .row-clip { background: #d70015; }
+[data-full] .row-actions { inset-inline-end: calc(-1 * var(--swipe-x) - 88px); } /* letting go will delete: the word follows the row */
+
+.add { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; }
+.add-button { position: relative; flex: none; display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: var(--tint); color: light-dark(#fff, #000); cursor: pointer; }
+.add-button::before { content: ""; position: absolute; inset: -11px; }
+.add input { flex: 1; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; outline: none; font-size: 1rem; }
+.add input::placeholder { color: var(--muted-foreground); }
+.add:has(input:focus-visible) { box-shadow: inset 0 0 0 2px var(--tint); border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+
+.all-done { padding: 32px 16px; text-align: center; color: var(--muted-foreground); }
+
+.completed { margin-top: var(--gap-attached); }
+.completed-toggle { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 0; background: none; color: var(--muted-foreground); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+.completed-toggle svg { transition: rotate 250ms var(--spring); }
+.completed-toggle[data-open] svg { rotate: 90deg; }
+ui-collapsible-panel[data-slot="collapsible-panel"] { display: block; overflow: clip; height: var(--collapsible-panel-height); transition: height 250ms var(--ease-out); }
+ui-collapsible-panel[data-slot="collapsible-panel"]:is([data-starting-style], [data-ending-style]) { height: 0; }
+/* The panel clips what it has not opened yet. It is wider than the card by 8px a side, so it never clips the card's edge or shadow */
+ui-collapsible-panel[data-slot="collapsible-panel"] { margin: -2px -8px -8px; }
+.completed-room { padding: 2px 8px 8px; }
+#done-rows { overflow: clip; }
+
+.hint { margin-top: var(--gap-attached); padding-inline: 16px; font-size: 0.8125rem; }
+@media not (pointer: coarse) { .hint { display: none; } }
+
+/* Grey rows while the lists load, shown only if it takes over 300ms */
+.row-skeleton { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 16px; animation: still-hidden 0s 300ms both; }
+.row-skeleton span:first-child { width: 22px; height: 22px; border-radius: 50%; background: var(--muted); }
+.row-skeleton span:last-child { width: 55%; height: 12px; border-radius: 6px; background: var(--muted); }
+.row-skeleton:nth-child(2) span:last-child { width: 40%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .row { transition: opacity 200ms ease; }
+  .row-front { transition: none; }
+  .tile:active, .check:active { scale: 1; }
+  .check::after, .completed-toggle svg, ui-collapsible-panel[data-slot="collapsible-panel"] { transition: none; }
+}
+@media (forced-colors: active) { .check[data-checked]::after { background: Highlight; forced-color-adjust: none; } .tile[aria-current] { outline: 2px solid Highlight; } }
