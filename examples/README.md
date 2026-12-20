@@ -23,6 +23,19 @@ bun run build     # into dist/, with relative paths: serve it from any folder
 bun run preview   # serves dist/
 ```
 
+## Test them
+
+Each page has a browser suite in `tests/`, run in Chromium and WebKit with [Playwright](https://playwright.dev). The suites check what people see and do: what shows on screen, where focus goes, what a failed request leaves behind, the distances that make a corner look right.
+
+```bash
+bunx playwright install chromium webkit   # once
+bun run test                              # build, then every suite
+node tests/run.mjs event stepper          # only some suites, after a build
+CLASSIC=1 bun run test                    # also with classic scrollbars, in an off-screen Chromium window
+```
+
+The runner serves `dist/` on port 8771 (or uses a server already there) and fails a suite that prints a `FAIL` line. Screenshots go to `tests/shots/`, which git ignores.
+
 ## How they are made
 
 ```
@@ -35,6 +48,9 @@ src/
     carry.js            moves an element from one page state to the next (view transitions)
   invoices/  settings/  stories/  event/
     index.html  <page>.css  <page>.js
+tests/
+  run.mjs               runs every suite, or the ones named
+  <page>.mjs            one browser suite per page or rule
 public/
   theme.js              runs before the page paints, so a dark theme never flashes light
   pictures/             illustrations, drawn as SVG
