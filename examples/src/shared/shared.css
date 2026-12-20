@@ -574,6 +574,7 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 
   /* Menus and lists read as the system's: 44px rows, text at body size */
   :is([data-slot="menu-content"], [data-slot="select-content"]) { min-width: 15rem; padding: 6px; }
+  [data-slot="select-content"] { min-width: max(15rem, var(--anchor-width, 0px)); } /* a list as wide as the field it opens from, never narrower */
   :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="select-item"]) { min-height: 44px; padding-inline: 12px; border-radius: 8px; font-size: 1rem; } /* 14 − 6 */
   [data-slot="menu-separator"] { margin: 6px -6px; }
   [data-slot="menu-group-label"] { padding: 8px 12px 4px; font-size: 0.8125rem; }
@@ -588,6 +589,17 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 [data-slot="dialog-content"][data-presentation="sheet"] { --pad-end: max(16px, env(safe-area-inset-bottom)); }
 [data-slot="dialog-content"][data-presentation="sheet"]::before {
   content: ""; position: absolute; z-index: 2; top: 6px; left: 50%; translate: -50% 0;
+  width: 36px; height: 5px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 22%, transparent); pointer-events: none;
+}
+/* A select's list is a sheet too on a phone (presentation="auto"): the same grabber and corners, the rows clear of the home indicator */
+[data-slot="select-content"][data-presentation="sheet"] {
+  width: 100%; min-width: 0; max-height: calc(var(--available-height, 100dvh) - max(16px, env(safe-area-inset-top)));
+  padding: 20px 8px max(8px, env(safe-area-inset-bottom)); border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+  transition: none; /* UI SDK slides it with translate */
+}
+[data-slot="select-content"][data-presentation="sheet"]:is([data-starting-style], [data-ending-style]) { opacity: 1; scale: 1; }
+[data-slot="select-content"][data-presentation="sheet"]::before {
+  content: ""; position: absolute; top: 6px; left: 50%; translate: -50% 0;
   width: 36px; height: 5px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 22%, transparent); pointer-events: none;
 }
 /* Close: a filled circle in the corner, 16px from the top and the side, 44px to hit */

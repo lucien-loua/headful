@@ -50,6 +50,15 @@ thead { position: sticky; top: 56px; z-index: 2; } /* under the top bar; one lay
 :where(thead th) { position: relative; } /* holds the shadow; no weight, so the pinned cells stay sticky */
 thead th { height: 44px; padding-block: 0; font-size: 0.8125rem; font-weight: 500; color: var(--muted-foreground); }
 tbody tr:last-child > * { box-shadow: none; }
+/* The foot stays on screen while rows run under it, as the head does at the top: the count, and what the shown invoices add up to */
+tfoot { position: sticky; bottom: 0; z-index: 2; }
+:where(tfoot td) { position: relative; } /* holds the shadow, as the head's cells do */
+tfoot td { height: 44px; padding-block: 0; font-size: 0.8125rem; color: var(--muted-foreground); box-shadow: inset 0 var(--hairline) var(--border); }
+tfoot .client { font-weight: 400; box-shadow: inset 0 var(--hairline) var(--border), var(--column-edge); }
+tfoot .num { font-size: 0.875rem; font-weight: 600; color: var(--foreground); }
+tfoot:has(#result-count:empty) { display: none; } /* nothing to count: no invoices yet */
+/* The states pill floats above the foot, not over the count */
+.states-pill { bottom: calc(44px + max(12px, env(safe-area-inset-bottom))); }
 :is([data-slot="checkbox"], ui-checkbox) { vertical-align: middle; }
 .col-check { --check-w: 44px; width: var(--check-w); min-width: var(--check-w); max-width: var(--check-w); padding-inline: 16px 4px; } /* a fixed width: the name sticks right after it */
 .col-menu { width: 52px; padding-inline: 4px 12px; text-align: end; }
@@ -87,15 +96,20 @@ tbody tr:has(:is([data-slot="checkbox"], ui-checkbox)[data-checked]) { --row-bg:
 /* Their edge, and the header's shadow, come over the first 12px of scroll: the scroll drives two numbers the shadows read */
 @property --stuck { syntax: "<number>"; inherits: true; initial-value: 0; }
 @property --scrolled { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --foot-stuck { syntax: "<number>"; inherits: true; initial-value: 0; }
 @supports (animation-timeline: view()) {
-  table { view-timeline: --rows block; view-timeline-inset: 56px 0px; animation: stuck linear both; animation-timeline: --rows; animation-range: exit-crossing 0px exit-crossing 12px; }
+  table { view-timeline: --rows block; view-timeline-inset: 56px 0px; animation: stuck linear both, foot-stuck linear both; animation-timeline: --rows, --rows;
+    animation-range: exit-crossing 0px exit-crossing 12px, entry-crossing calc(100% - 12px) entry-crossing 100%; } /* the foot is stuck until the table's end comes up */
   .table-wrap[data-wide] table { animation: none; } /* a scrolling frame would take the timeline over */
   .table-wrap[data-wide] { animation: scrolled linear both; animation-timeline: scroll(self inline); animation-range: 0px 12px; }
 }
 @keyframes stuck { to { --stuck: 1; } }
+@keyframes foot-stuck { from { --foot-stuck: 1; } to { --foot-stuck: 0; } }
 @keyframes scrolled { to { --scrolled: 1; } }
 thead th::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: 12px; pointer-events: none; opacity: var(--stuck);
   background: linear-gradient(color-mix(in oklch, var(--foreground) 6%, transparent), transparent); }
+tfoot td::after { content: ""; position: absolute; inset-inline: 0; bottom: 100%; height: 12px; pointer-events: none; opacity: var(--foot-stuck);
+  background: linear-gradient(to top, color-mix(in oklch, var(--foreground) 6%, transparent), transparent); }
 .client { --column-edge: inset calc(-1 * var(--hairline)) 0 color-mix(in oklch, var(--border) calc(var(--scrolled) * 100%), transparent), 10px 0 12px -10px rgb(0 0 0 / calc(var(--scrolled) * 12%)); box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border), var(--column-edge); } /* the row's line, as thin as every other cell's */
 tbody tr:last-child > .client { box-shadow: var(--column-edge); }
 
@@ -117,6 +131,13 @@ tbody tr:last-child > .client { box-shadow: var(--column-edge); }
   th, td { padding-inline: 8px; }
   .col-check { padding-inline: 16px 0; } /* the same inset as the totals above */
   .col-menu { padding-inline: 0 8px; }
+}
+/* On a phone, as in Mail: no boxes on every row. Each row's menu still marks it as paid */
+@container invoices (max-width: 639px) {
+  @media (pointer: coarse) {
+    .col-check { display: none; } /* the <col> too */
+    .client { inset-inline-start: 0; padding-inline-start: 16px; } /* takes the boxes' place, and their inset */
+  }
 }
 
 .sort { display: inline-flex; align-items: center; gap: 4px; margin-inline: -8px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; font: inherit; color: inherit; cursor: pointer; }

@@ -185,6 +185,33 @@ await p.click("#retry"); await p.waitForTimeout(1500);
 ok((await rows()).length === 14, "retry loads");
 ok(await p.evaluate(() => document.activeElement.id) === "table", "focus after retry");
 
+// The foot: stuck to the bottom while rows run under it, the count and what the shown invoices add up to
+await p.goto(U); await p.waitForSelector("#rows tr[data-id]");
+await p.setViewportSize({ width: 1280, height: 600 });
+const foot = () => p.evaluate(() => { const f = document.querySelector("tfoot"), r = f.getBoundingClientRect(); return { bottom: Math.round(r.bottom), shadow: +getComputedStyle(f.querySelector("td")).getPropertyValue("--foot-stuck"), count: document.querySelector("#result-count").textContent, total: document.querySelector("#shown-total").textContent } });
+await p.evaluate(() => scrollTo(0, 300)); await p.waitForTimeout(200);
+let f = await foot();
+ok(f.bottom === 600 && f.shadow === 1, "mid-table, the foot sits on the bottom edge with its shadow", JSON.stringify(f));
+const sum = await p.evaluate(() => new Intl.NumberFormat(undefined, { style: "currency", currency: "EUR" }).format([...document.querySelectorAll("#rows tr[data-id] td.num")].reduce((t, td) => t + Number(td.textContent.replace(/[^\d,.-]/g, "").replace(/,(?=\d{3})/g, "").replace(",", ".")), 0)));
+ok(f.count === "14 invoices" && f.total === sum, "the foot counts the rows and adds up their amounts", JSON.stringify([f.count, f.total, sum]));
+await p.evaluate(() => scrollTo(0, 1e5)); await p.waitForTimeout(200);
+f = await foot();
+ok(f.bottom < 600 && f.shadow === 0, "at the table's end, the foot is back in place, no shadow", JSON.stringify(f));
+await p.setViewportSize({ width: 1280, height: 900 });
+await p.goto(U + "?demo=empty"); await p.waitForTimeout(1500);
+ok(!(await p.isVisible("tfoot")), "no invoices, no foot");
+
+// On a phone a select's list is a sheet (presentation="auto"); with a mouse it stays a popover
+const phoneCtx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: engine === "chromium" });
+const q = await phoneCtx.newPage(); await q.goto(U); await q.waitForSelector("#rows tr[data-id]");
+await q.tap(".sort-select .select-trigger"); await q.waitForTimeout(600);
+const sheet = await q.evaluate(() => { const c = [...document.querySelectorAll('[data-slot="select-content"]')].find((x) => x.checkVisibility()), r = c.getBoundingClientRect(); return { presentation: c.dataset.presentation, left: r.left, width: r.width, bottom: Math.round(r.bottom), vh: innerHeight } });
+ok(sheet.presentation === "sheet" && sheet.left === 0 && sheet.width === 390 && sheet.bottom === sheet.vh, "on a phone, the sort list is a sheet along the bottom", JSON.stringify(sheet));
+await phoneCtx.close();
+await p.click(".status-filter .select-trigger"); await p.waitForTimeout(400);
+ok(await p.evaluate(() => [...document.querySelectorAll('[data-slot="select-content"]')].find((x) => x.checkVisibility())?.dataset.presentation) === "popover", "with a mouse, the list stays a popover");
+await p.keyboard.press("Escape");
+
 ok(errors.length === 0, "no errors", errors.join(" | "));
 console.log(engine, `${pass}/${pass + fail}`);
 await b.close();

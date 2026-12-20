@@ -171,6 +171,7 @@ function render() {
 
   const filtered = view.q.trim() || view.status.length
   resultCount.textContent = !invoices.length ? "" : filtered ? `${count(list.length, "invoice", "invoices")} of ${invoices.length}` : count(list.length, "invoice", "invoices")
+  $("#shown-total").textContent = list.length ? money.format(list.reduce((total, inv) => total + inv.amount, 0)) : ""
 
   for (const s of STATUSES) document.querySelector(`[data-count="${s}"]`).textContent = invoices.filter((inv) => statusOf(inv) === s).length
   chips.innerHTML = view.status.map((s) => `<span class="chip">${label[s]}<button type="button" data-remove="${s}" aria-label="Remove filter ${label[s]}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></span>`).join("")

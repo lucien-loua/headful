@@ -49,7 +49,7 @@
         <kbd class="kbd kbd-hint search-kbd" aria-hidden="true">/</kbd>
         <button class="btn icon-btn search-clear" data-variant="ghost" data-size="sm" type="button" aria-label="Clear search"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
       </div>
-      <ui-select class="status-filter" multiple placeholder="All statuses" id="status">
+      <ui-select class="status-filter" multiple placeholder="All statuses" id="status" presentation="auto">
         <ui-select-trigger><button class="select-trigger" type="button" aria-label="Status"><ui-select-value max-labels="2" data-before="All statuses"></ui-select-value><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></ui-select-trigger>
         <ui-select-content hidden>
           <ui-select-item value="draft" label="Draft"><span class="box" aria-hidden="true"></span>Draft<span class="option-count" data-count="draft"></span></ui-select-item>
@@ -58,7 +58,7 @@
           <ui-select-item value="paid" label="Paid"><span class="box" aria-hidden="true"></span>Paid<span class="option-count" data-count="paid"></span></ui-select-item>
         </ui-select-content>
       </ui-select>
-      <ui-select class="sort-select" id="sort">
+      <ui-select class="sort-select" id="sort" presentation="auto">
         <ui-select-trigger><button class="select-trigger" type="button" aria-label="Sort"><ui-select-value data-before="Issued, newest first"></ui-select-value><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button></ui-select-trigger>
         <ui-select-content hidden align-item-with-trigger>
           <ui-select-item value="issued:desc">Issued, newest first<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
@@ -108,13 +108,21 @@
             <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Short Name</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
             <tr aria-hidden="true"><td class="col-check"><span class="skeleton" style="display:inline-block;width:18px;height:18px"></span></td><td class="client"><span class="skeleton">Client Name Group</span><span class="row-meta"><span class="skeleton">INV-0000 · Status</span></span></td><td class="col-number"><span class="skeleton">INV-0000</span></td><td class="col-issued"><span class="skeleton">00 Mmm 0000</span></td><td class="col-due"><span class="skeleton">00 Mmm 0000</span></td><td class="col-status"><span class="skeleton">Status ..</span></td><td class="num"><span class="skeleton">€0,000.00</span></td><td class="col-menu"></td></tr>
           </tbody>
+          <tfoot>
+            <tr>
+              <td class="col-check"></td>
+              <td class="client"><span id="result-count" role="status">Loading invoices</span></td>
+              <td class="col-number"></td><td class="col-issued"></td><td class="col-due"></td><td class="col-status"></td>
+              <td class="num"><span class="visually-hidden">Total: </span><span id="shown-total"></span></td>
+              <td class="col-menu"></td>
+            </tr>
+          </tfoot>
         </table>
       </ui-checkbox-group>
     </div>
   </div>
 
   <div class="foot">
-    <p id="result-count" role="status">Loading invoices</p>
     <button class="btn kbd-hint" data-variant="ghost" data-size="sm" type="button" id="shortcuts-open" aria-keyshortcuts="?">Keyboard shortcuts <kbd class="kbd" aria-hidden="true">?</kbd></button>
   </div>
 </main>

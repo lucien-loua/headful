@@ -77,6 +77,12 @@ for (const e of [chromium, webkit]) {
   const phone = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: e.name() === "chromium" });
   const q = await phone.newPage(); await q.goto(U); await q.waitForSelector("#rows tr[data-id]");
   ok(!(await q.isVisible(".search-kbd")) && !(await q.isVisible("#shortcuts-open")), "a touch screen shows no key hints");
+  const rowOnPhone = await q.evaluate(() => { const r = document.querySelector("#rows tr[data-id]"), c = r.querySelector(".client"), t = document.querySelector(".table-wrap").getBoundingClientRect(); return { boxes: [...document.querySelectorAll("#table .col-check")].filter((x) => x.checkVisibility()).length, inset: c.getBoundingClientRect().left - t.left + parseFloat(getComputedStyle(c).paddingLeft), paid: r.querySelector(".col-menu") !== null } });
+  ok(rowOnPhone.boxes === 0 && rowOnPhone.inset === 16 && rowOnPhone.paid, "a phone shows no select boxes; the client takes their 16px inset, the row menu stays", JSON.stringify(rowOnPhone));
   await phone.close();
+  const narrow = await b.newContext({ viewport: { width: 390, height: 844 } }); // a narrow window with a mouse keeps them
+  const n = await narrow.newPage(); await n.goto(U); await n.waitForSelector("#rows tr[data-id]");
+  ok(await n.isVisible("#rows tr[data-id] ui-checkbox"), "a narrow window with a mouse keeps the select boxes");
+  await narrow.close();
   console.log(e.name(), `${pass}/${pass + fail}`); await b.close();
 }
