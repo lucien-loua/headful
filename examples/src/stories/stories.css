@@ -12,11 +12,14 @@
 }
 .card-link:active { scale: 0.98; }
 .card-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.picture { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); outline: var(--hairline) solid rgb(0 0 0 / 0.14); outline-offset: calc(-1 * var(--hairline)); background: var(--muted); }
-.dark .picture { outline-color: rgb(255 255 255 / 0.14); }
+/* The frame draws the picture's hairline over it: an outline is 1px in Chromium, an inset shadow paints under an img */
+.picture { display: block; position: relative; width: 100%; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); overflow: clip; background: var(--muted); }
+.picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picture::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.14); }
+.dark .picture::after { box-shadow: inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.14); }
 @media (hover: hover) and (pointer: fine) {
-  .card-link .picture { transition: filter 200ms ease; }
-  .card-link:hover .picture { filter: brightness(1.05) saturate(1.05); }
+  .card-link .picture img { transition: filter 200ms ease; }
+  .card-link:hover .picture img { filter: brightness(1.05) saturate(1.05); }
 }
 .card-text { display: grid; gap: 4px; }
 .topic { font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted-foreground); }

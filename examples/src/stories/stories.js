@@ -26,7 +26,7 @@ async function fetchBody(slug) {
 }
 
 const pieces = (card) => [
-  ["picture", () => card.querySelector("img"), () => story.querySelector("img")],
+  ["picture", () => card.querySelector(".picture"), () => story.querySelector(".picture")], // the frame flies, its hairline with it
   ["title", () => card.querySelector("h3"), () => story.querySelector("h1")],
   ["late", () => null, () => story.querySelector(".story-text")],
 ]
