@@ -322,6 +322,11 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 
 /* A select's list is at least as wide as its field (UI SDK writes the trigger's width); a longer option widens it */
 [data-slot="select-content"] { min-width: var(--anchor-width, 200px); }
+/* A list that opens over its field puts the chosen option on the value (UI SDK falls back below it on touch or without room):
+   the option's text starts where the value's does (4 + 9 = 1 + 12), and the list fades in place, since growing from a corner would slide the option off the value */
+[data-slot="select-item"] { padding-inline: 9px; }
+[data-slot="select-content"][align-item-with-trigger] { transition-duration: 100ms; } /* nothing moves, so a fade alone, kept short: at 180ms it reads as a wait */
+[data-slot="select-content"][align-item-with-trigger]:is([data-starting-style], [data-ending-style]) { scale: 1; }
 
 /* Several choices: a box at the start of every row */
 .box { display: grid; place-items: center; flex: none; width: 16px; height: 16px; border: 1.5px solid var(--input); border-radius: 4px; }

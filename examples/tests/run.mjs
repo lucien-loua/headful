@@ -36,6 +36,7 @@ const suites = {
   "skill/corners": "surfaces.md: card corners, footers, descriptions, row controls, banners",
   "skill/layout": "layout-and-theme.md: spacing, one container, groups, what the page hides",
   "skill/stepper": "forms-and-keyboard.md: a stepper is one control",
+  "skill/select": "controls.md: a list of one choice opens over its field",
   "skill/pending": "states.md: the delayed spinner, before and after minifying",
   "skill/tables": "data.md: narrow tables; surfaces.md: icons in buttons",
   "skill/selection": "data.md: the delegated row click and the file-manager gestures",

@@ -107,7 +107,7 @@ Use `ease` for hover and colour, `linear` for constant motion. Avoid `ease-in`: 
 | --- | --- |
 | A press | 100–160ms |
 | Tooltip, small popover | 125–200ms |
-| Menu, select | 150–250ms |
+| Menu, select | 150–250ms; a fade alone for a list that opens over its field, 100ms |
 | Dialog | 200–300ms |
 | Drawer, full-height sheet | 250–500ms |
 

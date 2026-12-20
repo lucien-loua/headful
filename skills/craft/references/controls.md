@@ -177,6 +177,32 @@ The boxes are drawings. The option itself is what is selected, so a real checkbo
 .options { display: block; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; }
 ```
 
+**A list of one choice opens over its field**, with the chosen option on the value, as a select does on macOS: the eye stays where it was, and the neighbouring options are one row away. Set `align-item-with-trigger` on the content. UI SDK opens the list below the field instead when it was opened by touch, or when the list wouldn't fit above and below. Two details make it land:
+
+- The option's text starts where the value's does: the list's padding plus the option's equals the field's border plus its padding (4 + 9 = 1 + 12).
+- It fades in place, in 100ms. Growing from a corner would slide the option off the value while it opens, and a fade with nothing moving reads as a wait at a menu's 180ms.
+
+Keep the list below the field when several can be chosen, since no one option stands for the value, and when it has a search field: the field to type in would open above the value, and the list would jump below the field as soon as the typing hides the chosen option.
+
+```html
+<ui-select class="one" default-value="fr">
+  <ui-select-trigger><button class="select-trigger" aria-label="Language"><ui-select-value></ui-select-value><span aria-hidden="true">▾</span></button></ui-select-trigger>
+  <ui-select-content align-item-with-trigger>
+    <ui-select-item value="en">English<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+    <ui-select-item value="fr">French<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+    <ui-select-item value="de">German<ui-select-item-indicator>✓</ui-select-item-indicator></ui-select-item>
+  </ui-select-content>
+</ui-select>
+```
+
+```css
+.select-trigger { border: 1px solid var(--input); padding-inline: 12px 10px; }
+[data-slot="select-content"] { padding: 4px; }
+[data-slot="select-item"] { padding-inline: 9px; } /* 4 + 9 = 1 + 12 */
+[data-slot="select-content"][align-item-with-trigger] { transition-duration: 100ms; }
+[data-slot="select-content"][align-item-with-trigger]:is([data-starting-style], [data-ending-style]) { scale: 1; }
+```
+
 ## Select or Menu
 
 The two open the same way and mean opposite things. A select **holds a value**: the choice shows in the field and stays there. A menu **holds commands**: pressing one runs it, and the button goes on saying "Actions" or showing "⋯". If the label should change after a choice, it is a select.
@@ -260,5 +286,6 @@ Don't toast a switch that moved: the switch says it ([overlays.md](overlays.md#t
 - On every page with a Save button: no switch. On every page without one: each change survives a reload.
 - Turn the network off and move a switch: it goes back and says why. Press it three times fast: the server ends with what the screen shows.
 - Choose the longest option of each select: nothing beside it moves.
+- Open each select of one choice with the mouse: the chosen option lands on the value, text on text, and doesn't move while it fades in.
 - Search for "zzz" in each long list: it says nothing matches.
 - From the keyboard: Tab reaches a group once, the arrows move inside it, Space flips a switch, Escape closes a list without changing the value.
