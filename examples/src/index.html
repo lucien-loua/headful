@@ -23,8 +23,9 @@
   .example:active { scale: 0.98; }
   .shot { position: relative; display: block; overflow: clip; border-radius: calc(var(--radius-lg) - 6px); background: var(--muted); }
   .shot img { display: block; width: 100%; height: auto; transition: scale 300ms var(--ease-out); }
-  .shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); pointer-events: none; } /* the picture's edge, over it */
-  .dark .shot::after { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+  .shot picture { display: block; } /* a phone gets the page as a phone shows it (390 by 292, 4:3); wider screens the desktop page */
+  .shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 var(--hairline) rgb(0 0 0 / 0.1); pointer-events: none; } /* the picture's edge, over it */
+  .dark .shot::after { box-shadow: inset 0 0 0 var(--hairline) rgb(255 255 255 / 0.1); }
   .shot-dark, .dark .shot-light { display: none !important; }
   .dark .shot-dark { display: block !important; }
   @media (hover: hover) and (pointer: fine) {
@@ -64,19 +65,19 @@
 
   <ul class="examples" role="list">
     <li><a class="example" href="invoices/">
-      <span class="shot"><img class="shot-light" src="/previews/invoices-light.webp" width="1120" height="700" alt=""><img class="shot-dark" src="/previews/invoices-dark.webp" width="1120" height="700" alt="" loading="lazy"></span>
+      <span class="shot"><picture class="shot-light"><source media="(max-width: 559px)" srcset="/previews/invoices-phone-light.webp" width="780" height="585"><img src="/previews/invoices-light.webp" width="1120" height="700" alt=""></picture><picture class="shot-dark"><source media="(max-width: 559px)" srcset="/previews/invoices-phone-dark.webp" width="780" height="585"><img src="/previews/invoices-dark.webp" width="1120" height="700" alt="" loading="lazy"></picture></span>
       <span class="example-text"><h2>Invoices</h2><p>A table that narrows to a phone, selection with the keyboard, filters kept in the address.</p></span>
     </a></li>
     <li><a class="example" href="settings/">
-      <span class="shot"><img class="shot-light" src="/previews/settings-light.webp" width="1120" height="700" alt=""><img class="shot-dark" src="/previews/settings-dark.webp" width="1120" height="700" alt="" loading="lazy"></span>
+      <span class="shot"><picture class="shot-light"><source media="(max-width: 559px)" srcset="/previews/settings-phone-light.webp" width="780" height="585"><img src="/previews/settings-light.webp" width="1120" height="700" alt=""></picture><picture class="shot-dark"><source media="(max-width: 559px)" srcset="/previews/settings-phone-dark.webp" width="780" height="585"><img src="/previews/settings-dark.webp" width="1120" height="700" alt="" loading="lazy"></picture></span>
       <span class="example-text"><h2>Settings</h2><p>A form that keeps what you typed, switches that save at once, a deletion you can take back.</p></span>
     </a></li>
     <li><a class="example" href="stories/">
-      <span class="shot"><img class="shot-light" src="/previews/stories-light.webp" width="1120" height="700" alt=""><img class="shot-dark" src="/previews/stories-dark.webp" width="1120" height="700" alt="" loading="lazy"></span>
+      <span class="shot"><picture class="shot-light"><source media="(max-width: 559px)" srcset="/previews/stories-phone-light.webp" width="780" height="585"><img src="/previews/stories-light.webp" width="1120" height="700" alt=""></picture><picture class="shot-dark"><source media="(max-width: 559px)" srcset="/previews/stories-phone-dark.webp" width="780" height="585"><img src="/previews/stories-dark.webp" width="1120" height="700" alt="" loading="lazy"></picture></span>
       <span class="example-text"><h2>Stories</h2><p>A list that opens into an article: the picture and the title travel, and Back retraces them.</p></span>
     </a></li>
     <li><a class="example" href="event/">
-      <span class="shot"><img class="shot-light" src="/previews/event-light.webp" width="1120" height="700" alt=""><img class="shot-dark" src="/previews/event-dark.webp" width="1120" height="700" alt="" loading="lazy"></span>
+      <span class="shot"><picture class="shot-light"><source media="(max-width: 559px)" srcset="/previews/event-phone-light.webp" width="780" height="585"><img src="/previews/event-light.webp" width="1120" height="700" alt=""></picture><picture class="shot-dark"><source media="(max-width: 559px)" srcset="/previews/event-phone-dark.webp" width="780" height="585"><img src="/previews/event-dark.webp" width="1120" height="700" alt="" loading="lazy"></picture></span>
       <span class="example-text"><h2>Event</h2><p>A landing page that sells out: choosing a ticket, reserving it, and the ticket itself.</p></span>
     </a></li>
   </ul>
@@ -85,6 +86,7 @@
 <script type="module">
 import "@ui-sdk/web/menu"
 import "./shared/preferences.js"
+import "./shared/touch.js"
 </script>
 </body>
 </html>

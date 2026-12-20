@@ -40,13 +40,13 @@ Components never use `blue-600`. They use what the colour is for, in pairs, so t
 | `--muted-foreground` | Secondary text |
 | `--accent`, `--accent-foreground` | Hover and highlighted items. Not the brand |
 | `--destructive` | Delete button, error text |
-| `--border`, `--input`, `--ring` | Dividers; field outlines; the focus ring |
+| `--border`, `--input`, `--ring` | Dividers; field outlines at 3:1; the focus ring |
 | `--radius` | The base radius the others are computed from ([surfaces.md](surfaces.md#radius-grows-with-size)) |
 
 What shadcn leaves out gets a name in the same pattern, never a second system beside it: `--destructive-foreground` for the text on a filled delete button, `--primary-soft` and `--destructive-soft` for tinted backgrounds, `--success` and `--warning`, `--accent-pressed` for a held or open item, and spacing from `--spacing`, the 4px unit shadcn builds on ([layout-and-theme.md](layout-and-theme.md#from-the-inside-out)).
 
 - `--accent` is the hover fill. A project that used "accent" for its brand colour maps that to `--primary`, or every menu item lights up in blue.
-- shadcn's default `--input` is as faint as `--border`, about 1.3:1 on white. A field outline needs 3:1: keep the name, darken the value.
+- shadcn's default `--input` is as faint as `--border`, about 1.3:1 on white. Where a field's outline is what shows it is there, it needs 3:1: keep the name, darken the value. A field set into its surface uses the card's edge at rest and `--input` under Increase Contrast ([surfaces.md](surfaces.md#a-fields-edge)).
 - shadcn writes dark values under a `.dark` class. Set the class whenever dark is on screen, the system's choice included, or write each token once with `light-dark()` and set the class as well, so a pasted theme still switches ([layout-and-theme.md](layout-and-theme.md#colour-and-dark-mode)).
 - Mixing `--accent` from the text (`color-mix(in oklab, var(--foreground) 5%, transparent)`) instead of a fixed grey keeps one hover for rows on a card and items in a menu.
 
@@ -60,7 +60,7 @@ Derive the states instead of picking each one by hand:
 
 ## Contrast
 
-- Text 4.5:1. Large text (24px, or 19px bold) 3:1. Icons, field outlines and focus rings 3:1.
+- Text 4.5:1. Large text (24px, or 19px bold) 3:1. Icons and focus rings 3:1. A field's outline 3:1 when nothing else shows the field is there (no visible label, icon or text in it), and always under `prefers-contrast: more`.
 - Measure the colours actually painted, opacity included, on every background they sit on. Muted text on a hovered row is the usual failure.
 - Never set muted text by lowering `opacity` on a block: it fades icons and links too.
 - Disabled controls are exempt, but people still need to read them.

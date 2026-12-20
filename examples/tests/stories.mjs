@@ -41,7 +41,7 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
   ok(await p.evaluate(() => document.activeElement.dataset.story === "indigo"), "focus back on the card");
   await p.goForward(); await p.waitForTimeout(700);
   ok(await p.evaluate(() => !document.querySelector("#story").hidden && document.querySelector("#story-title").textContent === "Indigo, by hand"), "Forward opens it again");
-  await p.click(".story-back a"); await p.waitForTimeout(700);
+  await p.click(".topbar .story-back"); await p.waitForTimeout(700);
   ok(await p.evaluate(() => !document.querySelector(".stories").hidden) && !new URL(p.url()).searchParams.has("story"), "the back link goes back");
 
   // fast: open and go back at once
@@ -63,7 +63,7 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
   // straight to a story's address
   await p.goto(URL0 + "?story=ferry"); await p.waitForTimeout(800);
   ok(await p.evaluate(() => !document.querySelector("#story").hidden && document.querySelector(".stories").hidden && document.querySelectorAll("#story-text p").length > 0), "a story's address opens the story");
-  await p.click(".story-back a"); await p.waitForLoadState(); await p.waitForTimeout(300);
+  await p.click(".topbar .story-back"); await p.waitForLoadState(); await p.waitForTimeout(300);
   ok(await p.evaluate(() => !document.querySelector(".stories").hidden), "its back link is an ordinary link to the list");
 
   // states

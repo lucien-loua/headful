@@ -12,8 +12,8 @@
 }
 .card-link:active { scale: 0.98; }
 .card-link:focus-visible { outline: 2px solid var(--ring); outline-offset: 4px; }
-.picture { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); outline: 1px solid rgb(0 0 0 / 0.1); outline-offset: -1px; background: var(--muted); }
-.dark .picture { outline-color: rgb(255 255 255 / 0.1); }
+.picture { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-lg); outline: var(--hairline) solid rgb(0 0 0 / 0.14); outline-offset: calc(-1 * var(--hairline)); background: var(--muted); }
+.dark .picture { outline-color: rgb(255 255 255 / 0.14); }
 @media (hover: hover) and (pointer: fine) {
   .card-link .picture { transition: filter 200ms ease; }
   .card-link:hover .picture { filter: brightness(1.05) saturate(1.05); }
@@ -31,8 +31,6 @@
 /* ---------- The story ---------- */
 .story { display: grid; justify-items: start; }
 .story > * { width: min(42rem, 100%); }
-.story-back { display: flex; margin-bottom: var(--gap-block); }
-.story-back a { margin-inline-start: -12px; }
 .story-picture { width: 100%; aspect-ratio: 2 / 1; margin-bottom: var(--gap-block); }
 @media (max-width: 639px) { .story-picture { aspect-ratio: 4 / 3; } }
 .story-head { display: grid; gap: 8px; margin-bottom: var(--gap-block); }

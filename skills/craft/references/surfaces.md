@@ -107,20 +107,68 @@ A solid grey border has one colour for every background, so it looks muddy on so
 
 ```css
 :root {
-  --edge: 7%;
+  --edge: rgb(0 0 0 / 9%);
   --shadow-sm:
-    0 0 0 1px rgb(0 0 0 / var(--edge)),
+    0 0 0 var(--hairline) var(--edge),
     0 1px 1px rgb(0 0 0 / 4%),
     0 3px 6px -2px rgb(0 0 0 / 8%);
 }
-.dark { --shadow-sm: 0 0 0 1px rgb(255 255 255 / 10%); } /* black shadows don't show here */
+.dark { --edge: rgb(255 255 255 / 11%); --shadow-sm: 0 0 0 var(--hairline) var(--edge); } /* black shadows don't show here */
 
 .tile { box-shadow: var(--shadow-sm); }
 ```
 
 To answer hover on a clickable tile, change the fill or darken the edge a little, over about 150ms. Don't make it leap.
 
-Borders are still right where a line is a line and not an edge: dividers, table cells, and form fields, whose outline must stay visible at 3:1 contrast. A divider sits inside a container and reaches both its edges ([layout-and-theme.md](layout-and-theme.md#a-line-belongs-to-a-container)). In a dense table, a shadow on every cell is only noise.
+### Hairlines
+
+A line is one pixel of the screen: never two, never a blurred half. On a 2x screen that is 0.5px, on a 3x phone a third of a pixel, and 1px only on a 1x screen. One token gives the width, and every line uses it: edges, dividers, table cells, a sticky bar's line, a field's edge.
+
+```css
+:root { --hairline: 1px; }
+@media (min-resolution: 2dppx) { :root { --hairline: 0.5px; } }
+@media (min-resolution: 3dppx) { :root { --hairline: calc(1px / 3); } }
+
+.divider { height: 1px; box-shadow: inset 0 var(--hairline) var(--border); } /* a line inside a container */
+td { box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border); }        /* a cell's line, under it */
+.bar { box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border); }      /* a sticky bar's edge */
+```
+
+- Draw it with `box-shadow`, never with `border`, `outline` or `height`. Chromium rounds a border, an outline and the height of a box up to 1px, so a 0.5px border is 2 pixels of a 2x screen and 3 of a phone. WebKit draws them as written, so the bug only shows in Chrome. A shadow is drawn as written in both, outside (`0 0 0 var(--hairline)`) or inside (`inset 0 var(--hairline)`).
+- A thinner line reads lighter. Moving a 1px ring to a hairline, darken it a little (7% to 9% black) so it reads as well.
+- Some widths are drawings, not lines, and keep theirs: a focus ring (2px), the stroke of a checkbox or a radio (1.5px), a dashed tear line.
+- A shadow vanishes in forced colours, where Windows draws its own palette. Give anything whose edge carries meaning a real border there: `@media (forced-colors: active) { .card { border: 1px solid CanvasText; } }`.
+
+### A field's edge
+
+A field drawn with its own darker border reads as a different material from the cards around it. Set it into its surface instead, as iOS and macOS do: the same edge as the card, a see-through fill that works on any surface, and an edge that takes a colour only when it says something.
+
+```css
+.input, .select-trigger {
+  /* Declared on the field, not on :root, so a field in a dark section takes that section's colours */
+  --field-line: var(--hairline);
+  --field-edge: var(--edge);
+  border: 0;
+  background: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  box-shadow: 0 0 0 var(--field-line) var(--field-edge);
+  transition: box-shadow 150ms ease;
+}
+@media (prefers-contrast: more) { .input, .select-trigger { --field-line: 1px; --field-edge: var(--input); } } /* 3:1 */
+@media (hover: hover) and (pointer: fine) and (prefers-contrast: no-preference) { /* never lighter than the 3:1 edge */
+  .input:hover:not(:focus, :disabled), .select-trigger:hover:not([data-open]) { --field-edge: color-mix(in oklab, var(--foreground) 24%, transparent); }
+}
+.input:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; --field-edge: var(--primary); } /* one ring, against the field */
+.select-trigger[data-open] { --field-edge: var(--primary); }
+[data-invalid] .input { --field-edge: var(--destructive); }
+@media (forced-colors: active) { .input, .select-trigger { border: 1px solid CanvasText; } }
+```
+
+- This edge is under 3:1, so the field needs something else that shows it is there: a visible label above it, or an icon or text inside it, like a search field's magnifier or a select's value. WCAG 1.4.11 asks for 3:1 from the boundary only when nothing else shows the control. Its own failing example is a field with no label and a faint border. A field with nothing else to find it by keeps a 3:1 edge (`--input`).
+- With Increase Contrast on (`prefers-contrast: more`), every field's edge is `--input` at 3:1 and 1px.
+- An `outline-offset` of 0 puts the focus ring against the field. With a gap, the coloured edge, the gap and the ring read as two borders.
+- The fill is see-through, so the same field works on a card, in a dialog and on the page. Keep it on focus: the ring and the edge already say where focus is.
+
+Borders are still right where a line is a line and not an edge: dividers and table cells. Draw them as hairlines too. A divider sits inside a container and reaches both its edges ([layout-and-theme.md](layout-and-theme.md#a-line-belongs-to-a-container)). In a dense table, an elevation shadow on every cell is only noise: a cell gets its line and nothing more.
 
 ### A shadow that stays on the ground
 
@@ -204,6 +252,17 @@ img.media {
 ```
 
 Use plain black or plain white. A grey from the palette carries a tint, and over a photo that tint looks like dirt. Leave out logos and transparent PNGs: they have no rectangle to outline.
+
+The outline is 1px in Chromium, whatever width it is given ([Hairlines](#hairlines)), and an inset shadow on an `<img>` paints under the picture. For a hairline on a picture, draw it over the picture from its frame:
+
+```css
+.frame { position: relative; border-radius: 12px; overflow: clip; }
+.frame::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 var(--hairline) rgb(0 0 0 / 10%);
+}
+.dark .frame::after { box-shadow: inset 0 0 0 var(--hairline) rgb(255 255 255 / 10%); }
+```
 
 ---
 

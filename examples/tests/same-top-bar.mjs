@@ -12,7 +12,7 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
         const left = parseFloat(cs.paddingLeft), right = innerWidth - document.documentElement.clientWidth + 0;
         const icon = [...document.querySelectorAll(".topbar .icon-btn")].at(-1).querySelector("svg").getBoundingClientRect();
         const main = document.querySelector(".page"), ms = getComputedStyle(main), mr = main.getBoundingClientRect();
-        const firstText = main.querySelector("h1, .story-back a svg, .hero-picture");
+        const firstText = main.querySelector("h1, .hero-picture");
         return { barLeft: left, barRight: parseFloat(cs.paddingRight), iconRight: Math.round(icon.right),
           pageLeft: mr.left + parseFloat(ms.paddingLeft), pageRight: mr.right - parseFloat(ms.paddingRight) };
       });

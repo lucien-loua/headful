@@ -49,6 +49,7 @@ src/
     preferences.js      theme and density, saved by UI SDK
     states.js           the states panel
     carry.js            moves an element from one page state to the next (view transitions)
+    touch.js            turns on the pressed state in iOS Safari, the moment a finger lands
   invoices/  settings/  stories/  event/
     index.html  <page>.css  <page>.js
 tests/
@@ -65,6 +66,8 @@ public/
 - **shadcn's token names.** Colours are `--background`, `--card`, `--primary`, `--muted-foreground` and the rest, so a shadcn theme pasted into `shared.css` restyles every page. Tokens shadcn leaves out are named the same way (`--destructive-foreground`, `--destructive-soft`).
 - **Spacing from a scale.** Every space is a named step (`--gap-group`, `--gap-attached`, `--pad-box`, `--gap-block`, `--gap-section`). Corners nest: an inner corner is the outer one minus the inset.
 - **One container.** The top bar and every page share one width (`--page-max`), so the bar never moves from one page to the next.
+- **The phone is iOS.** The bar is a material the page scrolls under; its line appears once something is under it, and the page's title moves into it as the large title goes under (scroll-driven, no script). Under a finger, targets are 44px, menus have 44px rows, the switch is the system's size, and a dialog is a sheet with a grabber that a swipe closes.
+- **Lines are hairlines.** Every edge, divider, cell and field outline is `--hairline` thick: one pixel of the screen at any density. Field outlines keep `--input`'s 3:1 colour at that width.
 - **No framework.** Vite builds the pages, with no server rendering. UI SDK's packages are pinned to an exact version, because it is still in beta.
 
-The gallery's previews are screenshots of each page at 1280×800 in each theme, cropped to the page's container and saved as WebP. Take them again when a page changes.
+The gallery's previews are screenshots of each page at 1280×800 in each theme, cropped to the page's container and saved as WebP. A phone gets `<page>-phone-<theme>.webp` instead: the page at 390px wide in WebKit, with touch and a 2x screen, the 390×292 just under the top bar. Take them again when a page changes.

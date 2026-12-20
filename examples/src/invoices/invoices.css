@@ -43,7 +43,7 @@ col.col-due { width: 12.5rem; } /* "15 Jan 2026 · 12 days late" on one line */
 col.col-status { width: 6.75rem; }
 col.num { width: 7rem; }
 col.col-menu { width: 52px; }
-th, td { padding: 10px 12px; height: 52px; text-align: start; white-space: nowrap; box-shadow: inset 0 -1px var(--border); }
+th, td { padding: 10px 12px; height: 52px; text-align: start; white-space: nowrap; box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border); }
 tr { --row-bg: var(--card); }
 th, td { background: var(--row-bg); } /* opaque, so the sticky columns hide what scrolls under them */
 thead { position: sticky; top: 56px; z-index: 2; } /* under the top bar; one layer above the pinned cells and the rows that slide */
@@ -96,8 +96,8 @@ tbody tr:has(:is([data-slot="checkbox"], ui-checkbox)[data-checked]) { --row-bg:
 @keyframes scrolled { to { --scrolled: 1; } }
 thead th::after { content: ""; position: absolute; inset-inline: 0; top: 100%; height: 12px; pointer-events: none; opacity: var(--stuck);
   background: linear-gradient(color-mix(in oklch, var(--foreground) 6%, transparent), transparent); }
-.client { --edge: inset -1px 0 color-mix(in oklch, var(--border) calc(var(--scrolled) * 100%), transparent), 10px 0 12px -10px rgb(0 0 0 / calc(var(--scrolled) * 12%)); box-shadow: inset 0 -1px var(--border), var(--edge); }
-tbody tr:last-child > .client { box-shadow: var(--edge); }
+.client { --column-edge: inset calc(-1 * var(--hairline)) 0 color-mix(in oklch, var(--border) calc(var(--scrolled) * 100%), transparent), 10px 0 12px -10px rgb(0 0 0 / calc(var(--scrolled) * 12%)); box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border), var(--column-edge); } /* the row's line, as thin as every other cell's */
+tbody tr:last-child > .client { box-shadow: var(--column-edge); }
 
 /* Columns leave by importance as the table, not the window, narrows */
 @container invoices (max-width: 959px) {
@@ -164,7 +164,7 @@ tbody[data-skeleton="first"] { animation: still-hidden 0s 300ms both; } /* the s
   /* Three one-line facts are rows of one group, not three cards */
   .totals { grid-template-columns: 1fr; gap: 0; border-radius: var(--radius-lg); /* three across, or one group: never two and an orphan */ background: var(--card); box-shadow: var(--shadow-sm); }
   .total { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 12px; padding: 12px var(--pad-box); border-radius: 0; background: none; box-shadow: none; }
-  .total + .total::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: var(--border); }
+  .total + .total::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; box-shadow: inset 0 var(--hairline) var(--border); }
   .total dd { margin: 0; font-size: 1.125rem; text-align: end; }
   .total dd small { display: none; }
 }

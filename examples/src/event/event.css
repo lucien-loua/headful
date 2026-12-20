@@ -12,14 +12,22 @@
 
 /* ---------- The first screen: an entrance once, title, text and actions a beat apart ---------- */
 .hero { display: grid; gap: var(--gap-block); }
-.hero-picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius-xl); outline: 1px solid rgb(0 0 0 / 0.1); outline-offset: -1px; }
-.dark .hero-picture { outline-color: rgb(255 255 255 / 0.1); }
+.hero-picture { display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover; border-radius: var(--radius-xl); outline: var(--hairline) solid rgb(0 0 0 / 0.14); outline-offset: calc(-1 * var(--hairline)); }
+.dark .hero-picture { outline-color: rgb(255 255 255 / 0.14); }
 @media (max-width: 639px) { .hero-picture { aspect-ratio: 4 / 3; } }
 .hero-text { display: grid; gap: var(--gap-group); justify-items: start; max-width: 44rem; }
 .hero-text h1 { font-size: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem); line-height: 1.05; letter-spacing: -0.03em; }
 .lead { max-width: 40ch; font-size: 1.125rem; line-height: 1.5; color: var(--muted-foreground); text-wrap: pretty; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--gap-group); margin-top: var(--gap-group); }
 .hero-actions .btn[data-variant="ghost"] { margin-inline-start: 0; }
+/* A phone: the first screen ends on one wide button within the thumb's reach, the second way under it */
+@media (max-width: 519px) {
+  .hero-text { justify-items: stretch; }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { min-height: 50px; border-radius: var(--radius-lg); font-size: 1.0625rem; }
+  .hero-actions .btn[data-variant="ghost"] { color: var(--primary); }
+  .order-foot .btn[data-variant="primary"] { min-height: 50px; border-radius: var(--radius-lg); font-size: 1.0625rem; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .hero-text > * { animation: rise 500ms var(--ease-out) both; }
   .hero-text > :nth-child(2) { animation-delay: 60ms; }
@@ -33,7 +41,15 @@
 .facts > div { gap: var(--gap-attached); }
 .facts dt { flex: none; width: 4.5rem; color: var(--muted-foreground); }
 .facts dd { display: flex; flex: 1; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--gap-group); min-width: 0; text-align: start; }
-.facts dd .btn { margin-inline-end: -12px; }
+.facts dd .btn { margin-inline-end: -12px; color: var(--primary); } /* an action in a row of facts is tinted, as a link in a system list */
+/* A phone: the action goes under its fact, its text on the fact's own edge (the ghost hangs by its 16px padding) */
+@media (max-width: 539px) {
+  .facts > div { align-items: start; }
+  .facts dt { padding-top: 0; }
+  .facts dd { flex-direction: column; align-items: start; }
+  .facts dd .btn { min-height: 32px; margin: 2px 0 -4px -16px; }
+  .facts dd .btn::before { inset: -6px 0; } /* 44px to hit */
+}
 
 /* ---------- Programme ---------- */
 .programme { --group-bg: var(--card); box-shadow: var(--shadow-sm); }
@@ -57,12 +73,12 @@
 .quantity { display: flex; align-items: center; gap: var(--gap-attached); }
 .quantity label { font-weight: 500; }
 /* One control, one outline: the value and its two buttons sit inside the field's own box,
-   the buttons as ghosts inset by 3px, so their corners are the field's minus the gap (10 − 4 = 6) */
+   the buttons as ghosts 4px inside its ring, so their corners are the field's minus the gap (10 − 4 = 6) */
 :is(ui-number-input-group, [data-slot="number-input-group"]) {
-  display: inline-flex; align-items: center; height: 40px; padding: 3px; box-sizing: border-box;
-  border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--background);
+  display: inline-flex; align-items: center; height: 40px; padding: 4px; box-sizing: border-box;
+  border: 0; border-radius: var(--radius-sm); background: var(--field); box-shadow: 0 0 0 var(--field-line) var(--field-edge); /* the field's ring: the buttons sit 4px inside its edge */
 }
-:is(ui-number-input-group, [data-slot="number-input-group"]):has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 1px; }
+:is(ui-number-input-group, [data-slot="number-input-group"]):has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 0; }
 :is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn { width: 32px; min-height: 32px; height: 32px; border-radius: 6px; background: transparent; box-shadow: none; color: var(--muted-foreground); }
 :is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn::before { content: ""; position: absolute; inset: -4px 0; } /* 40px to hit, without reaching over the value */
 @media (hover: hover) and (pointer: fine) { :is(ui-number-input-decrement, ui-number-input-increment) .btn.icon-btn:hover:not(:disabled) { background: var(--accent); color: var(--foreground); } }

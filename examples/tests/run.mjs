@@ -47,6 +47,7 @@ const suites = {
   "skill/images": "performance.md: the height attribute and height: auto",
   "skill/upgrade": "ui-sdk.md: before the parts upgrade, with UI SDK held back",
   "skill/theme": "layout-and-theme.md: dark before UI SDK, switching with transitions off",
+  "skill/hairlines": "surfaces.md: one device pixel per line at 1x, 2x and 3x, what Chromium rounds, a field's edge and its states",
   "skill/audit": "scripts/audit.py: each table rule finds its mistake and is quiet once fixed",
 }
 const isSkill = (name) => name.startsWith("skill/")

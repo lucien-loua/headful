@@ -63,7 +63,7 @@ Before building or changing a part, read the file that covers it: they hold the 
 | [scrollbars.md](references/scrollbars.md) | Thin bars that follow the system setting, capped thumbs, sticky bars for wide tables, search matches and landmarks on the track |
 | [typography.md](references/typography.md) | Sizes, rhythm, font loading, links, line breaks, digits |
 | [color.md](references/color.md) | Palettes, OKLCH, token names, contrast, gradients |
-| [surfaces.md](references/surfaces.md) | Nested corners, depth, optical centring, icons, pictures, target size |
+| [surfaces.md](references/surfaces.md) | Nested corners, depth, hairlines, a field's edge, optical centring, icons, pictures, target size |
 | **How it moves and runs** | |
 | [animations.md](references/animations.md) | Enter and exit, icon swaps, press feedback, moving between layouts |
 | [advanced.md](references/advanced.md) | Springs, clipping, dragging, transforms, finding out why a motion looks wrong |
@@ -129,7 +129,7 @@ Use these when the project has no convention of its own, and as the checklist be
 
 **Words and colour**
 - Buttons name their action ("Delete invoice"), errors say what to do next, and one thing keeps one name.
-- Colours come from tokens named by job: the project's, or shadcn's extended when it has none. Text contrast 4.5:1, icons and field outlines 3:1, and colour never carries meaning alone.
+- Colours come from tokens named by job: the project's, or shadcn's extended when it has none. Text contrast 4.5:1, icons 3:1, a field's outline 3:1 when nothing else (a visible label, an icon) shows the field, and colour never carries meaning alone.
 
 **Type**
 - `text-wrap: balance` on headings, `pretty` on short body text.
@@ -144,7 +144,7 @@ Use these when the project has no convention of its own, and as the checklist be
 - Radius grows with the size of the box (for example 12px on buttons, 16px on cards and inputs, 24px on dialogs), from the project's tokens.
 - Nested radii are concentric: `outer = inner + gap`, where the gap is the padding plus the border. The outer box keeps the project's radius and the inner one is computed. Never below 4px inside. From a 24px gap up, the corners no longer read as nested: choose each freely.
 - Something in a corner (a card's button, a close button, a footer's action) sits as far from each edge it touches. Keep the row beside it one line tall and put the explanation under the card.
-- Layered transparent shadows for elevation; borders stay for dividers, inputs and table cells.
+- Layered transparent shadows for elevation. Every line (an edge, a divider, a cell, a field's edge) is one pixel of the screen, `--hairline`: 1px, 0.5px at 2x, a third at 3x, drawn with `box-shadow`. Chromium rounds a thinner border, outline or height up to 1px.
 - Optical over geometric centring: in a button with an icon, icon-side padding = text-side padding − 2px; nudge play triangles right.
 - Images get `outline: 1px solid rgb(0 0 0 / 0.1)` with `outline-offset: -1px`, white at the same opacity in dark mode. Tinted greys look like dirt.
 

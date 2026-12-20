@@ -3,6 +3,7 @@ import "@ui-sdk/web/menu"
 import "@ui-sdk/web/popover"
 import "@ui-sdk/web/segmented-control"
 import "../shared/preferences.js"
+import "../shared/touch.js"
 import "../shared/states.js"
 import { bodies } from "./data.js"
 import { carry, still } from "../shared/carry.js"
@@ -11,6 +12,8 @@ const $ = (selector) => document.querySelector(selector)
 const demo = new URLSearchParams(location.search).get("demo")
 const list = $(".stories"), story = $("#story"), text = $("#story-text"), topics = $("#topics")
 const cards = [...document.querySelectorAll(".card-link")]
+// One way back, in the bar, as on iOS: to the examples from the list, to the list from a story
+const homeLink = $(".topbar-home:not(.story-back)"), backLink = $(".topbar .story-back"), barTitle = $("#bar-title")
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 history.scrollRestoration = "manual" // the list comes back where it was, from the state below
 
@@ -72,12 +75,18 @@ function render() {
     fill(card)
     list.hidden = true
     story.hidden = false
+    homeLink.hidden = true
+    backLink.hidden = false
+    barTitle.textContent = card.querySelector("h3").textContent
     scrollTo(0, 0)
     story.querySelector("h1").focus({ preventScroll: true })
   } else {
     loading++ // a text still on its way is no longer wanted
     story.hidden = true
     list.hidden = false
+    backLink.hidden = true
+    homeLink.hidden = false
+    barTitle.textContent = "Slow Weekend"
     document.title = "Stories · Slow Weekend"
     scrollTo(0, history.state?.scrolled ?? 0)
     from?.focus({ preventScroll: true })
@@ -102,7 +111,7 @@ $("#cards").addEventListener("click", (event) => {
   openStory(card)
 })
 // The back link takes the browser's own road when the story was opened from the list
-story.querySelector(".story-back a").addEventListener("click", (event) => {
+backLink.addEventListener("click", (event) => {
   if (!from || event.metaKey || event.ctrlKey || event.shiftKey) return
   event.preventDefault()
   history.back()

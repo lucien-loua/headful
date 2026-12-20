@@ -30,6 +30,21 @@
   --border: light-dark(oklch(0.915 0.006 var(--hue)), oklch(0.3 0.01 var(--hue)));
   --input: light-dark(oklch(0.6 0.012 var(--hue)), oklch(0.56 0.012 var(--hue))); /* field outlines at 3:1, where shadcn's default is as faint as --border */
   --ring: var(--primary);
+  /* Every line is one pixel of the screen, never a blurred one and never less than one: 1px on a 1x screen, 0.5px on
+     a 2x one, a third on a 3x phone. Drawn as a box-shadow, always: Chromium rounds a border, an outline and a box's
+     height up to 1px, and draws a shadow as written. Edges, dividers, cells and the bar's line all use it; focus rings
+     and the strokes of checkboxes and radios are drawings, not lines, and keep their width */
+  --hairline: 1px;
+  /* One edge for everything that has one: cards, menus, dialogs and fields draw the same see-through hairline */
+  --edge: light-dark(rgb(0 0 0 / 9%), rgb(255 255 255 / 11%));
+  /* A field is set into its surface, as on iOS and macOS: a see-through fill, so it works on a card, a dialog or the
+     page, inside the same edge as the card around it. The edge takes a colour only when it says something: pointed
+     at, focused, wrong. With "Increase contrast" on, the edge is --input, at 3:1 */
+  --field: color-mix(in oklab, var(--foreground) 4.5%, transparent);
+  /* Drawn as a ring, like a card's, not as a border: Chromium rounds a border thinner than 1px up to 1px, a shadow it
+     draws as written. --field-edge is what states change: pointed at, focused, wrong */
+  --field-line: var(--hairline);
+  --field-edge: var(--edge);
   --radius: 0.875rem;
   --radius-sm: calc(var(--radius) - 4px);  /* 10px: buttons, fields, chips */
   --radius-md: calc(var(--radius) - 2px);
@@ -39,11 +54,11 @@
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   --shadow-sm:
-    0 0 0 1px light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 9%)),
+    0 0 0 var(--hairline) var(--edge), /* a hairline, a little darker than a 1px ring to read as well */
     0 1px 1px light-dark(rgb(0 0 0 / 4%), transparent),
     0 3px 6px -2px light-dark(rgb(0 0 0 / 8%), transparent);
   --shadow-lg:
-    0 0 0 1px light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 11%)),
+    0 0 0 var(--hairline) light-dark(rgb(0 0 0 / 10%), rgb(255 255 255 / 13%)),
     0 4px 8px -2px rgb(0 0 0 / 10%),
     0 16px 32px -8px rgb(0 0 0 / 20%);
   --spacing: 0.25rem; /* Tailwind's base unit, which shadcn builds on: every space below is a multiple */
@@ -77,6 +92,9 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+@media (min-resolution: 2dppx) { :root { --hairline: 0.5px; } }
+@media (prefers-contrast: more) { :root { --field-line: 1px; --field-edge: var(--input); } }
+@media (min-resolution: 3dppx) { :root { --hairline: calc(1px / 3); } }
 :root[data-color-scheme="light"] { color-scheme: light; }
 :root[data-color-scheme="dark"] { color-scheme: dark; }
 .theme-switching *, .theme-switching *::before, .theme-switching *::after { transition: none !important; }
@@ -84,6 +102,8 @@
 *, ::before, ::after { box-sizing: border-box; }
 /* The page keeps the browser's own bar, tinted with the text so it follows the theme (scrollbars.md) */
 html { color: var(--foreground); scrollbar-gutter: stable; scrollbar-color: color-mix(in oklch, currentColor 35%, transparent) transparent; }
+/* A touch shows each control's own pressed state, not Safari's grey box over it (preferences.js turns :active on in iOS) */
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; min-height: 100dvh; font: 400 0.9375rem/1.5 var(--font-sans); background: var(--background); color: var(--foreground); }
 h1, h2, h3 { margin: 0; line-height: 1.25; text-wrap: balance; }
 p { margin: 0; text-wrap: pretty; }
@@ -109,14 +129,47 @@ img { max-width: 100%; display: block; }
 .topbar {
   position: sticky; top: 0; z-index: var(--z-sticky);
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  height: 56px; padding-inline: max(var(--page-margin), env(safe-area-inset-left), (100% - var(--page-max)) / 2 + var(--page-margin)) max(var(--page-margin), env(safe-area-inset-right), (100% - var(--page-max)) / 2 + var(--page-margin)); /* the page's column */
-  background: color-mix(in oklch, var(--background) 88%, transparent);
-  backdrop-filter: blur(12px);
-  box-shadow: inset 0 -1px var(--border);
+  box-sizing: content-box; height: 56px; padding-top: env(safe-area-inset-top); /* added to home screen, the bar starts under the clock */
+  padding-inline: max(var(--page-margin), env(safe-area-inset-left), (100% - var(--page-max)) / 2 + var(--page-margin)) max(var(--page-margin), env(safe-area-inset-right), (100% - var(--page-max)) / 2 + var(--page-margin)); /* the page's column */
+  /* A material the page scrolls under (surfaces.md): see-through, blurred, a little more saturated than what it covers */
+  background: color-mix(in oklch, var(--background) 85%, transparent); /* still legible where the blur is missing */
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: inset 0 calc(-1 * var(--hairline)) var(--border);
 }
-.topbar-home { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-inline-start: -8px; padding-inline: 8px 12px; /* hangs by its padding: the chevron sits on the page's edge */ border-radius: var(--radius-sm); color: var(--muted-foreground); text-decoration: none; font-weight: 500; }
-.topbar-home:hover { color: var(--foreground); background: var(--accent); }
+.topbar-home { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-inline-start: -8px; padding-inline: 8px 12px; /* hangs by its padding: the chevron sits on the page's edge */ border-radius: var(--radius-sm); color: var(--muted-foreground); text-decoration: none; font-weight: 500; transition: scale 120ms var(--ease-out); }
+@media (hover: hover) { .topbar-home:hover { color: var(--foreground); background: var(--accent); } }
+.topbar-home:active { background: var(--accent-pressed); }
 .topbar-home svg { flex: none; }
+.topbar-home[hidden] { display: none !important; }
+
+/* The page's title, in the bar once its large title has gone under it, as on iOS. Centred on the window, cut short
+   rather than reaching the buttons beside it; read once, from the page's own h1 */
+.topbar-heading {
+  position: absolute; inset-inline: 0; bottom: 0; height: 56px; margin-inline: auto; width: fit-content; max-width: calc(100% - 2 * 9rem);
+  display: grid; align-items: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.01em; pointer-events: none; opacity: 0;
+}
+.topbar-heading > span { overflow: hidden; text-overflow: ellipsis; }
+@media (prefers-reduced-transparency: reduce) { .topbar { background: var(--background); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* Driven by the scroll, with no script: where scroll-driven animations exist, the bar is part of the page at the top
+   (no line under it) and gains its line once something scrolls under it; the title fades in as the h1 slides under
+   the bar. Elsewhere the line stays and the bar shows no title */
+@supports (animation-timeline: view()) and (timeline-scope: --page-title) {
+  .topbar { animation: bar-edge linear both; animation-timeline: scroll(root block); animation-range: 0 8px; }
+  @keyframes bar-edge { from { box-shadow: inset 0 calc(-1 * var(--hairline)) transparent; } }
+  body { timeline-scope: --page-title; }
+  [data-page-title]:not([hidden]) h1 { view-timeline: --page-title block; view-timeline-inset: calc(56px + env(safe-area-inset-top)) 0px; }
+  .topbar-heading { animation: heading-in linear both; animation-timeline: --page-title; animation-range: exit 20% exit 90%; }
+  @keyframes heading-in { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+  /* On a phone the back button gives up its words to the title, and keeps its chevron (and its name) */
+  @media (max-width: 539px) {
+    .topbar-heading { max-width: calc(100% - 2 * 4.5rem); }
+    .topbar:has(.topbar-heading) .topbar-home-label { animation: label-out linear both; animation-timeline: --page-title; animation-range: exit 0% exit 60%; }
+    @keyframes label-out { to { opacity: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) { @keyframes heading-in { from { opacity: 0; } to { opacity: 1; } } }
+}
 .topbar > :last-child .icon-btn { margin-inline-end: -11px; } /* the icon, not its 40px target, lines up with the page's edge */
 [dir="rtl"] .topbar-home svg { scale: -1 1; }
 
@@ -208,14 +261,18 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 
 :is([data-slot="input"], ui-input > input), :is([data-slot="textarea"], ui-textarea > textarea), .input {
   width: 100%; min-height: 40px; padding: 8px 12px;
-  border: 1px solid var(--input); border-radius: var(--radius-sm);
-  background: var(--card); font-size: 1rem; line-height: 1.4;
-  transition: border-color 150ms ease;
+  border: 0; border-radius: var(--radius-sm);
+  background: var(--field); box-shadow: 0 0 0 var(--field-line) var(--field-edge); font-size: 1rem; line-height: 1.4;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
 }
 @media (min-width: 40rem) and (pointer: fine) { :is([data-slot="input"], ui-input > input), :is([data-slot="textarea"], ui-textarea > textarea), .input { font-size: 0.875rem; } }
 :is([data-slot="input"], ui-input > input)::placeholder, :is([data-slot="textarea"], ui-textarea > textarea)::placeholder { color: var(--muted-foreground); }
-:is([data-slot="input"], ui-input > input):focus-visible, :is([data-slot="textarea"], ui-textarea > textarea):focus-visible { outline-offset: 1px; border-color: var(--primary); }
-:is([data-slot="field"], ui-field)[data-invalid] :is(:is([data-slot="input"], ui-input > input), :is([data-slot="textarea"], ui-textarea > textarea)) { border-color: var(--destructive); }
+/* Pointed at, the edge darkens: what the mouse is over answers before the click. Not with Increase Contrast, where the edge is already 3:1 */
+@media (hover: hover) and (pointer: fine) and (prefers-contrast: no-preference) {
+  :is(:is([data-slot="input"], ui-input > input), :is([data-slot="textarea"], ui-textarea > textarea), .input, .select-trigger):hover:not(:focus, [data-open], :disabled) { --field-edge: color-mix(in oklab, var(--foreground) 24%, transparent); }
+}
+:is([data-slot="input"], ui-input > input):focus-visible, :is([data-slot="textarea"], ui-textarea > textarea):focus-visible { outline-offset: 0; --field-edge: var(--primary); } /* the ring hugs the field: one ring, never a line, a gap and a ring */
+:is([data-slot="field"], ui-field)[data-invalid] :is(:is([data-slot="input"], ui-input > input), :is([data-slot="textarea"], ui-textarea > textarea)) { --field-edge: var(--destructive); }
 :is([data-slot="textarea"], ui-textarea > textarea) { field-sizing: content; min-height: calc(3lh + 18px); max-height: calc(10lh + 18px); resize: vertical; }
 
 /* ---------- Switch, checkbox, radio ---------- */
@@ -269,7 +326,7 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
   position: relative; isolation: isolate;
   display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   padding: 3px; border-radius: 12px; background: var(--muted);
-  box-shadow: inset 0 0 0 1px var(--border);
+  box-shadow: inset 0 0 0 var(--hairline) var(--border);
 }
 :is([data-slot="segmented-control-item"], ui-segmented-control-item) {
   display: grid; place-items: center; min-height: 34px; padding-inline: 14px;
@@ -313,7 +370,7 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 [data-slot="menu-item"][data-variant="danger"] { color: var(--destructive); }
 [data-slot="menu-item"][data-variant="danger"] svg { color: currentColor; }
 [data-slot="menu-item"][data-disabled] { color: var(--muted-foreground); }
-[data-slot="menu-separator"] { display: block; height: 1px; margin: 4px -4px; background: var(--border); }
+[data-slot="menu-separator"] { display: block; height: 1px; margin: 4px -4px; box-shadow: inset 0 var(--hairline) var(--border); }
 [data-slot="menu-group-label"] { display: block; padding: 6px 10px 2px; font-size: 0.75rem; font-weight: 500; color: var(--muted-foreground); }
 [data-slot="menu-item-indicator"] { margin-inline-start: auto; }
 [data-slot="menu-radio-item"]:not([data-checked]) [data-slot="menu-item-indicator"] { visibility: hidden; }
@@ -337,13 +394,14 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 .select-trigger {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   width: 100%; min-height: 40px; padding-inline: 12px 10px;
-  border: 1px solid var(--input); border-radius: var(--radius-sm); background: var(--card);
+  border: 0; border-radius: var(--radius-sm); background: var(--field); box-shadow: 0 0 0 var(--field-line) var(--field-edge);
   font-size: 0.875rem; text-align: start; cursor: pointer;
+  transition: box-shadow 150ms ease, background-color 150ms ease;
 }
 .select-trigger :is([data-slot="select-value"], ui-select-value) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .select-trigger [data-placeholder] { color: var(--muted-foreground); }
 .select-trigger svg { flex: none; color: var(--muted-foreground); }
-.select-trigger[data-open] { border-color: var(--primary); }
+.select-trigger[data-open] { --field-edge: var(--primary); }
 
 [data-slot="tooltip-content"] {
   margin: 0; padding: 4px 8px; border: 0; border-radius: 8px;
@@ -489,6 +547,67 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 }
 @media (forced-colors: active) {
   .btn, [data-slot="toast"], [data-slot="alert-dialog-content"], .card { border: 1px solid CanvasText; }
+  /* Shadows are gone here: a field's edge comes back as a border */
+  :is([data-slot="input"], ui-input > input), :is([data-slot="textarea"], ui-textarea > textarea), .input, .select-trigger,
+  :is(ui-number-input-group, [data-slot="number-input-group"]) { border: 1px solid CanvasText; }
+}
+
+/* ---------- Under a finger: the sizes of iOS where the pointer is coarse ---------- */
+
+@media (pointer: coarse) {
+  /* 44px to hit, out of sight: the button keeps its 40px look, its neighbours keep their places.
+     :where() keeps these weaker than any hit area a page sets for its own buttons (the stepper's) */
+  :where(.btn:not([data-size="sm"]))::before { content: ""; position: absolute; inset: -2px 0; }
+  .topbar-home { min-height: 44px; }
+
+  /* The switch at the size of the system's own, 51 by 31, its thumb 27 */
+  :is([data-slot="switch"], ui-switch) { width: 51px; height: 31px; }
+  :is([data-slot="switch"], ui-switch)::before { inset: -7px -4px; }
+  :is([data-slot="switch-thumb"], ui-switch-thumb) { width: 27px; height: 27px; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 4%), 0 3px 8px rgb(0 0 0 / 15%), 0 3px 1px rgb(0 0 0 / 6%); }
+  :is([data-slot="switch-thumb"], ui-switch-thumb)[data-checked] { translate: 20px 0; }
+  [dir="rtl"] :is([data-slot="switch-thumb"], ui-switch-thumb)[data-checked] { translate: -20px 0; }
+  .group > :has(> :is(ui-switch, [data-slot="switch"]):last-child) { --control: 31px; }
+  /* The thumb stretches while it is held, as the system's does: the press shows before the switch flips */
+  :is([data-slot="switch"], ui-switch):active :is([data-slot="switch-thumb"], ui-switch-thumb) { width: 33px; }
+  :is([data-slot="switch"], ui-switch)[data-checked]:active :is([data-slot="switch-thumb"], ui-switch-thumb) { translate: 14px 0; }
+  :is([data-slot="switch-thumb"], ui-switch-thumb) { transition: translate 200ms var(--ease-out), width 200ms var(--ease-out); }
+
+  /* Menus and lists read as the system's: 44px rows, text at body size */
+  :is([data-slot="menu-content"], [data-slot="select-content"]) { min-width: 15rem; padding: 6px; }
+  :is([data-slot="menu-item"], [data-slot="menu-radio-item"], [data-slot="select-item"]) { min-height: 44px; padding-inline: 12px; border-radius: 8px; font-size: 1rem; } /* 14 − 6 */
+  [data-slot="menu-separator"] { margin: 6px -6px; }
+  [data-slot="menu-group-label"] { padding: 8px 12px 4px; font-size: 0.8125rem; }
+  .select-trigger, :is([data-slot="input"], ui-input > input), .input { min-height: 44px; }
+  :is([data-slot="segmented-control-item"], ui-segmented-control-item) { min-height: 36px; }
+  .states-list a { min-height: 44px; }
+}
+
+/* ---------- A sheet, as iOS draws one ---------- */
+
+/* A grabber says it can be pulled down: UI SDK closes the sheet on a swipe and springs it back otherwise */
+[data-slot="dialog-content"][data-presentation="sheet"] { --pad-end: max(16px, env(safe-area-inset-bottom)); }
+[data-slot="dialog-content"][data-presentation="sheet"]::before {
+  content: ""; position: absolute; z-index: 2; top: 6px; left: 50%; translate: -50% 0;
+  width: 36px; height: 5px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 22%, transparent); pointer-events: none;
+}
+/* Close: a filled circle in the corner, 16px from the top and the side, 44px to hit */
+[data-presentation="sheet"] .dialog-head .btn.icon-btn {
+  width: 30px; min-height: 30px; margin: -8px calc(16px - var(--pad)) 0 0;
+  border-radius: 50%; background: var(--secondary); color: var(--muted-foreground); box-shadow: none;
+}
+[data-presentation="sheet"] .dialog-head .btn.icon-btn::before { content: ""; position: absolute; inset: -7px; }
+[data-presentation="sheet"] .dialog-head .btn.icon-btn svg { width: 14px; height: 14px; }
+/* The actions fill the width, within reach of the thumb: the one that does the task on top, the way out under it */
+[data-presentation="sheet"] .dialog-actions { flex-direction: column-reverse; align-items: stretch; gap: var(--gap-group); }
+[data-presentation="sheet"] .dialog-actions .btn { width: 100%; min-height: 50px; border-radius: var(--radius-lg); font-size: 1.0625rem; }
+[data-presentation="sheet"] .dialog-actions .btn:not([data-variant]) { background: transparent; box-shadow: none; color: var(--primary); }
+[data-presentation="sheet"] .dialog-actions .btn::before { content: none; }
+
+/* An alert on a phone: its two choices share the width, as the system's do */
+@media (max-width: 539px) {
+  :is([data-slot="alert-dialog-content"]) .dialog-actions { flex-wrap: nowrap; }
+  :is([data-slot="alert-dialog-content"]) .dialog-actions > * { flex: 1 1 0; min-width: 0; display: flex; }
+  :is([data-slot="alert-dialog-content"]) .dialog-actions .btn { flex: 1; min-height: 44px; white-space: normal; text-align: center; }
 }
 
 /* ---------- The states panel: a tool beside the product, so it doesn't look like the product ---------- */
@@ -535,7 +654,7 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
 @media (prefers-reduced-motion: reduce) { .states-panel:is([data-starting-style], [data-ending-style]) { scale: 1; } }
 
 /* Keys: shown where there is a mouse and a keyboard, for the people who'd use them */
-.kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 5px; background: var(--card); font: 500 0.6875rem/1 var(--font-sans); color: var(--muted-foreground); }
+.kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding-inline: 5px; box-sizing: border-box; box-shadow: inset 0 0 0 var(--hairline) var(--border); border-radius: 5px; background: var(--card); font: 500 0.6875rem/1 var(--font-sans); color: var(--muted-foreground); }
 .btn .kbd { margin-inline-start: 2px; }
 @media not ((hover: hover) and (pointer: fine)) { .kbd-hint, .btn .kbd { display: none; } }
 
@@ -543,7 +662,7 @@ ui-select-value:not([data-slot])::before { content: attr(data-before); }
    from one edge of the container to the other, never after the last row, never loose on the page. */
 .group { --group-bg: var(--muted); display: block; margin: 0; padding: 0; border-radius: var(--radius-lg); background: var(--group-bg); list-style: none; } /* on the page itself, set --group-bg: var(--card) */ /* rows stack in normal flow: a radio group is a grid in UI SDK, and WebKit can keep a grid row sized from before the panel was laid out */
 .group > * { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin: 0; padding: 8px var(--pad-box); box-sizing: border-box; }
-.group > * + *::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: color-mix(in oklab, var(--foreground) 13%, var(--group-bg)); } /* from the group's own fill: seen in both themes */
+.group > * + *::before { content: ""; position: absolute; inset: 0 0 auto; height: 1px; box-shadow: inset 0 var(--hairline) color-mix(in oklab, var(--foreground) 13%, var(--group-bg)); } /* from the group's own fill: seen in both themes */
 .group dd { margin: 0; text-align: end; }
 /* A switch, radio or checkbox that ends a row sits in the row's corner: as far from the top as from the side (16px).
    The first line of the other parts centres on it, and a description under the label grows the row downwards without

@@ -8,7 +8,7 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
     const bad = []; p.on("response", r => r.status() >= 400 && bad.push(r.url()));
     await p.goto("http://localhost:8771/"); await p.waitForLoadState("networkidle"); await p.waitForTimeout(300);
     const r = await p.evaluate(() => {
-      const imgs = [...document.querySelectorAll(".shot img")].filter(i => getComputedStyle(i).display !== "none");
+      const imgs = [...document.querySelectorAll(".shot img")].filter(i => i.checkVisibility());
       const cards = [...document.querySelectorAll(".example")].map(a => a.getBoundingClientRect());
       const shot = document.querySelector(".shot").getBoundingClientRect(), card = cards[0];
       const range = document.createRange(); range.selectNodeContents(document.querySelector("h1"));
@@ -24,7 +24,7 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
     });
     const tag = `${w} ${scheme}`;
     ok(r.dark === (scheme === "dark"), `${tag} theme`);
-    ok(r.visible === 4 && r.loaded && r.srcs.every(s => s.endsWith(`-${scheme}.webp`)), `${tag} previews ${JSON.stringify(r.srcs)} loaded ${r.loaded}`);
+    ok(r.visible === 4 && r.loaded && r.srcs.every(s => s.endsWith(`-${scheme}.webp`) && s.includes("-phone-") === (w < 560)), `${tag} previews ${JSON.stringify(r.srcs)} loaded ${r.loaded}`);
     ok(r.cols === (w >= 768 ? 2 : 1), `${tag} columns ${r.cols}`);
     ok(r.inset.every(v => Math.abs(v - 6) < 0.5) && r.radii[0] === "14px" && r.radii[1] === "8px", `${tag} concentric ${JSON.stringify(r)}`);
     ok(Math.abs(r.edge[0] - r.edge[1]) < 1 && Math.abs(r.edge[0] - r.edge[2]) < 1, `${tag} one edge ${r.edge}`);

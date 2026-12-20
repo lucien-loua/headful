@@ -261,7 +261,7 @@ function setScheme(next) { // "light" | "dark" | "system"
 ```
 
   Both details matter. Removed without the `getComputedStyle` line, the class never takes effect and everything still fades. Without the pseudo-elements, borders and icons drawn with `::before` keep fading after the rest has switched. A deliberate, uniform switch is the other option: one crossfade of the whole page with `document.startViewTransition(() => setScheme(next))`.
-- Contrast: 4.5:1 for text, 3:1 for large text and for control boundaries. Check placeholder and muted text first; they fail most often.
+- Contrast: 4.5:1 for text, 3:1 for large text and for a control's boundary when it is what shows the control is there ([surfaces.md](surfaces.md#a-fields-edge)). Check placeholder and muted text first; they fail most often.
 - Colour never carries meaning alone. Add an icon, a label or a shape.
 
 **Check both themes** for every change, not just the one you are working in.
